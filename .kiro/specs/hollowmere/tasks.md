@@ -1217,7 +1217,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
 
 - [x] 27. Kiroween polish (Kiro Web)
 
-  - Task 27 comes after task 26 and keeps every earlier number unchanged. It adds no assets: it reuses the existing icons, the haunted chrome styles, and the Hollowmere_Palette, so `npm run assets` is not needed. Its sub-tasks run in order (27.1, 27.2, 27.3) because 27.2 and 27.3 edit `styles.css` and the toolbar files that 27.1 touches
+  - Task 27 comes after task 26 and keeps every earlier number unchanged. It adds no assets: it reuses the existing icons, the haunted chrome styles, and the Hollowmere_Palette, so `npm run assets` is not needed. Its sub-tasks run one at a time because most of them edit `styles.css`, `GameCanvas.tsx`, and `SettingsPanel.tsx`: 27.1, 27.2, 27.3, then the smallest changes first (27.7, 27.6, 27.5, 27.4, 27.8, 27.9, 27.10, 27.11)
 
   - [x] 27.1 Mobile joystick
     - In `settings.ts`, add a `MovementSettingStore` (`'joystick' | 'tap'`, default `'joystick'`), stored under `hollowmere.movement` with the same storage-failure rules as Lights_On_Mode
@@ -1240,6 +1240,72 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write unit tests for the buttons and for the snapshot
     - _Requirements: 57.11, 57.12, 57.13, 13.10, 16.1_
 
+  - [x] 27.4 Joystick on/off, position, and look
+    - In `settings.ts`, add the `JoystickPositionSetting` store (`left | middle | right`, default `right`, key `hollowmere.joystickPosition`); keep the `hollowmere.movement` store as the on/off value
+    - In `SettingsPanel.tsx`, replace the Movement row with a "Joystick: On / Off" switch and a "Joystick position: Left / Middle / Right" choice (touch-only devices)
+    - In `Joystick.tsx` and `styles.css`: 96 px, `data-position`, opacity 0.7 until touched, bottom `calc(64px + env(safe-area-inset-bottom))`, a round iron knob with a 1 px `iron-dark` outline and a `stone-grey` top-left highlight; landscape side panels on the Joystick's side end above it
+    - Update the tests next to `settings.ts`, `SettingsPanel.tsx`, `Joystick.tsx`, and `mobile-layout.test.ts`
+    - _Requirements: 58.1, 58.2, 58.3, 57.1_
+
+  - [x] 27.5 Letters below the Portrait_Bar
+    - In `GameCanvas.tsx`, render `NotificationLetters` inside `.world-top`, directly after the `PortraitBar`; in `styles.css`, make `.world-top .notice-letters` static with `pointer-events: auto`
+    - In `NotificationLetters.tsx`, show at most 2 letters on touch-only devices; in `main.tsx`, mark `<html data-touch-only>`, and in `styles.css` make touch-only Portrait_Bar frames 96 px wide with an 84x63 picture
+    - Write tests for the letter limit, the stack order, and the frame sizes
+    - _Requirements: 58.4, 58.5, 15.1, 31.8_
+
+  - [x] 27.6 View: Near / Far
+    - In `camera.ts`, add `viewZoom(view, viewportWidth, tileSize)` (Near is `chooseZoom`, Far is 1) and `defaultView(touchOnly, viewportWidth)`; in `settings.ts`, add the `hollowmere.view` store; in `world-scene.ts`, zoom with `viewZoom`; add the View row to Settings
+    - Update `camera.test.ts` and the settings tests
+    - _Requirements: 58.6, 6.16_
+
+  - [x] 27.7 Server: HOLLOWMERE_JOIN_ROLE
+    - In `config.ts`, add `parseJoinRole(env)` (`GUEST` or `MEMBER`, default `GUEST`); in `space-service.ts`, take `joinRole` in `SpaceServiceDeps` and pass it to `insertMemberIfAbsent`; read it in `index.ts` and document it in `server/.env.example`
+    - Write tests in `config.test.ts` and `space-service.test.ts`
+    - _Requirements: 58.7, 2.4, 2.6_
+
+  - [x] 27.8 Room banner
+    - Add `ui/area-banner-state.ts` (pure: the Area at a Tile, when the banner changes, 3 s lifetime) and `ui/AreaBanner.tsx` (follows the local Tile from the bus, like `DoorKnock`); mount it last in the `WorldTop` stack in `GameCanvas.tsx`; add styles with a fade that Lights_On_Mode turns off
+    - Write tests for the state and the markup
+    - _Requirements: 58.8, 27.1_
+
+  - [x] 27.9 Follow to the nearest Tile and to the door
+    - In `follow.ts`, walk to the reachable Tile nearest the target when no Tile within 2 can be reached, and for a target in a Private_Area return a `door` outcome with the nearest reachable Door_Tile
+    - In `shared/src/notifications.ts`, add the `knock` letter kind with a `knock` action; in `chat-center.ts`, push it on `follow:door` and send `knock:send` from its Knock button; in `NotificationLetters.tsx`, draw it like the Ring_Letter; in `world-scene.ts`, walk to the door and emit `follow:door`
+    - Update `follow.test.ts` and add tests for the letter
+    - _Requirements: 58.9, 58.10, 22.8, 22.11, 45.2_
+
+  - [x] 27.10 First-visit tutorial
+    - Add `ui/tutorial-state.ts` (pure: the 3 cards, their done rules, and the `hollowmere.tutorial` store) and `ui/Tutorial.tsx` (one card above the toolbar, raised above the Joystick when it is shown, with Skip); mount it in `GameCanvas.tsx` with the People_Panel state and the media snapshot
+    - Write tests for the state and the markup
+    - _Requirements: 58.11_
+
+  - [x] 27.11 Grouped Settings panel
+    - In `SettingsPanel.tsx`, add `SettingsGroup` (a small heading and its rows) and group the controls: Display, Movement (touch-only), Sound, Help with "Show tutorial again"
+    - Keep every existing control and test; add tests for the group order and the Help button
+    - _Requirements: 58.12, 27.1, 28.1_
+
+- [x] 28. Kiroween mini-games (Kiro Web)
+
+  - Task 28 comes after task 27 and adds no assets: it reuses the generated jack-o'-lantern tile, the camera icon, the existing sounds, and the haunted chrome styles, so `npm run assets` is not needed. Its sub-tasks run in order because they share `GameCanvas.tsx`, `world-scene.ts`, and `styles.css`
+
+  - [x] 28.1 Candy Hunt
+    - Add `candy/candy-hunt.ts` (pure: the candy Tiles of a Map, the per-Space progress, collecting on a Tile, and the bonus) with a store that `world-scene.ts` and React share
+    - Add `game/candy-view.ts` (draws the candies not yet found, bobbing except in Lights_On_Mode) and mount it in `world-scene.ts`; add `ui/CandyHunt.tsx` (follows the local Tile from the bus, shows the letters, sends the Party reaction) and the chip in the Space name label
+    - Write tests for the Tile choice, the progress store, the collect rules, the chip, and the view
+    - _Requirements: 59.1, 59.2, 59.3, 59.4, 47.3_
+
+  - [x] 28.2 Ghost Postcard
+    - Add `ui/postcard-layout.ts` (pure: the layout and the drawing calls of the gilded frame, the caption, and the name) and `ui/Postcard.tsx` (the toolbar button and a small panel with the preview, Download, and Share)
+    - In `world-scene.ts`, answer `postcard:capture` with a renderer snapshot on `postcard:captured`
+    - Write tests for the layout and drawing, the share check, and the markup
+    - _Requirements: 59.5_
+
+  - [x] 28.3 Trick or Treat
+    - In `shared/src/protocol.ts` and `rate-limit.ts`, add `trickortreat`, `trickortreat:received`, and the `trickTarget` and `trickAll` buckets; in `server/src/world-actions/quick-actions.ts`, add the handler next to Wave
+    - On the client: the `trickortreat` letter kind with Treat and Trick buttons for `knock:heard`, the wire parse and send in `space-connection.ts`, `trick-or-treat.ts` for the knocker's letter, reaction, and mist, the sounds in `audio-runtime.ts`, the bonus candy, and the local mist in `world-scene.ts`
+    - Write tests next to each change, including the server handler mirroring the Wave tests
+    - _Requirements: 59.6, 59.7, 59.8, 59.9, 44.1, 45.3, 56.1_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -1258,6 +1324,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
 - Task 26 sub-tasks that edit the same hot files run one after another, in the order of their wave in the dependency graph: `server/src/space-world.ts` and `space-room.ts` (26.15, 26.18, 26.22, 26.39, 26.40, 26.41, 26.53, 26.66, 26.67, 26.74), `shared/src/protocol.ts` (26.10 only; later tasks import from it), `client/src/bus.ts` (26.24, 26.43, 26.54, 26.69), `client/src/GameCanvas.tsx` (26.25, 26.43, 26.56), `client/src/styles.css` (26.25, 26.26, 26.43, 26.56, 26.70, 26.76, 26.77, 26.83), `scripts/src/generators/office-map.ts` (26.38 only), `scripts/src/generators/tiles.ts` (not changed by task 26), `client/src/game/world-scene.ts` (26.42, 26.43, 26.55, 26.57), `server/src/api-routes.ts` (26.21, 26.23, 26.68, 26.82), and `media-service.ts` (26.17, 26.74)
 - Property tests that check the same source module live in separate test files (for example `permissions.monotonic.test.ts` and `permissions.roles.test.ts`), so they can run in the same wave. The one-line `export * from` additions to `shared/src/index.ts` are append-only
 - Task 26.1 generates the migration with `prisma migrate diff` between two schema files, because there is no database in development, and then edits the SQL by hand for the `inviteCode` backfill and the `general` channel
+- Task 28 (Kiroween mini-games) is numbered after task 27 and adds no assets; do not run `npm run assets` for it
 - Task 27 (Kiroween polish) is numbered after task 26 and adds no assets; do not run `npm run assets` for it
 - Several decisions in task 26 are marked in the design for the user to confirm: invite-link joiners stay Guests, a replaced Invite_Code blocks existing members too, the Library reading desk is not claimable, and an Admin may rename the Space and replace the Invite_Code
 
@@ -1376,7 +1443,18 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     { "id": 107, "tasks": ["26.85"] },
     { "id": 108, "tasks": ["27.1"] },
     { "id": 109, "tasks": ["27.2"] },
-    { "id": 110, "tasks": ["27.3"] }
+    { "id": 110, "tasks": ["27.3"] },
+    { "id": 111, "tasks": ["27.7"] },
+    { "id": 112, "tasks": ["27.6"] },
+    { "id": 113, "tasks": ["27.5"] },
+    { "id": 114, "tasks": ["27.4"] },
+    { "id": 115, "tasks": ["27.8"] },
+    { "id": 116, "tasks": ["27.9"] },
+    { "id": 117, "tasks": ["27.10"] },
+    { "id": 118, "tasks": ["27.11"] },
+    { "id": 119, "tasks": ["28.1"] },
+    { "id": 120, "tasks": ["28.2"] },
+    { "id": 121, "tasks": ["28.3"] }
   ]
 }
 ```

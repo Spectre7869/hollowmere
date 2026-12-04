@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { chooseZoom, computeCamera, toPhaserScroll, visibleWorldSize } from './camera';
+import {
+  chooseZoom,
+  computeCamera,
+  defaultView,
+  FAR_ZOOM,
+  toPhaserScroll,
+  viewZoom,
+  visibleWorldSize,
+} from './camera';
 
 describe('chooseZoom', () => {
   const tilesAcross = (width: number): number => width / (chooseZoom(width, 32) * 32);
@@ -120,5 +128,31 @@ describe('computeCamera', () => {
       x: 0,
       y: 0,
     });
+  });
+});
+
+describe('View: Near / Far (Req 58.6)', () => {
+  it('uses the Req 6.16 zoom for Near and 1x for Far', () => {
+    for (const width of [375, 1280, 1921, 3840]) {
+      expect(viewZoom('near', width, 32)).toBe(chooseZoom(width, 32));
+      expect(viewZoom('far', width, 32)).toBe(1);
+    }
+    expect(FAR_ZOOM).toBe(1);
+  });
+
+  it('only ever gives integer zooms', () => {
+    for (const view of ['near', 'far'] as const) {
+      for (const width of [0, 333, 599, 1001, 2047, Number.NaN]) {
+        expect(Number.isInteger(viewZoom(view, width, 32))).toBe(true);
+      }
+    }
+  });
+
+  it('defaults to Far only on touch-only devices under 600 px wide', () => {
+    expect(defaultView(true, 390)).toBe('far');
+    expect(defaultView(true, 599)).toBe('far');
+    expect(defaultView(true, 600)).toBe('near');
+    expect(defaultView(false, 390)).toBe('near');
+    expect(defaultView(true, Number.NaN)).toBe('near');
   });
 });

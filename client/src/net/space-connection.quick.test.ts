@@ -7,6 +7,8 @@ import {
   REACTION_SHOWN_MESSAGE,
   RING_MESSAGE,
   RING_RECEIVED_MESSAGE,
+  TRICK_OR_TREAT_MESSAGE,
+  TRICK_OR_TREAT_RECEIVED_MESSAGE,
   WAVE_MESSAGE,
   WAVE_RECEIVED_MESSAGE,
   WAVE_SHOWN_MESSAGE,
@@ -53,6 +55,7 @@ const QUICK_EVENTS = [
   'knock:result',
   'ring:received',
   'reaction:shown',
+  'trickortreat:received',
 ] as const;
 
 function record(bus: EventBus<ClientEvents>) {
@@ -138,6 +141,21 @@ describe('SpaceConnection quick interactions (Req 44 to 47)', () => {
     connection.sendRing('');
     connection.sendReaction('skull' as ReactionIcon);
     expect(room.sent).toEqual([]);
+  });
+
+  it('sends and forwards Trick or Treat (Req 59.6, 59.7)', async () => {
+    const { bus, room, events, connection } = await connect();
+    connection.sendTrickOrTreat('bo', 'treat');
+    bus.emit('trickortreat:send', { to: 'ada', choice: 'trick' });
+    connection.sendTrickOrTreat('', 'treat');
+    connection.sendTrickOrTreat('bo', 'boo' as 'treat');
+    expect(room.sent).toEqual([
+      { type: TRICK_OR_TREAT_MESSAGE, payload: { to: 'bo', choice: 'treat' } },
+      { type: TRICK_OR_TREAT_MESSAGE, payload: { to: 'ada', choice: 'trick' } },
+    ]);
+    room.message(TRICK_OR_TREAT_RECEIVED_MESSAGE, { fromName: 'Bo', choice: 'treat' });
+    room.message(TRICK_OR_TREAT_RECEIVED_MESSAGE, { fromName: 'Bo', choice: 'boo' });
+    expect(events).toEqual([['trickortreat:received', { fromName: 'Bo', choice: 'treat' }]]);
   });
 
   it('answers a send without a room with the not-connected denial', async () => {

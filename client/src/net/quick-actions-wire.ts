@@ -5,6 +5,9 @@
  */
 import {
   REACTION_ICONS,
+  TRICK_OR_TREAT_CHOICES,
+  type TrickOrTreatChoice,
+  type TrickOrTreatReceived,
   type KnockHeard,
   type KnockResult,
   type ReactionIcon,
@@ -28,6 +31,22 @@ const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFi
 /** True when `icon` is one of the six Reactions. */
 export function isReactionIcon(icon: unknown): icon is ReactionIcon {
   return typeof icon === 'string' && ICONS.has(icon);
+}
+
+/** True when `choice` is "treat" or "trick" (Req 59.6). */
+export function isTrickOrTreatChoice(choice: unknown): choice is TrickOrTreatChoice {
+  return (
+    typeof choice === 'string' && (TRICK_OR_TREAT_CHOICES as readonly string[]).includes(choice)
+  );
+}
+
+/** A `trickortreat:received` payload `{ fromName, choice }`, or null (Req 59.7). */
+export function parseTrickOrTreatReceived(payload: unknown): TrickOrTreatReceived | null {
+  const p = fields(payload);
+  if (p === null || typeof p['fromName'] !== 'string' || !isTrickOrTreatChoice(p['choice'])) {
+    return null;
+  }
+  return { fromName: p['fromName'], choice: p['choice'] };
 }
 
 /** A `wave:received` payload `{ fromId, fromName }`, or null. */

@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react';
 import type { ClientEvents, EventBus } from '../bus';
 import { getTouchOnly } from '../mode';
-import { movementSetting, type MovementSettingStore } from '../settings';
+import {
+  joystickPosition,
+  movementSetting,
+  type ChoiceSettingStore,
+  type JoystickPosition,
+  type MovementSettingStore,
+} from '../settings';
 import { useImageUrl } from './assets-context';
 import { JoystickDriver, knobOffset } from './joystick-state';
 
@@ -13,8 +19,8 @@ export function joystickVisible(touchOnly: boolean, setting: 'joystick' | 'tap')
 }
 
 /**
- * The on-screen Joystick (Req 57.1–57.6): a parchment base with iron corners in the
- * bottom-left corner and an iron knob that follows the drag. Dragging holds the nearest
+ * The on-screen Joystick (Req 57.1–57.6, 58.1, 58.2): a parchment base with iron corners
+ * above the toolbar, at the chosen position, and a round iron knob that follows the drag. Dragging holds the nearest
  * arrow key through `movement:key`; letting go, a cancelled pointer, a lost window focus,
  * or hiding the Joystick releases it. Tapping the World still walks there (Req 57.6).
  *
@@ -24,13 +30,21 @@ export function joystickVisible(touchOnly: boolean, setting: 'joystick' | 'tap')
 export function Joystick({
   bus,
   store = movementSetting,
+  position: positionStore = joystickPosition,
   touchOnly = getTouchOnly(),
 }: {
   bus: EventBus<ClientEvents>;
   store?: MovementSettingStore;
+  /** Left, Middle, or Right above the toolbar (Req 58.2). */
+  position?: ChoiceSettingStore<JoystickPosition>;
   touchOnly?: boolean;
 }) {
   const setting = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const position = useSyncExternalStore(
+    positionStore.subscribe,
+    positionStore.getSnapshot,
+    positionStore.getSnapshot,
+  );
   const visible = joystickVisible(touchOnly, setting);
   const driver = useRef<JoystickDriver | null>(null);
   driver.current ??= new JoystickDriver((key, pressed) =>
@@ -38,6 +52,8 @@ export function Joystick({
   );
   const pointer = useRef<number | null>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
+  // Faint until touched, full opacity while dragged (Req 58.2).
+  const [active, setActive] = useState(false);
   const tl = useImageUrl('ui/corner-iron-tl.png');
   const tr = useImageUrl('ui/corner-iron-tr.png');
   const bl = useImageUrl('ui/corner-iron-bl.png');
@@ -48,6 +64,7 @@ export function Joystick({
     pointer.current = null;
     driver.current?.release();
     setKnob({ x: 0, y: 0 });
+    setActive(false);
   };
 
   // Hiding the Joystick (the setting changed) or leaving the World lets go of the key.
@@ -78,10 +95,13 @@ export function Joystick({
       className="joystick"
       data-testid="joystick"
       aria-hidden="true"
+      data-position={position}
+      data-active={active}
       onPointerDown={(e) => {
         if (pointer.current !== null) return;
         e.preventDefault();
         pointer.current = e.pointerId;
+        setActive(true);
         e.currentTarget.setPointerCapture?.(e.pointerId);
         track(e);
       }}

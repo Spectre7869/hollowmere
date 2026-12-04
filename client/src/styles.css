@@ -1712,6 +1712,9 @@ body,
 
 .settings-panel .haunted-panel {
   width: 100%;
+  /* The grouped panel can be taller than a phone screen; it scrolls inside itself. */
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
 }
 
 .settings-panel__list {
@@ -1722,6 +1725,19 @@ body,
 
 .settings-panel__row {
   margin-bottom: 8px;
+}
+
+/* Settings groups (Req 58.12): a small heading over each group of rows. */
+.settings-group {
+  margin-bottom: 4px;
+}
+
+.settings-group__title {
+  margin: 0 0 6px;
+  color: var(--hm-rot-wood-dark);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 400;
 }
 
 .settings-switch {
@@ -2129,17 +2145,32 @@ html[data-mode='basic'] .members-panel {
   bottom: 16px;
   left: 16px;
   z-index: 1;
-  max-width: min(240px, 30%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(320px, 40%);
   margin: 0;
   padding: 4px 10px;
-  overflow: hidden;
   border: 2px solid var(--hm-iron-dark);
   background: var(--hm-midnight-deep);
   color: var(--hm-bone);
   font-size: 14px;
-  text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
+}
+
+.world-space-name__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Candy Hunt progress (Req 59.3): a small bone-on-dark chip beside the Space name. */
+.candy-chip {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--hm-gilt-gold);
+  font-weight: 700;
 }
 
 html[data-mode='basic'] .world-space-name {
@@ -2436,38 +2467,58 @@ html[data-mode='basic'] .door-knock {
 }
 
 /*
- * On-screen Joystick (Req 57.1): touch-only devices, bottom-left, above the toolbar row.
- * A parchment base with a dark-wood border and the iron corner ornaments of the haunted
- * panels, and an iron knob. It takes the drag itself, so the World never scrolls under it.
+ * On-screen Joystick (Req 57.1, 58.2): touch-only devices, 96x96, above the toolbar row and
+ * the safe area, at the left edge, centered, or at the right edge (the default). A
+ * parchment base with a dark-wood border and the iron corner ornaments of the haunted
+ * panels, and a round iron knob. Faint until touched, so it hides less of the World. It
+ * takes the drag itself, so the World never scrolls under it.
  */
 .joystick {
   position: absolute;
-  bottom: 80px;
-  left: 16px;
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   z-index: 1;
   box-sizing: border-box;
-  width: 112px;
-  height: 112px;
+  width: 96px;
+  height: 96px;
   border: 3px solid var(--hm-dark-wood);
   background: rgb(var(--hm-parchment-shadow-rgb) / 85%);
   box-shadow:
     inset 1px 1px 0 var(--hm-oak-brown),
     inset 0 0 12px rgb(var(--hm-void-black-rgb) / 35%);
+  opacity: 0.7;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
+.joystick[data-active='true'] {
+  opacity: 1;
+}
+
+.joystick[data-position='left'] {
+  left: 16px;
+}
+
+.joystick[data-position='middle'] {
+  left: calc(50% - 48px);
+}
+
+.joystick[data-position='right'] {
+  right: 16px;
+}
+
+/* A round iron knob: a 1 px darker outline and a stone-grey highlight on the top-left. */
 .joystick__knob {
   position: absolute;
   top: 50%;
   left: 50%;
   box-sizing: border-box;
-  width: 48px;
-  height: 48px;
-  border: 3px solid var(--hm-iron-dark);
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hm-iron-dark);
+  border-radius: 50%;
   background: var(--hm-iron-grey);
-  box-shadow: inset 2px 2px 0 var(--hm-stone-grey);
+  box-shadow: inset 3px 3px 0 -1px var(--hm-stone-grey);
   pointer-events: none;
 }
 
@@ -2537,10 +2588,10 @@ html[data-mode='basic'] .door-knock {
 }
 
 /*
- * Phones in landscape (Req 57.10): side panels take at most half the width minus the
+ * Phones in landscape (Req 57.10, 58.3): side panels take at most half the width minus the
  * Avatar strip, so the local Avatar at the center stays visible. The Settings panel moves
- * to the right edge. The Joystick drops to the bottom-left corner beside the toolbar, and
- * the left panels end above it.
+ * to the right edge. The panels on the Joystick's side end above it; a centered Joystick
+ * sits in the Avatar strip, which no panel covers.
  */
 @media (orientation: landscape) and (max-height: 500px) {
   :root .world-screen .chat-panel,
@@ -2557,9 +2608,17 @@ html[data-mode='basic'] .door-knock {
   :root .world-screen .members-panel {
     top: 8px;
     right: auto;
-    bottom: 136px;
+    bottom: 60px;
     left: 8px;
     width: min(380px, calc(50% - 56px));
+  }
+
+  /* The side panels on the Joystick's side end above it (Req 58.3). */
+  :root:has(.joystick[data-position='left']) .world-screen .people-panel,
+  :root:has(.joystick[data-position='left']) .world-screen .members-panel,
+  :root:has(.joystick[data-position='right']) .world-screen .chat-panel,
+  :root:has(.joystick[data-position='right']) .world-screen .settings-panel {
+    bottom: calc(168px + env(safe-area-inset-bottom, 0px));
   }
 
   :root .world-screen .settings-panel .haunted-panel {
@@ -2567,12 +2626,152 @@ html[data-mode='basic'] .door-knock {
     max-height: 100%;
     overflow-y: auto;
   }
+}
 
-  :root .world-screen .joystick {
-    bottom: 8px;
+/*
+ * Letters below the Portrait_Bar (Req 58.4): inside the top-edge stack the letters flow
+ * under the frames instead of floating over them, and take clicks and taps.
+ */
+.world-top .notice-letters {
+  position: static;
+  pointer-events: auto;
+}
+
+/* Touch-only devices (Req 58.5): smaller normal frames, a 96 px frame with an 84x63 picture. */
+html[data-touch-only='true'] .portrait-frame:not(.portrait-frame--enlarged) {
+  width: 96px;
+}
+
+html[data-touch-only='true']
+  .portrait-frame:not(.portrait-frame--enlarged)
+  .portrait-frame__picture {
+  width: 84px;
+  height: 63px;
+}
+
+html[data-touch-only='true']
+  .portrait-frame:not(.portrait-frame--enlarged)
+  .portrait-frame__initial {
+  font-size: 28px;
+}
+
+/*
+ * Room banner (Req 58.8): a small parchment banner at the top center, last in the top-edge
+ * stack, for 3 s. It fades in and out, with no animation in Lights_On_Mode or with the OS
+ * reduced-motion preference. It never takes clicks.
+ */
+.area-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 16px);
+  padding: 6px 16px;
+  border: 3px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  text-align: center;
+  box-shadow: inset 1px 1px 0 var(--hm-oak-brown);
+  pointer-events: none;
+  animation: area-banner-fade 3s ease both;
+}
+
+.area-banner__name {
+  color: var(--hm-rot-wood-dark);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.area-banner__private {
+  font-size: 14px;
+}
+
+@keyframes area-banner-fade {
+  0% {
+    opacity: 0;
   }
 
-  :root:has(.joystick) .media-controls {
-    left: 136px;
+  10%,
+  85% {
+    opacity: 1;
   }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+html[data-lights-on='true'] .area-banner {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area-banner {
+    animation: none;
+  }
+}
+
+/*
+ * First-visit tutorial (Req 58.11): one small parchment card centered above the toolbar.
+ * While the Joystick shows, the card sits above it (64 px plus the 96 px Joystick plus a
+ * gap), so it never covers the Joystick at any position.
+ */
+.tutorial-card {
+  position: absolute;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: min(340px, calc(100% - 32px));
+  padding: 8px 10px 8px 14px;
+  border: 3px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  box-shadow: inset 1px 1px 0 var(--hm-oak-brown);
+  transform: translateX(-50%);
+}
+
+:root:has(.joystick) .tutorial-card {
+  bottom: calc(172px + env(safe-area-inset-bottom, 0px));
+}
+
+.tutorial-card__text {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 16px;
+}
+
+.tutorial-card__skip {
+  flex: none;
+  padding: 2px 10px;
+  font-size: 14px;
+}
+
+html[data-mode='basic'] .tutorial-card__skip {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Ghost Postcard (Req 59.5): the preview inside the settings-style panel, then its actions. */
+.postcard-panel__preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 12px;
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 0 2px var(--hm-dark-wood);
+}
+
+.postcard-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.postcard-panel__actions a.haunted-button {
+  text-decoration: none;
 }

@@ -1,7 +1,30 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { MovementSettingStore, SettingsStore } from '../settings';
-import { LightsOnSwitch, MOVEMENT_LABEL, MovementSettingRow, SettingsPanel } from './SettingsPanel';
+import {
+  createJoystickPosition,
+  createViewSetting,
+  MovementSettingStore,
+  SettingsStore,
+} from '../settings';
+import { SoundSettingsStore } from '../audio/sound-settings';
+import { SoundToggles } from './SoundToggles';
+import { TutorialStore } from './tutorial-state';
+import {
+  DISPLAY_GROUP_TITLE,
+  HELP_GROUP_TITLE,
+  JOYSTICK_POSITION_LABEL,
+  JoystickSettingRows,
+  LightsOnSwitch,
+  MOVEMENT_GROUP_TITLE,
+  MovementSettingsGroup,
+  SettingsGroup,
+  SHOW_TUTORIAL_LABEL,
+  SOUND_GROUP_TITLE,
+  TutorialResetRow,
+  SettingsPanel,
+  VIEW_LABEL,
+  ViewSettingRow,
+} from './SettingsPanel';
 
 describe('SettingsPanel (Req 27.1)', () => {
   it('shows a Lights On Mode switch with its state and an explanation', () => {
@@ -26,27 +49,127 @@ describe('SettingsPanel (Req 27.1)', () => {
   });
 });
 
-describe('Movement setting row (Req 57.5)', () => {
+describe('Joystick settings (Req 58.1)', () => {
   const store = (value: string | null) =>
     new MovementSettingStore({ getItem: () => value, setItem: () => {} });
+  const position = (value: string | null) =>
+    createJoystickPosition({ getItem: () => value, setItem: () => {} });
 
-  it('offers Joystick and Tap to move on a touch-only device, with the choice checked', () => {
-    const html = renderToStaticMarkup(<MovementSettingRow store={store(null)} touchOnly />);
-    expect(html).toContain(MOVEMENT_LABEL);
-    expect(html).toContain('role="radiogroup"');
-    expect(html).toMatch(/data-movement="joystick" aria-checked="true">Joystick</);
-    expect(html).toMatch(/data-movement="tap" aria-checked="false">Tap to move</);
-    expect(html).toContain('Tap to move always works.');
+  it('shows a Joystick On / Off switch and the position choice, Right by default', () => {
+    const html = renderToStaticMarkup(
+      <JoystickSettingRows store={store(null)} position={position(null)} touchOnly />,
+    );
+    expect(html).toMatch(/role="switch"[^>]*aria-checked="true">Joystick: On</);
+    expect(html).toContain(JOYSTICK_POSITION_LABEL);
+    expect(html).toMatch(/data-value="left" aria-checked="false">Left</);
+    expect(html).toMatch(/data-value="middle" aria-checked="false">Middle</);
+    expect(html).toMatch(/data-value="right" aria-checked="true">Right</);
+    expect(html).not.toContain('Tap to move always works.');
   });
 
-  it('checks Tap to move when it is saved', () => {
-    const html = renderToStaticMarkup(<MovementSettingRow store={store('tap')} touchOnly />);
-    expect(html).toMatch(/data-movement="tap" aria-checked="true"/);
+  it('shows Off when tap to move only is saved, and the saved position', () => {
+    const html = renderToStaticMarkup(
+      <JoystickSettingRows store={store('tap')} position={position('left')} touchOnly />,
+    );
+    expect(html).toMatch(/aria-checked="false">Joystick: Off</);
+    expect(html).toMatch(/data-value="left" aria-checked="true"/);
+  });
+
+  it('switches between the Joystick and tap to move only', () => {
+    const s = store(null);
+    s.set('tap');
+    expect(s.getSnapshot()).toBe('tap');
+    s.set('joystick');
+    expect(s.getSnapshot()).toBe('joystick');
   });
 
   it('is hidden on mouse and keyboard devices', () => {
-    expect(renderToStaticMarkup(<MovementSettingRow store={store(null)} touchOnly={false} />)).toBe(
-      '',
+    expect(
+      renderToStaticMarkup(
+        <JoystickSettingRows store={store(null)} position={position(null)} touchOnly={false} />,
+      ),
+    ).toBe('');
+  });
+});
+
+describe('View setting row (Req 58.6)', () => {
+  it('offers Near and Far with the current View checked', () => {
+    const html = renderToStaticMarkup(
+      <ViewSettingRow store={createViewSetting(null, true, 390)} />,
+    );
+    expect(html).toContain(VIEW_LABEL);
+    expect(html).toContain('role="radiogroup"');
+    expect(html).toMatch(/data-value="near" aria-checked="false">Near</);
+    expect(html).toMatch(/data-value="far" aria-checked="true">Far</);
+  });
+});
+
+describe('grouped Settings panel (Req 58.12)', () => {
+  const position = createJoystickPosition(null);
+  const panel = (touchOnly: boolean) =>
+    renderToStaticMarkup(
+      <SettingsPanel
+        onClose={() => {}}
+        store={new SettingsStore()}
+        display={<ViewSettingRow store={createViewSetting(null, false, 1280)} />}
+      >
+        {touchOnly && (
+          <SettingsGroup title={MOVEMENT_GROUP_TITLE}>
+            <JoystickSettingRows
+              store={new MovementSettingStore(null)}
+              position={position}
+              touchOnly
+            />
+          </SettingsGroup>
+        )}
+        <SettingsGroup title={SOUND_GROUP_TITLE}>
+          <SoundToggles store={new SoundSettingsStore(null)} />
+        </SettingsGroup>
+        <SettingsGroup title={HELP_GROUP_TITLE}>
+          <TutorialResetRow store={new TutorialStore(null)} />
+        </SettingsGroup>
+      </SettingsPanel>,
+    );
+  const headings = (html: string) =>
+    [...html.matchAll(/<h2[^>]*class="settings-group__title">([^<]*)<\/h2>/g)].map((m) => m[1]);
+
+  it('groups the controls under Display, Movement, Sound, and Help, in order', () => {
+    const html = panel(true);
+    expect(headings(html)).toEqual(['Display', 'Movement', 'Sound', 'Help']);
+    const at = (text: string) => html.indexOf(text);
+    expect(at('Lights On Mode')).toBeLessThan(at('>View<'));
+    expect(at('>View<')).toBeLessThan(at('Movement</h2>'));
+    expect(at('Joystick: On')).toBeGreaterThan(at('Movement</h2>'));
+    expect(at('Joystick position')).toBeLessThan(at('Sound</h2>'));
+    expect(at('Ambient sound')).toBeGreaterThan(at('Sound</h2>'));
+    expect(at('UI sounds')).toBeLessThan(at('Help</h2>'));
+    expect(at(SHOW_TUTORIAL_LABEL)).toBeGreaterThan(at('Help</h2>'));
+  });
+
+  it('has no Movement group on mouse and keyboard devices', () => {
+    expect(headings(panel(false))).toEqual(['Display', 'Sound', 'Help']);
+    expect(renderToStaticMarkup(<MovementSettingsGroup touchOnly={false} />)).toBe('');
+    expect(renderToStaticMarkup(<MovementSettingsGroup touchOnly />)).toContain('Movement</h2>');
+  });
+
+  it('labels each group list with its heading', () => {
+    const html = renderToStaticMarkup(
+      <SettingsGroup title={DISPLAY_GROUP_TITLE}>
+        <li>row</li>
+      </SettingsGroup>,
+    );
+    const id = /<h2 id="([^"]+)"/.exec(html)?.[1];
+    expect(id).toBeDefined();
+    expect(html).toContain(`aria-labelledby="${id}"`);
+  });
+
+  it('"Show tutorial again" brings the cards back', () => {
+    const store = new TutorialStore(null);
+    store.complete('walk');
+    store.reset();
+    expect(store.getSnapshot()).toEqual({ walk: false, people: false, talk: false });
+    expect(renderToStaticMarkup(<TutorialResetRow store={store} />)).toContain(
+      `>${SHOW_TUTORIAL_LABEL}</button>`,
     );
   });
 });

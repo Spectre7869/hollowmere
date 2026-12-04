@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   isReactionIcon,
+  isTrickOrTreatChoice,
+  parseTrickOrTreatReceived,
   parseKnockHeard,
   parseKnockResult,
   parseReactionShown,
@@ -10,6 +12,29 @@ import {
 } from './quick-actions-wire';
 
 const junk: unknown[] = [null, undefined, 3, 'wave', [], {}];
+
+describe('trickortreat:received parser (Req 59.7)', () => {
+  it('keeps the name and a known choice only', () => {
+    expect(parseTrickOrTreatReceived({ fromName: 'Bo', choice: 'treat', extra: 1 })).toEqual({
+      fromName: 'Bo',
+      choice: 'treat',
+    });
+    expect(parseTrickOrTreatReceived({ fromName: '', choice: 'trick' })).toEqual({
+      fromName: '',
+      choice: 'trick',
+    });
+    for (const p of [
+      ...junk,
+      { fromName: 'Bo' },
+      { fromName: 'Bo', choice: 'boo' },
+      { choice: 'treat' },
+    ]) {
+      expect(parseTrickOrTreatReceived(p)).toBeNull();
+    }
+    expect(isTrickOrTreatChoice('treat')).toBe(true);
+    expect(isTrickOrTreatChoice('candy')).toBe(false);
+  });
+});
 
 describe('quick-interaction parsers (Req 44 to 47)', () => {
   it('keep well-formed payloads and only their protocol fields', () => {

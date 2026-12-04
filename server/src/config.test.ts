@@ -4,6 +4,7 @@ import {
   DEFAULT_PORT,
   MAX_TRUST_PROXY_HOPS,
   parseServerConfig,
+  parseJoinRole,
   parseMediaMode,
   parseStoreMode,
   type ServerEnv,
@@ -297,6 +298,32 @@ describe('parseMediaMode', () => {
     expect(parseMediaMode({ HOLLOWMERE_MEDIA: 'off' })).toEqual({ ok: true, value: 'off' });
     expect(parseMediaMode({ HOLLOWMERE_MEDIA: 'off', NODE_ENV: 'production' }).ok).toBe(false);
     expect(parseMediaMode({ HOLLOWMERE_MEDIA: 'jitsi' }).ok).toBe(false);
+  });
+});
+
+describe('parseJoinRole (Req 58.7)', () => {
+  it('defaults to GUEST when unset or empty', () => {
+    expect(parseJoinRole({})).toEqual({ ok: true, value: 'GUEST' });
+    expect(parseJoinRole({ HOLLOWMERE_JOIN_ROLE: '  ' })).toEqual({ ok: true, value: 'GUEST' });
+  });
+
+  it('accepts GUEST and MEMBER', () => {
+    expect(parseJoinRole({ HOLLOWMERE_JOIN_ROLE: 'GUEST' })).toEqual({ ok: true, value: 'GUEST' });
+    expect(parseJoinRole({ HOLLOWMERE_JOIN_ROLE: ' MEMBER ' })).toEqual({
+      ok: true,
+      value: 'MEMBER',
+    });
+  });
+
+  it('rejects any other value, naming the variable and the allowed values', () => {
+    for (const value of ['ADMIN', 'OWNER', 'member', 'guest', 'x']) {
+      const result = parseJoinRole({ HOLLOWMERE_JOIN_ROLE: value });
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error.field).toBe('HOLLOWMERE_JOIN_ROLE');
+        expect(result.error.message).toBe('HOLLOWMERE_JOIN_ROLE must be GUEST or MEMBER');
+      }
+    }
   });
 });
 

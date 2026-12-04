@@ -44,6 +44,8 @@ describe('RATE_LIMITS (Requirement 56.1)', () => {
     ['knockAll', 6, 60_000],
     ['ringTarget', 1, 30_000],
     ['ringAll', 6, 60_000],
+    ['trickTarget', 1, 10_000],
+    ['trickAll', 10, 60_000],
     ['reaction', 6, 3_000],
     ['chatReaction', 10, 5_000],
     ['channelCreate', 3, 600_000],
@@ -56,6 +58,6 @@ describe('RATE_LIMITS (Requirement 56.1)', () => {
   });
 
   it('has no unlisted buckets', () => {
-    expect(Object.keys(RATE_LIMITS)).toHaveLength(13);
+    expect(Object.keys(RATE_LIMITS)).toHaveLength(15);
   });
 });

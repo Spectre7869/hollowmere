@@ -41,7 +41,7 @@ describe('narrow toolbar (Req 57.7, 57.8)', () => {
   });
 });
 
-describe('landscape panels (Req 57.10)', () => {
+describe('landscape panels (Req 57.10, 58.3)', () => {
   const block = mediaBlock('(orientation: landscape) and (max-height: 500px) {');
 
   it('keeps side panels under half the width, leaving the Avatar strip', () => {
@@ -49,8 +49,19 @@ describe('landscape panels (Req 57.10)', () => {
     expect(widths.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('keeps the left panels above the Joystick corner', () => {
-    expect(block).toMatch(/\.people-panel,[^{]*\.members-panel \{[^}]*bottom: 136px/);
-    expect(block).toMatch(/\.joystick \{\s*bottom: 8px;/);
+  it("ends the panels on the Joystick's side above the Joystick", () => {
+    const rule =
+      /:root:has\(\.joystick\[data-position='left'\]\) \.world-screen \.people-panel,[^{]*\{[^}]*\}/.exec(
+        block,
+      )?.[0] ?? '';
+    expect(rule).toContain(
+      ":root:has(.joystick[data-position='left']) .world-screen .members-panel",
+    );
+    expect(rule).toContain(":root:has(.joystick[data-position='right']) .world-screen .chat-panel");
+    expect(rule).toContain(
+      ":root:has(.joystick[data-position='right']) .world-screen .settings-panel",
+    );
+    // 64 px above the bottom edge plus the 96 px Joystick, plus a gap.
+    expect(rule).toMatch(/bottom: calc\(168px \+ env\(safe-area-inset-bottom, 0px\)\)/);
   });
 });

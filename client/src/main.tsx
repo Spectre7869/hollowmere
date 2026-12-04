@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import { applyModeAttribute, initMode } from './mode';
+import { applyModeAttribute, applyTouchOnlyAttribute, getTouchOnly, initMode } from './mode';
 import { applyLightsOnAttribute, clientSettings } from './settings';
 import { applyPaletteVariables } from './ui/palette-vars';
 import './styles.css';
@@ -21,6 +21,8 @@ clientSettings.subscribe(() =>
 
 // Mobile basic mode is chosen once here and kept until the page reloads (Req 33.3).
 applyModeAttribute(document.documentElement, initMode());
+// Touch-only devices get smaller Portrait_Bar frames (Req 58.5).
+applyTouchOnlyAttribute(document.documentElement, getTouchOnly());
 
 createRoot(container).render(
   <StrictMode>

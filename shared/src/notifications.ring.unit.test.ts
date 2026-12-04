@@ -29,7 +29,7 @@ const ring = (fromId: string, now: number, areaName = 'Lobby'): NotificationEven
 const run = (events: NotificationEvent[], s: NotificationQueueState = INITIAL_NOTIFICATIONS) =>
   events.reduce(reduceNotifications, s);
 const ids = (list: AppNotification[]) =>
-  list.map((n) => (n.kind === 'ring' ? n.action!.userId : n.id));
+  list.map((n) => (n.kind === 'ring' && n.action?.type === 'go' ? n.action.userId : n.id));
 
 describe('Ring letters in reduceNotifications (Req 46.2, 46.4, 46.5)', () => {
   it('creates a ring letter with a Go action and a 30-second lifetime', () => {

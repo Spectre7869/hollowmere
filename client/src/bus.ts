@@ -13,6 +13,8 @@ import type {
   KnockHeard,
   KnockResult,
   ReactionIcon,
+  TrickOrTreatChoice,
+  TrickOrTreatReceived,
   ReactionShown,
   RingReceived,
   WaveReceived,
@@ -125,6 +127,11 @@ export interface ClientEvents {
   'follow:stop': Record<string, never>;
   /** Follow started or ended; `userId` is the followed User, or null when none. */
   'follow:state': { userId: string | null };
+  /**
+   * Follow ended because the followed User `name` is in the Private_Area `areaId`, and the
+   * local Avatar is walking to its door (Req 58.10). The chat center shows a Knock letter.
+   */
+  'follow:door': { name: string; areaId: string };
   /** A message for the World notice (Req 22.7). */
   'world:notice': { message: string };
   /** The local User picked a Status in the Status selector; sent as a `status` message (Req 21.2). */
@@ -178,6 +185,16 @@ export interface ClientEvents {
    * as for the keyboard.
    */
   'movement:key': { key: JoystickKey; pressed: boolean };
+  /** A User inside a knocked room answers the knocker `to` (Req 59.6). */
+  'trickortreat:send': { to: string; choice: TrickOrTreatChoice };
+  /** The local User's Knock was answered with a treat or a trick (Req 59.7, 59.8). */
+  'trickortreat:received': TrickOrTreatReceived;
+  /** Play the dissolve-into-mist effect on the local Avatar, which then reappears (Req 59.8). */
+  'avatar:mist': Record<string, never>;
+  /** The postcard button asks the World_Renderer for a snapshot of the canvas (Req 59.5). */
+  'postcard:capture': Record<string, never>;
+  /** The World_Renderer's snapshot of the World canvas on screen (Req 59.5). */
+  'postcard:captured': { image: HTMLImageElement };
 }
 
 /** The arrow keys the on-screen Joystick holds (Req 57.3). */

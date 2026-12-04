@@ -263,6 +263,17 @@ describe('parseInviteLink and resolveInvite', () => {
 });
 
 describe('ensureMember', () => {
+  it('gives a new visitor the configured join Role, and keeps existing Roles (Req 58.7)', async () => {
+    const store = new MemorySpaceStore();
+    const service = createSpaceService({ store, templates, joinRole: 'MEMBER' });
+    const { space } = await createOk(service);
+    const joined = await service.ensureMember(space.id, 'visitor-1');
+    expect(joined.ok && joined.value.member.role).toBe('MEMBER');
+    const owner = await service.ensureMember(space.id, 'owner-1');
+    expect(owner.ok && owner.value.member.role).toBe('OWNER');
+    expect(await store.countMembersWithRole(space.id, 'OWNER')).toBe(1);
+  });
+
   it('creates a Guest member with banned = false for a new visitor', async () => {
     const { store, service } = setup();
     const { space } = await createOk(service);

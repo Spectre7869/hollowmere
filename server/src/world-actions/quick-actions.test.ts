@@ -12,6 +12,8 @@ import {
   REACTION_SHOWN_MESSAGE,
   RING_MESSAGE,
   RING_RECEIVED_MESSAGE,
+  TRICK_OR_TREAT_MESSAGE,
+  TRICK_OR_TREAT_RECEIVED_MESSAGE,
   WAVE_MESSAGE,
   WAVE_RECEIVED_MESSAGE,
   WAVE_SHOWN_MESSAGE,
@@ -236,6 +238,75 @@ describe('wave', () => {
     await act(WAVE_MESSAGE, 'a', { targetId: 'w10' });
     expect(lastDenied('a')).toMatchObject({ reason: 'rate' });
     expect(to('w10', WAVE_RECEIVED_MESSAGE)).toEqual([]);
+  });
+});
+
+describe('trick or treat (Req 59.7)', () => {
+  it('sends trickortreat:received with the sender name and choice to the target only', async () => {
+    await act(TRICK_OR_TREAT_MESSAGE, 'd', { to: 'a', choice: 'treat' });
+    expect(receiversOf(TRICK_OR_TREAT_RECEIVED_MESSAGE)).toEqual(['a']);
+    expect(to('a', TRICK_OR_TREAT_RECEIVED_MESSAGE)[0]?.payload).toEqual({
+      fromName: 'N-d',
+      choice: 'treat',
+    });
+    advance(10_000);
+    await act(TRICK_OR_TREAT_MESSAGE, 'd', { to: 'a', choice: 'trick' });
+    expect(to('a', TRICK_OR_TREAT_RECEIVED_MESSAGE)[1]?.payload).toEqual({
+      fromName: 'N-d',
+      choice: 'trick',
+    });
+  });
+
+  it('denies a self-target, an unknown target, and another Map with the same invalid reply', async () => {
+    world.presenceOf('c')!.mapId = 'other-map';
+    for (const target of ['d', 'nobody', 'c']) {
+      await act(TRICK_OR_TREAT_MESSAGE, 'd', { to: target, choice: 'treat' });
+      expect(lastDenied('d')).toEqual({
+        action: TRICK_OR_TREAT_MESSAGE,
+        reason: 'invalid',
+        field: 'to',
+        message: TARGET_INVALID_MESSAGE,
+      });
+    }
+    expect(receiversOf(TRICK_OR_TREAT_RECEIVED_MESSAGE)).toEqual([]);
+  });
+
+  it('answers dnd to the sender only for a Do Not Disturb target', async () => {
+    setDnd('a');
+    await act(TRICK_OR_TREAT_MESSAGE, 'd', { to: 'a', choice: 'trick' });
+    expect(lastDenied('d')).toMatchObject({ reason: 'dnd', message: TARGET_DND_MESSAGE });
+    expect(receiversOf(ACTION_DENIED_MESSAGE)).toEqual(['d']);
+    expect(receiversOf(TRICK_OR_TREAT_RECEIVED_MESSAGE)).toEqual([]);
+  });
+
+  it('rejects a missing target or an unknown choice, and ignores a non-object payload', async () => {
+    await act(TRICK_OR_TREAT_MESSAGE, 'd', { choice: 'treat' });
+    expect(lastDenied('d')).toMatchObject({ reason: 'invalid', field: 'to' });
+    await act(TRICK_OR_TREAT_MESSAGE, 'd', { to: 'a', choice: 'boo' });
+    expect(lastDenied('d')).toMatchObject({ reason: 'invalid', field: 'choice' });
+    sent = [];
+    await act(TRICK_OR_TREAT_MESSAGE, 'd', 'a');
+    expect(sent).toEqual([]);
+  });
+
+  it('allows one per target per 10 s (trickTarget) and 10 per minute (trickAll)', async () => {
+    await act(TRICK_OR_TREAT_MESSAGE, 'd', { to: 'a', choice: 'treat' });
+    await act(TRICK_OR_TREAT_MESSAGE, 'd', { to: 'a', choice: 'trick' });
+    expect(lastDenied('d')).toMatchObject({ reason: 'rate', message: RATE_DENIED_MESSAGE });
+    expect(to('a', TRICK_OR_TREAT_RECEIVED_MESSAGE)).toHaveLength(1);
+    const lobby = walkableIn('Lobby').filter(
+      (t) => ![lobbyA, lobbyB, lobbyFarTile].some((s) => s.col === t.col && s.row === t.row),
+    );
+    for (let i = 0; i < 10; i += 1) await joinAt(`t${i}`, lobby[40 + i]!);
+    sent = [];
+    // 1 already counted for a; 9 more reach the global limit of 10.
+    for (let i = 0; i < 9; i += 1) {
+      await act(TRICK_OR_TREAT_MESSAGE, 'd', { to: `t${i}`, choice: 'treat' });
+    }
+    expect(to('d', ACTION_DENIED_MESSAGE)).toEqual([]);
+    await act(TRICK_OR_TREAT_MESSAGE, 'd', { to: 't9', choice: 'treat' });
+    expect(lastDenied('d')).toMatchObject({ reason: 'rate' });
+    expect(to('t9', TRICK_OR_TREAT_RECEIVED_MESSAGE)).toEqual([]);
   });
 });
 

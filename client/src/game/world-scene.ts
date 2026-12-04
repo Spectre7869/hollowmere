@@ -32,7 +32,7 @@ import {
   sheetFrameName,
   spriteDirection,
 } from './avatar-sprites';
-import { chooseZoom, computeCamera, toPhaserScroll, visibleWorldSize, type Size } from './camera';
+import { computeCamera, toPhaserScroll, viewZoom, visibleWorldSize, type Size } from './camera';
 import {
   MovementController,
   pointerToTile,
@@ -45,7 +45,9 @@ import { AtmosphereLayer, BATS_STRIP, BATS_TEXTURE_KEY } from './atmosphere';
 import { LOCAL_AVATAR_HIGHLIGHT } from './meaning-colors';
 import { localHighlightPixels } from './local-highlight';
 import { CANDLE_FLAME, CANDLE_FLAME_TEXTURE_KEY, flameFrame } from './speaker-flame';
-import { clientSettings } from '../settings';
+import { clientSettings, viewSetting } from '../settings';
+import { candyHunt } from '../candy/candy-hunt';
+import { CANDY_IMAGE_PATH, CANDY_SCALE, CANDY_TEXTURE_KEY, CandyView } from './candy-view';
 import {
   interpolateRemote,
   placeRemote,
@@ -141,6 +143,8 @@ interface ActiveEffect {
   kind: AvatarEffect;
   startedAt: number;
   view: AvatarEffectView;
+  /** A Trick or Treat mist on an Avatar that stays: it reappears when the effect ends. */
+  keep?: boolean;
 }
 
 /** Depth of the name tag and status dot layer: above above-avatar, effects, and the marker. */
@@ -173,6 +177,8 @@ const KNOCK_DEPTH = PRIVATE_OVERLAY_DEPTH + 0.25;
 
 /** The Ghost_Path: over the objects layer, under Avatars (Req 22.4). */
 const GHOST_PATH_DEPTH = drawDepth('avatars') - 0.5;
+/** Candy Hunt candies (Req 59.2): on the floor, above the Ghost_Path, below every Avatar. */
+const CANDY_DEPTH = drawDepth('avatars') - 0.25;
 
 const color = (hex: string): number => Phaser.Display.Color.HexStringToColor(hex).color;
 
@@ -234,6 +240,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** Look sheets and strips; null without Avatar art, when Avatars use the placeholder. */
   private sheets: AvatarSheets | null = null;
+  private candies: CandyView | null = null;
   private effectViews: AvatarEffectViewFactory = createPlaceholderEffectView;
 
   constructor(
@@ -268,6 +275,7 @@ export class WorldScene extends Phaser.Scene {
       images[statusDotTextureKey(status)] = STATUS_DOT_STYLES[status].icon;
     }
     images[WAVE_TEXTURE_KEY] = WAVE_ICON_PATH;
+    images[CANDY_TEXTURE_KEY] = CANDY_IMAGE_PATH;
     for (const icon of REACTION_ICONS) images[reactionTextureKey(icon)] = reactionIconPath(icon);
     queueImages(this.load, this.assets, images);
     queueStrip(this.load, this.assets, CANDLE_FLAME_TEXTURE_KEY, CANDLE_FLAME);
@@ -311,6 +319,7 @@ export class WorldScene extends Phaser.Scene {
     this.waves = new WaveIconView(this.iconFactory(QUICK_ICON_DEPTH));
     this.reactions = new ReactionSprites(this.iconFactory(QUICK_ICON_DEPTH));
     this.knocks = new KnockIndicatorView(this.map, this.iconFactory(KNOCK_DEPTH));
+    this.bindCandies();
     this.interaction = new InteractionOverlay(
       this,
       this.map.objects,
@@ -341,6 +350,7 @@ export class WorldScene extends Phaser.Scene {
     this.updateLocalHighlight();
     this.updateFlames(now);
     this.updateQuickIcons(now);
+    this.candies?.update(now, clientSettings.getSnapshot().lightsOnMode);
     this.privateOverlay?.update(this.localAreaId, clientSettings.getSnapshot().lightsOnMode, now);
     this.updateCamera();
     this.atmosphere?.update(now, this.cameraView, clientSettings.getSnapshot().lightsOnMode);
@@ -380,6 +390,27 @@ export class WorldScene extends Phaser.Scene {
       this.textures.exists(texture)
         ? this.add.image(0, 0, texture, frame).setOrigin(0, 0).setDepth(depth)
         : null;
+  }
+
+  /** Draws the Candy Hunt candies not yet found and follows the Hunt (Req 59.2). */
+  private bindCandies(): void {
+    const view = new CandyView(() =>
+      this.textures.exists(CANDY_TEXTURE_KEY)
+        ? this.add
+            .image(0, 0, CANDY_TEXTURE_KEY)
+            .setOrigin(0, 0)
+            .setScale(CANDY_SCALE)
+            .setDepth(CANDY_DEPTH)
+        : null,
+    );
+    this.candies = view;
+    view.sync(candyHunt.getSnapshot());
+    const off = candyHunt.subscribe(() => view.sync(candyHunt.getSnapshot()));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      off();
+      view.destroy();
+      this.candies = null;
+    });
   }
 
   /** Shows the local Avatar's highlight ring except while a spawn effect plays over it. */
@@ -438,6 +469,14 @@ export class WorldScene extends Phaser.Scene {
       }),
       // Timed from local receipt, not the server's `at`, so clock skew cannot shift them.
       bus.on('wave:shown', ({ userId }) => this.waves?.show(userId, performance.now())),
+      // A trick on the local User's Knock (Req 59.8); never sent in Lights_On_Mode.
+      bus.on('avatar:mist', () => this.mistLocal()),
+      // Ghost Postcard (Req 59.5): the World canvas as drawn on screen, after the next frame.
+      bus.on('postcard:capture', () =>
+        this.game.renderer.snapshot((image) => {
+          if (image instanceof HTMLImageElement) bus.emit('postcard:captured', { image });
+        }),
+      ),
       bus.on('reaction:shown', ({ id, userId, icon }) =>
         this.reactions?.show(userId, id, icon, performance.now()),
       ),
@@ -566,15 +605,28 @@ export class WorldScene extends Phaser.Scene {
     if (effect !== null) this.startEffect(avatar, effect);
   }
 
-  private startEffect(avatar: RenderedAvatar, kind: AvatarEffect): void {
+  private startEffect(avatar: RenderedAvatar, kind: AvatarEffect): ActiveEffect {
     avatar.effect?.view.destroy();
     const view = this.effectViews(this, avatar.view, kind);
-    avatar.effect = { kind, startedAt: performance.now(), view };
+    const effect: ActiveEffect = { kind, startedAt: performance.now(), view };
+    avatar.effect = effect;
     // Draw the first frame now, so the Avatar never shows fully for a frame first.
     view.update(effectFrame(kind, 0), avatar.x, avatar.y);
     if (kind !== 'dissolve-into-mist') {
       this.redraw(avatar, SPAWN_POSE.facing, SPAWN_POSE.animation, 0, performance.now());
     }
+    return effect;
+  }
+
+  /**
+   * Plays dissolve-into-mist on the local Avatar for a trick (Req 59.8). The Avatar stays: it
+   * reappears when the effect ends. Nothing plays while another effect is running.
+   */
+  private mistLocal(): void {
+    if (clientSettings.getSnapshot().lightsOnMode) return;
+    const local = this.localAvatarId === null ? undefined : this.avatars.get(this.localAvatarId);
+    if (local === undefined || local.effect !== null) return;
+    this.startEffect(local, 'dissolve-into-mist').keep = true;
   }
 
   /** Advances every playing effect; a finished dissolve removes its Avatar. */
@@ -589,7 +641,10 @@ export class WorldScene extends Phaser.Scene {
       if (!frame.done) continue;
       effect.view.destroy();
       avatar.effect = null;
-      if (dissolving) {
+      if (dissolving && effect.keep === true) {
+        // The trick is over: the Avatar and its name tag show again (Req 59.8).
+        avatar.label.container.setAlpha(1);
+      } else if (dissolving) {
         this.dissolving.delete(avatar);
         destroyAvatar(avatar);
       }
@@ -893,6 +948,7 @@ export class WorldScene extends Phaser.Scene {
         target:
           remote === undefined ? null : { col: Math.round(remote.x), row: Math.round(remote.y) },
         targetInPrivateArea: (this.remoteAreas.get(state.targetId) ?? '') !== '',
+        targetAreaId: this.remoteAreas.get(state.targetId) ?? '',
         moving: movement.hasRoute || movement.isStepping,
         now,
         cancel: this.followCancel,
@@ -906,6 +962,16 @@ export class WorldScene extends Phaser.Scene {
     } else if (outcome.type === 'hold') {
       this.follow = outcome.state;
       movement.cancelRoute(now);
+    } else if (outcome.type === 'door') {
+      // The target is in a private room: walk to its door and offer a Knock (Req 58.10).
+      this.follow = null;
+      if (outcome.route.length === 0) movement.cancelRoute(now);
+      else movement.click(outcome.goal, now);
+      bus.emit('follow:door', {
+        name: this.names.get(state.targetId) ?? 'that User',
+        areaId: outcome.areaId,
+      });
+      bus.emit('follow:state', { userId: null });
     } else if (outcome.type === 'stopped') {
       this.follow = null;
       movement.cancelRoute(now);
@@ -1083,13 +1149,13 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Zooms to the integer scale for the current width (Req 6.16; re-checked every frame, so
-   * a resize picks a new zoom), then centers the local Avatar, clamped to Map edges, or
+   * Zooms to the integer scale for the View setting and the current width (Req 6.16, 58.6;
+   * re-checked every frame, so a resize or a new View picks a new zoom), then centers the local Avatar, clamped to Map edges, or
    * centers a small Map (Req 6.10, 6.11), all in the zoomed visible world extent.
    */
   private updateCamera(): void {
     const cam = this.cameras.main;
-    const zoom = chooseZoom(cam.width, TILE_SIZE);
+    const zoom = viewZoom(viewSetting.getSnapshot(), cam.width, TILE_SIZE);
     if (cam.zoom !== zoom) {
       cam.setZoom(zoom);
       for (const avatar of [...this.avatars.values(), ...this.dissolving]) {

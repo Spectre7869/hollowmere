@@ -19,11 +19,13 @@
  */
 import {
   INITIAL_NOTIFICATIONS,
+  knockOfferText,
   nextNotificationDeadline,
   reduceNotifications,
   type AppNotification,
   type NotificationEvent,
   type NotificationQueueState,
+  type TrickOrTreatChoice,
 } from '@hollowmere/shared';
 import type { ClientEvents, EventBus, Unsubscribe } from '../bus';
 import {
@@ -56,6 +58,9 @@ export const UNKNOWN_SENDER = 'Visitor';
 export function waveLetterText(fromName: string): string {
   return `${fromName || UNKNOWN_SENDER} waved at you`;
 }
+
+/** A Knock letter with Treat and Trick stays this long (Req 59.6). */
+export const TRICK_OR_TREAT_LETTER_MS = 15_000;
 
 /** The Knock letter for the Users inside the knocked Private_Area (Req 45.3). */
 export function knockLetterText(name: string, areaName: string): string {
@@ -161,7 +166,25 @@ export class ChatCenter {
       bus.on('action:denied', (e) => this.pushNotice(e.message)),
       // Quick interactions (Req 44.1, 45.3, 45.4, 46.2).
       bus.on('wave:received', (e) => this.pushNotice(waveLetterText(e.fromName))),
-      bus.on('knock:heard', (e) => this.pushNotice(knockLetterText(e.name, e.areaId))),
+      // Follow stopped at a private room's door: offer a Knock (Req 58.10).
+      bus.on('follow:door', (e) =>
+        this.pushNotification({
+          id: `knock-offer:${++this.nextNoticeId}`,
+          kind: 'knock',
+          text: knockOfferText(e.name, e.areaId),
+          action: { type: 'knock', areaId: e.areaId },
+        }),
+      ),
+      // The Knock letter inside the room answers with Treat or Trick (Req 45.3, 59.6).
+      bus.on('knock:heard', (e) =>
+        this.pushNotification({
+          id: `knock-heard:${++this.nextNoticeId}`,
+          kind: 'trickortreat',
+          text: knockLetterText(e.name, e.areaId),
+          action: { type: 'trickortreat', to: e.userId },
+          lifetimeMs: TRICK_OR_TREAT_LETTER_MS,
+        }),
+      ),
       bus.on('knock:result', (e) => this.pushNotice(knockResultText(e.areaId, e.delivered))),
       bus.on('ring:received', (e) =>
         this.notify({
@@ -331,12 +354,33 @@ export class ChatCenter {
   }
 
   /**
+   * "Treat" or "Trick" on a Knock letter (Req 59.6): dismisses the letter and answers the
+   * knocker. Any other letter is left alone.
+   */
+  trickOrTreatNotification(id: string, choice: TrickOrTreatChoice): void {
+    const { visible, queued } = this.snapshot.notifications;
+    const n = [...visible, ...queued].find((v) => v.id === id);
+    if (n?.kind !== 'trickortreat' || n.action?.type !== 'trickortreat') return;
+    const to = n.action.to;
+    this.dismissNotification(id);
+    this.options.bus.emit('trickortreat:send', { to, choice });
+  }
+
+  /**
    * "Go" on a Ring_Letter (Req 46.6): dismisses the letter, then emits `ring:go` for the
-   * ringer so the Movement_Controller walks there. Any other letter is left alone.
+   * ringer so the Movement_Controller walks there. "Knock" on a Knock letter dismisses it
+   * and emits `knock:send` (Req 58.10). Any other letter is left alone.
    */
   goNotification(id: string): void {
     const { visible, queued } = this.snapshot.notifications;
     const n = [...visible, ...queued].find((v) => v.id === id);
+    // A Knock letter's button sends the existing Knock (Req 45.2, 58.10).
+    if (n?.kind === 'knock' && n.action?.type === 'knock') {
+      const areaId = n.action.areaId;
+      this.dismissNotification(id);
+      this.options.bus.emit('knock:send', { areaId });
+      return;
+    }
     if (n?.kind !== 'ring' || n.action?.type !== 'go') return;
     const userId = n.action.userId;
     this.dismissNotification(id);

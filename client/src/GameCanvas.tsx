@@ -23,10 +23,26 @@ import { ReactionPicker } from './ui/ReactionPicker';
 import { attachReactionKeys } from './ui/reaction-keys';
 import { RoomCallError } from './ui/RoomCallError';
 import { Joystick } from './ui/Joystick';
-import { MovementSettingRow, SettingsControl } from './ui/SettingsPanel';
+import {
+  HELP_GROUP_TITLE,
+  MovementSettingsGroup,
+  SettingsControl,
+  SettingsGroup,
+  SOUND_GROUP_TITLE,
+  TutorialResetRow,
+  ViewSettingRow,
+} from './ui/SettingsPanel';
 import { SoundToggles } from './ui/SoundToggles';
 import { StatusSelector } from './ui/StatusSelector';
 import { WhiteboardHost } from './ui/WhiteboardHost';
+import { WorldTop } from './ui/WorldTop';
+import { AreaBannerHost } from './ui/AreaBanner';
+import { Tutorial } from './ui/Tutorial';
+import { CandyChip, CandyHuntHost } from './ui/CandyHunt';
+import { PostcardButton } from './ui/Postcard';
+import { attachTrickOrTreat } from './trick-or-treat';
+import { candyHunt } from './candy/candy-hunt';
+import { clientSettings } from './settings';
 import { canShowMembersControl } from './admin/role-menu';
 import { roleStore, useRole } from './net/role-store';
 import { MembersButton, MembersHost } from './ui/MembersPanel';
@@ -48,8 +64,12 @@ function SpaceNameLabel() {
   if (name === null || name === '') return null;
   return (
     <p className="world-space-name" title={name}>
-      <span className="visually-hidden">Space: </span>
-      {name}
+      <span className="world-space-name__text">
+        <span className="visually-hidden">Space: </span>
+        {name}
+      </span>
+      {/* Candy Hunt progress next to the Space name (Req 59.3). */}
+      <CandyChip />
     </p>
   );
 }
@@ -81,6 +101,8 @@ function WorldScreen({
   // The parsed Map_File, for the door Knock action (Req 45.1).
   const [worldMap, setWorldMap] = useState<GameMap | null>(null);
   const [membersOpen, setMembersOpen] = useState(false);
+  // The local display name, for the Ghost Postcard (Req 59.5).
+  const [localName, setLocalName] = useState('');
   const localRole = useRole();
   // The Members control needs `members.view` and is hidden in basic mode (Req 36.1, 36.2).
   const showMembers = canShowMembersControl(localRole, getMode());
@@ -112,6 +134,11 @@ function WorldScreen({
       peopleDirectory.setAreas(map.value.areas);
       setWorldMap(map.value);
     });
+    // Answers to the local User's Knock (Req 59.8, 59.9).
+    const offTrickOrTreat = attachTrickOrTreat(bus, {
+      addBonusCandy: () => candyHunt.addBonus(),
+      lightsOn: () => clientSettings.getSnapshot().lightsOnMode,
+    });
     // Number keys 1–6 send World reactions while no text field has focus (Req 47.2).
     const offReactionKeys = attachReactionKeys(bus, document);
     // Chat_Panel state and notification letters; listening before the connection starts.
@@ -123,6 +150,7 @@ function WorldScreen({
     });
     chatCenter.start();
     setChat(chatCenter);
+    const offLocalName = bus.on('presence:local', ({ presence }) => setLocalName(presence.name));
     const offConnection = bus.on('net:connection', (e) => {
       if (e.state === 'disconnected') console.warn(`World connection closed: ${e.message ?? ''}`);
     });
@@ -163,8 +191,10 @@ function WorldScreen({
     });
     return () => {
       cancelled = true;
+      offLocalName();
       offConnection();
       offReactionKeys();
+      offTrickOrTreat();
       setWorldMap(null);
       connection?.stop();
       mediaController?.stop();
@@ -210,17 +240,24 @@ function WorldScreen({
     <div className="world-screen">
       <div ref={host} className="game-canvas" data-testid="game-canvas" />
       <div ref={audioHost} className="media-audio" aria-hidden="true" />
-      {/* Touch-only devices: the on-screen Joystick, bottom-left (Req 57.1). */}
+      {/* Touch-only devices: the on-screen Joystick above the toolbar (Req 57.1, 58.2). */}
       <Joystick bus={bus} />
       {controller !== null && (
         <MediaControls media={controller}>
           <StatusSelector bus={bus} />
-          <SettingsControl>
-            <MovementSettingRow />
-            <SoundToggles />
+          {/* Grouped: Display, Movement (touch-only), Sound, Help (Req 58.12). */}
+          <SettingsControl display={<ViewSettingRow />}>
+            <MovementSettingsGroup />
+            <SettingsGroup title={SOUND_GROUP_TITLE}>
+              <SoundToggles />
+            </SettingsGroup>
+            <SettingsGroup title={HELP_GROUP_TITLE}>
+              <TutorialResetRow />
+            </SettingsGroup>
           </SettingsControl>
           {/* The reaction picker stays in basic mode (Req 33.1, 47.1). */}
           <ReactionPicker bus={bus} />
+          <PostcardButton bus={bus} name={localName} />
           <PeopleButton open={peopleOpen} onToggle={togglePeople} />
           {showMembers && <MembersButton open={membersOpen} onToggle={toggleMembers} />}
           {chat !== null && <ChatButton chat={chat} />}
@@ -248,15 +285,22 @@ function WorldScreen({
           onClose={() => setMembersOpen(false)}
         />
       )}
-      {chat !== null && <NotificationLetters center={chat} />}
-      {/* The top edge: Portrait_Bar, then notices below it. Only the frames take clicks. */}
-      <div className="world-top">
-        {controller !== null && people !== null && (
-          <PortraitBar media={controller} people={people} avatar={avatarAssets} />
-        )}
-        {controller !== null && <RoomCallError media={controller} />}
-      </div>
+      {/* The top edge: Portrait_Bar, then the letters, then notices (Req 58.4). */}
+      <WorldTop
+        portraits={
+          controller !== null &&
+          people !== null && (
+            <PortraitBar media={controller} people={people} avatar={avatarAssets} />
+          )
+        }
+        letters={chat !== null && <NotificationLetters center={chat} />}
+        notices={controller !== null && <RoomCallError media={controller} />}
+        banner={<AreaBannerHost bus={bus} map={worldMap} />}
+      />
       <DoorKnock bus={bus} map={worldMap} />
+      <CandyHuntHost bus={bus} map={worldMap} spaceId={spaceId} />
+      {/* First-visit tutorial cards above the toolbar (Req 58.11). */}
+      <Tutorial bus={bus} peopleOpen={peopleOpen} media={controller} />
       <LinkPanelHost bus={bus} />
       <WhiteboardHost bus={bus} />
       <SpaceNameLabel />

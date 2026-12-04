@@ -1,13 +1,18 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { getTouchOnly } from '../mode';
+import type { ViewSetting } from '../game/camera';
 import {
   clientSettings,
+  joystickPosition,
+  viewSetting,
+  type ChoiceSettingStore,
+  type JoystickPosition,
   movementSetting,
-  type MovementSetting,
   type MovementSettingStore,
   type SettingsStore,
 } from '../settings';
 import { HauntedPanel } from './HauntedPanel';
+import { tutorial, type TutorialStore } from './tutorial-state';
 import { useImageUrl } from './assets-context';
 
 export const SETTINGS_PANEL_TITLE = 'Settings';
@@ -54,47 +59,41 @@ export function SettingsRow({ children }: { children: ReactNode }) {
   return <li className="settings-panel__row">{children}</li>;
 }
 
-export const MOVEMENT_LABEL = 'Movement';
-export const MOVEMENT_HINT = 'Tap to move always works.';
-const MOVEMENT_OPTIONS: readonly { value: MovementSetting; label: string }[] = [
-  { value: 'joystick', label: 'Joystick' },
-  { value: 'tap', label: 'Tap to move' },
-];
+/** One option of a settings choice. */
+export interface SettingsOption<T extends string> {
+  value: T;
+  label: string;
+}
 
 /**
- * The "Movement: Joystick / Tap to move" row (Req 57.5), shown only on touch-only devices,
- * where the Joystick can appear. The choice applies at once and is saved in localStorage.
+ * A labeled choice of options as a radio group of haunted buttons, the checked one lit
+ * like an "On" switch. Used for View (Req 58.6) and the Joystick position (Req 58.1).
  */
-export function MovementSettingRow({
-  store = movementSetting,
-  touchOnly = getTouchOnly(),
+export function SettingsChoice<T extends string>({
+  label,
+  options,
+  store,
 }: {
-  store?: MovementSettingStore;
-  touchOnly?: boolean;
+  label: string;
+  options: readonly SettingsOption<T>[];
+  store: ChoiceSettingStore<T>;
 }) {
   const value = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   const labelId = useId();
-  const hintId = useId();
-  if (!touchOnly) return null;
   return (
     <SettingsRow>
       <span className="settings-switch">
         <span id={labelId} className="settings-choice__label">
-          {MOVEMENT_LABEL}
+          {label}
         </span>
-        <span
-          className="settings-choice"
-          role="radiogroup"
-          aria-labelledby={labelId}
-          aria-describedby={hintId}
-        >
-          {MOVEMENT_OPTIONS.map((option) => (
+        <span className="settings-choice" role="radiogroup" aria-labelledby={labelId}>
+          {options.map((option) => (
             <button
               key={option.value}
               type="button"
               role="radio"
               className="haunted-button settings-switch__button"
-              data-movement={option.value}
+              data-value={option.value}
               aria-checked={value === option.value}
               onClick={() => store.set(option.value)}
             >
@@ -102,10 +101,114 @@ export function MovementSettingRow({
             </button>
           ))}
         </span>
-        <span id={hintId} className="settings-switch__hint">
-          {MOVEMENT_HINT}
-        </span>
       </span>
+    </SettingsRow>
+  );
+}
+
+export const VIEW_LABEL = 'View';
+const VIEW_OPTIONS: readonly SettingsOption<ViewSetting>[] = [
+  { value: 'near', label: 'Near' },
+  { value: 'far', label: 'Far' },
+];
+
+/** "View: Near / Far" (Req 58.6): Far shows more of the World at 1x. Applies at once. */
+export function ViewSettingRow({
+  store = viewSetting,
+}: {
+  store?: ChoiceSettingStore<ViewSetting>;
+}) {
+  return <SettingsChoice label={VIEW_LABEL} options={VIEW_OPTIONS} store={store} />;
+}
+
+export const JOYSTICK_LABEL = 'Joystick';
+export const JOYSTICK_POSITION_LABEL = 'Joystick position';
+const JOYSTICK_POSITION_OPTIONS: readonly SettingsOption<JoystickPosition>[] = [
+  { value: 'left', label: 'Left' },
+  { value: 'middle', label: 'Middle' },
+  { value: 'right', label: 'Right' },
+];
+
+/**
+ * "Joystick: On / Off" and "Joystick position: Left / Middle / Right" (Req 58.1), shown only
+ * on touch-only devices, where the Joystick can appear. Off means tap to move only; tapping
+ * the floor works either way. Both apply at once and are saved in localStorage.
+ */
+export function JoystickSettingRows({
+  store = movementSetting,
+  position = joystickPosition,
+  touchOnly = getTouchOnly(),
+}: {
+  store?: MovementSettingStore;
+  position?: ChoiceSettingStore<JoystickPosition>;
+  touchOnly?: boolean;
+}) {
+  const value = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  if (!touchOnly) return null;
+  const on = value === 'joystick';
+  return (
+    <>
+      <SettingsRow>
+        <span className="settings-switch">
+          <button
+            type="button"
+            role="switch"
+            className="haunted-button settings-switch__button"
+            data-setting="joystick"
+            aria-checked={on}
+            onClick={() => store.set(on ? 'tap' : 'joystick')}
+          >
+            {JOYSTICK_LABEL}: {on ? 'On' : 'Off'}
+          </button>
+        </span>
+      </SettingsRow>
+      <SettingsChoice
+        label={JOYSTICK_POSITION_LABEL}
+        options={JOYSTICK_POSITION_OPTIONS}
+        store={position}
+      />
+    </>
+  );
+}
+
+export const DISPLAY_GROUP_TITLE = 'Display';
+export const MOVEMENT_GROUP_TITLE = 'Movement';
+export const SOUND_GROUP_TITLE = 'Sound';
+export const HELP_GROUP_TITLE = 'Help';
+export const SHOW_TUTORIAL_LABEL = 'Show tutorial again';
+
+/** A group of settings rows under a small heading (Req 58.12). */
+export function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
+  const titleId = useId();
+  return (
+    <li className="settings-group" data-group={title}>
+      <h2 id={titleId} className="settings-group__title">
+        {title}
+      </h2>
+      <ul className="settings-panel__list" aria-labelledby={titleId}>
+        {children}
+      </ul>
+    </li>
+  );
+}
+
+/** The Movement group (Req 58.12): the Joystick rows, on touch-only devices only. */
+export function MovementSettingsGroup({ touchOnly = getTouchOnly() }: { touchOnly?: boolean }) {
+  if (!touchOnly) return null;
+  return (
+    <SettingsGroup title={MOVEMENT_GROUP_TITLE}>
+      <JoystickSettingRows touchOnly />
+    </SettingsGroup>
+  );
+}
+
+/** "Show tutorial again" (Req 58.12): clears the tutorial's done state. */
+export function TutorialResetRow({ store = tutorial }: { store?: TutorialStore }) {
+  return (
+    <SettingsRow>
+      <button type="button" className="haunted-button" onClick={() => store.reset()}>
+        {SHOW_TUTORIAL_LABEL}
+      </button>
     </SettingsRow>
   );
 }
@@ -117,11 +220,14 @@ export function MovementSettingRow({
 export function SettingsPanel({
   onClose,
   store = clientSettings,
+  display,
   children,
 }: {
   onClose(): void;
   store?: SettingsStore;
-  /** More `SettingsRow`s, shown after Lights On Mode. */
+  /** More Display rows, shown after Lights On Mode (Req 58.12). */
+  display?: ReactNode;
+  /** More `SettingsRow`s or `SettingsGroup`s, shown after the Display group. */
   children?: ReactNode;
 }) {
   const firstRef = useRef<HTMLButtonElement>(null);
@@ -139,9 +245,12 @@ export function SettingsPanel({
     >
       <HauntedPanel title={SETTINGS_PANEL_TITLE} titleId="settings-panel-title">
         <ul className="settings-panel__list">
-          <SettingsRow>
-            <LightsOnSwitch store={store} switchRef={firstRef} />
-          </SettingsRow>
+          <SettingsGroup title={DISPLAY_GROUP_TITLE}>
+            <SettingsRow>
+              <LightsOnSwitch store={store} switchRef={firstRef} />
+            </SettingsRow>
+            {display}
+          </SettingsGroup>
           {children}
         </ul>
         <button type="button" className="haunted-button" onClick={onClose}>
@@ -156,7 +265,14 @@ export function SettingsPanel({
  * The toolbar's Settings button and the panel it opens (one click to open, one to toggle).
  * Closing returns focus to the button. It never touches media or the room.
  */
-export function SettingsControl({ children }: { children?: ReactNode }) {
+export function SettingsControl({
+  display,
+  children,
+}: {
+  /** More Display rows for the panel (Req 58.12). */
+  display?: ReactNode;
+  children?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const icon = useImageUrl('icons/settings.png');
@@ -183,7 +299,11 @@ export function SettingsControl({ children }: { children?: ReactNode }) {
         />
         <span className="media-controls__state">Settings</span>
       </button>
-      {open && <SettingsPanel onClose={close}>{children}</SettingsPanel>}
+      {open && (
+        <SettingsPanel onClose={close} display={display}>
+          {children}
+        </SettingsPanel>
+      )}
     </>
   );
 }

@@ -312,6 +312,14 @@ export const RING_MESSAGE = 'ring';
 /** S→C, target: `RingReceived`. */
 export const RING_RECEIVED_MESSAGE = 'ring:received';
 
+/** C→S: `TrickOrTreatRequest`, from a User inside a knocked Private_Area (Req 59.6). */
+export const TRICK_OR_TREAT_MESSAGE = 'trickortreat';
+/** S→C, target (the knocker): `TrickOrTreatReceived` (Req 59.7). */
+export const TRICK_OR_TREAT_RECEIVED_MESSAGE = 'trickortreat:received';
+/** The two answers to a Knock (Req 59.6). */
+export const TRICK_OR_TREAT_CHOICES = ['treat', 'trick'] as const;
+export type TrickOrTreatChoice = (typeof TRICK_OR_TREAT_CHOICES)[number];
+
 /** C→S: `{ icon }`. */
 export const REACTION_MESSAGE = 'reaction';
 /** S→C, sender and nearby recipients: `ReactionShown`. */
@@ -401,6 +409,18 @@ export interface KnockHeard {
 export interface KnockResult {
   areaId: string;
   delivered: number;
+}
+
+/** Payload of a `trickortreat` message: `to` is the knocker's User id. */
+export interface TrickOrTreatRequest {
+  to: string;
+  choice: TrickOrTreatChoice;
+}
+
+/** Payload of a `trickortreat:received` message. */
+export interface TrickOrTreatReceived {
+  fromName: string;
+  choice: TrickOrTreatChoice;
 }
 
 /** Payload of a `ring:received` message. */

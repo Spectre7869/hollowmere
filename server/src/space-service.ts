@@ -85,6 +85,8 @@ export interface SpaceServiceDeps {
   newSpaceId?: () => string;
   /** Override for tests; defaults to generateSpaceId. Must return codes matching SPACE_ID_PATTERN. */
   newInviteCode?: () => string;
+  /** The Role a first-time joiner gets (HOLLOWMERE_JOIN_ROLE, Req 58.7); defaults to GUEST. */
+  joinRole?: 'GUEST' | 'MEMBER';
 }
 
 export interface SpaceService {
@@ -104,6 +106,7 @@ export function createSpaceService(deps: SpaceServiceDeps): SpaceService {
   const { store, templates } = deps;
   const newSpaceId = deps.newSpaceId ?? generateSpaceId;
   const newInviteCode = deps.newInviteCode ?? generateSpaceId;
+  const joinRole = deps.joinRole ?? 'GUEST';
 
   async function createSpace(
     userId: string,
@@ -161,9 +164,10 @@ export function createSpaceService(deps: SpaceServiceDeps): SpaceService {
       const existing = await tx.findMember(spaceId, userId);
       // An existing record keeps its Role and banned flag (Req 2.6).
       if (existing) return ok({ member: existing, created: false });
-      // Joining through an Invite_Link only ever grants Guest, so the Owner count is untouched (Req 2.3, 2.4).
-      // A concurrent join may have inserted the record first; then that record is kept as is.
-      const created = await tx.insertMemberIfAbsent({ spaceId, userId, role: 'GUEST' });
+      // Joining grants the configured join Role, Guest or Member, never Owner, so the Owner
+      // count is untouched (Req 2.3, 2.4, 58.7). A concurrent join may have inserted the
+      // record first; then that record is kept as is.
+      const created = await tx.insertMemberIfAbsent({ spaceId, userId, role: joinRole });
       const member = await tx.findMember(spaceId, userId);
       if (member === null) throw new Error('Space_Member was not stored');
       return ok({ member, created });
