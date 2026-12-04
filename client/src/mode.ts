@@ -23,6 +23,31 @@ export function getMode(): ClientMode {
   return current ?? 'full';
 }
 
+/**
+ * A touch-only device: the browser reports touch input and no mouse or trackpad pointer
+ * (Req 57.1, 57.2). Unlike basic mode, the viewport width does not matter.
+ */
+export function isTouchOnly(input: ModeInput): boolean {
+  return input.touch && !input.finePointer;
+}
+
+let touchOnly: boolean | null = null;
+
+/**
+ * Whether the on-screen Joystick may show (Req 57.1, 57.2), read from the browser once and
+ * kept for the page session like the mode. False without a window (tests, SSR).
+ */
+export function getTouchOnly(): boolean {
+  if (touchOnly === null) {
+    try {
+      touchOnly = typeof window === 'undefined' ? false : isTouchOnly(readModeInput(window));
+    } catch {
+      touchOnly = false;
+    }
+  }
+  return touchOnly;
+}
+
 /** Marks `<html data-mode>` so CSS can adapt the chrome. */
 export function applyModeAttribute(root: HTMLElement, mode: ClientMode): void {
   root.dataset['mode'] = mode;

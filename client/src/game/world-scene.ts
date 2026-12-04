@@ -727,6 +727,18 @@ export class WorldScene extends Phaser.Scene {
     const onKeyUp = (e: KeyboardEvent): void => {
       movement.keyUp(e.key, performance.now());
     };
+    // The on-screen Joystick (Req 57.3, 57.4) holds arrow keys through the bus. It goes
+    // through the same controller calls as the keyboard, so every movement rule still holds.
+    const offJoystick = bus.on('movement:key', ({ key, pressed }) => {
+      const now = performance.now();
+      if (!pressed) {
+        movement.keyUp(key, now);
+        return;
+      }
+      movement.setInputSuppressed(isTextInputFocused(document.activeElement), now);
+      // A movement key cancels Follow; the controller already dropped its route (Req 22.10).
+      if (movement.keyDown(key, now)) this.followCancel = this.follow !== null;
+    });
     const onBlur = (): void => movement.releaseAll(performance.now());
     const onFocusIn = (e: FocusEvent): void => {
       movement.setInputSuppressed(
@@ -754,6 +766,7 @@ export class WorldScene extends Phaser.Scene {
     this.input.on(Phaser.Input.Events.POINTER_DOWN, onPointerDown);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      offJoystick();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);

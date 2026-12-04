@@ -89,3 +89,26 @@ describe('reaction picker (Req 47.1, 47.9)', () => {
     expect(open.match(/tabindex="0"/g)).toHaveLength(1);
   });
 });
+
+describe('reaction tray closing (Req 57.8)', () => {
+  const open: PickerState = { open: true, active: 2 };
+
+  it('closes on a press outside the tray and its trigger', () => {
+    const step = pickerStep(open, { type: 'press', inside: false });
+    expect(step.state).toEqual(CLOSED_PICKER);
+    expect(step.send).toBeNull();
+    expect(step.handled).toBe(true);
+  });
+
+  it('stays open for a press inside, and ignores presses while closed', () => {
+    expect(pickerStep(open, { type: 'press', inside: true }).state).toBe(open);
+    expect(pickerStep(CLOSED_PICKER, { type: 'press', inside: false }).handled).toBe(false);
+  });
+
+  it('closes after a Reaction is sent', () => {
+    expect(run([{ type: 'toggle' }, { type: 'send', index: 0 }])).toEqual({
+      state: CLOSED_PICKER,
+      sent: ['heart'],
+    });
+  });
+});

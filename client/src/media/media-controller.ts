@@ -714,7 +714,9 @@ export class MediaController {
 
   private buildSnapshot(): MediaSnapshot {
     const remote = this.adapter.isConnected() ? this.adapter.remotePeers() : new Map();
-    const failed = new Set(failedPeers(this.calls));
+    // Without a LiveKit room every call "fails"; the media notice already says so, so the
+    // Portrait_Bar shows no connection-failed card until media is back (Req 57.12, 57.13).
+    const failed = new Set(this.availability === 'connected' ? failedPeers(this.calls) : []);
     const peers = this.desired.map((userId): PeerMediaView => {
       const peer = remote.get(userId);
       return {

@@ -63,15 +63,22 @@ const ICONS: Readonly<Record<InputKind, { on: string; off: string }>> = {
   microphone: { on: 'icons/mic-on.png', off: 'icons/mic-off.png' },
 };
 
+/** Label of a mic or camera button while voice and video are unavailable (Req 57.11). */
+export const MEDIA_OFF_HINT = 'Voice and video are unavailable.';
+
 function ToggleButton({
   kind,
-  on,
+  on: requested,
+  unavailable = false,
   onToggle,
 }: {
   kind: InputKind;
   on: boolean;
+  /** Media is off or failed: show "Off" and disable the button (Req 57.11). */
+  unavailable?: boolean;
   onToggle(kind: InputKind): void;
 }) {
+  const on = requested && !unavailable;
   const icon = useImageUrl(on ? ICONS[kind].on : ICONS[kind].off);
   const label = `${LABELS[kind]} ${on ? 'on' : 'off'}`;
   return (
@@ -80,8 +87,11 @@ function ToggleButton({
       className="haunted-button media-controls__toggle"
       data-kind={kind}
       aria-pressed={on}
-      aria-label={`${label}. Turn ${on ? 'off' : 'on'}.`}
+      aria-label={
+        unavailable ? `${label}. ${MEDIA_OFF_HINT}` : `${label}. Turn ${on ? 'off' : 'on'}.`
+      }
       title={label}
+      disabled={unavailable}
       onClick={() => onToggle(kind)}
     >
       <span
@@ -153,6 +163,7 @@ export function MediaControlsView({
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const settings = useImageUrl('icons/settings.png');
+  const unavailable = snapshot.availability === 'unavailable';
   return (
     <div className="media-controls" role="toolbar" aria-label="Microphone and camera">
       {open && (
@@ -162,8 +173,18 @@ export function MediaControlsView({
           <DeviceSelect kind="speaker" snapshot={snapshot} onSelect={onSelect} />
         </div>
       )}
-      <ToggleButton kind="microphone" on={snapshot.microphone.on} onToggle={onToggle} />
-      <ToggleButton kind="camera" on={snapshot.camera.on} onToggle={onToggle} />
+      <ToggleButton
+        kind="microphone"
+        on={snapshot.microphone.on}
+        unavailable={unavailable}
+        onToggle={onToggle}
+      />
+      <ToggleButton
+        kind="camera"
+        on={snapshot.camera.on}
+        unavailable={unavailable}
+        onToggle={onToggle}
+      />
       {share !== null && <ShareButton view={share} onClick={() => onShare?.()} />}
       <button
         type="button"

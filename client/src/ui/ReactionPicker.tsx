@@ -66,15 +66,33 @@ export function ReactionPickerView({
   dispatch(action: PickerAction): void;
 }) {
   const menuId = `${useId()}-reactions`;
+  const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const wasOpen = useRef(state.open);
+  // A tap elsewhere closes the tray without pulling focus back from what was tapped.
+  const keepFocus = useRef(false);
+  const latestDispatch = useRef(dispatch);
+  latestDispatch.current = dispatch;
   const options = pickerOptions();
   useEffect(() => {
     if (state.open) optionRefs.current[state.active]?.focus();
-    else if (wasOpen.current) triggerRef.current?.focus();
+    else if (wasOpen.current && !keepFocus.current) triggerRef.current?.focus();
+    keepFocus.current = false;
     wasOpen.current = state.open;
   }, [state.open, state.active]);
+  // While open, a press anywhere outside the tray and its trigger closes it (Req 57.8).
+  useEffect(() => {
+    if (!state.open) return;
+    const onPress = (e: Event) => {
+      const root = rootRef.current;
+      const inside = root !== null && e.target instanceof Node && root.contains(e.target);
+      if (!inside) keepFocus.current = true;
+      latestDispatch.current({ type: 'press', inside });
+    };
+    document.addEventListener('pointerdown', onPress, true);
+    return () => document.removeEventListener('pointerdown', onPress, true);
+  }, [state.open]);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!state.open) return;
     const key = e.key;
@@ -99,7 +117,7 @@ export function ReactionPickerView({
     dispatch({ type: 'key', key });
   };
   return (
-    <div className="reaction-picker" onKeyDown={onKeyDown}>
+    <div ref={rootRef} className="reaction-picker" onKeyDown={onKeyDown}>
       <button
         ref={triggerRef}
         type="button"
@@ -139,9 +157,16 @@ export function ReactionPickerView({
   );
 }
 
-/** The reaction picker in the World chrome, sending `reaction:send` on the bus (Req 47.1). */
+/**
+ * The reaction picker in the World chrome, sending `reaction:send` on the bus (Req 47.1).
+ * The tray closes once any Reaction is sent, including with the number keys (Req 57.8).
+ */
 export function ReactionPicker({ bus }: { bus: EventBus<ClientEvents> }) {
   const [state, setState] = useState<PickerState>(CLOSED_PICKER);
+  useEffect(
+    () => bus.on('reaction:send', () => setState((s) => (s.open ? CLOSED_PICKER : s))),
+    [bus],
+  );
   const dispatch = (action: PickerAction) => {
     const step = pickerStep(state, action);
     setState(step.state);

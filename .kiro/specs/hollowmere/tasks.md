@@ -1215,6 +1215,31 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Add or run a server integration test that walks one Space through: a Guest joins, the Owner promotes the Guest to Member, the Member claims a desk and arrives there on the next join, shares a screen to a neighbor, waves, reacts, posts in a channel with a thread reply and a Reaction, is kicked, rejoins, is banned, and is denied at the next join; assert every step with the memory stores and fake gateway
     - Ensure all tests pass, ask the user if questions arise.
 
+- [x] 27. Kiroween polish (Kiro Web)
+
+  - Task 27 comes after task 26 and keeps every earlier number unchanged. It adds no assets: it reuses the existing icons, the haunted chrome styles, and the Hollowmere_Palette, so `npm run assets` is not needed. Its sub-tasks run in order (27.1, 27.2, 27.3) because 27.2 and 27.3 edit `styles.css` and the toolbar files that 27.1 touches
+
+  - [x] 27.1 Mobile joystick
+    - In `settings.ts`, add a `MovementSettingStore` (`'joystick' | 'tap'`, default `'joystick'`), stored under `hollowmere.movement` with the same storage-failure rules as Lights_On_Mode
+    - Add `mode.ts`: `isTouchOnly(input)` (touch reported, no fine pointer) and `readTouchOnly()` for the Joystick and the Settings row
+    - Add `ui/joystick-state.ts` (pure: drag vector to the held arrow key with a 25% dead zone, and a driver that emits key down and up changes) and `ui/Joystick.tsx` (bottom-left, `parchment` base, `dark-wood` border, `iron-grey` knob, pointer capture); add the `movement:key` bus event, and have `world-scene.ts` call `movement.keyDown` and `movement.keyUp` for it, as for the keyboard
+    - Add a "Movement: Joystick / Tap to move" row to the Settings panel (touch-only devices) and mount the Joystick in `GameCanvas.tsx`; tap-to-move stays untouched
+    - Write unit tests next to `settings.ts`, `mode.ts`, `joystick-state.ts`, `Joystick.tsx`, and `SettingsPanel.tsx`
+    - _Requirements: 57.1, 57.2, 57.3, 57.4, 57.5, 57.6, 9.1, 9.6, 33.4_
+
+  - [x] 27.2 Mobile layout
+    - In `styles.css`, keep the toolbar to one row with icon-only buttons below 768 px (names stay in `aria-label`), place the reaction tray above the toolbar and centered on the viewport, and keep panels clear of the avatar strip and the Joystick in landscape
+    - In `ReactionPicker.tsx` and `reaction-picker-state.ts`, close the tray on a tap outside it
+    - Move the arrival "Lights On Mode" strip so it never covers the Avatar_Customizer: reserve its space in the arrival screen layout and let the customizer scroll inside the space that is left
+    - Write unit tests for the outside-tap rule, the toolbar labels, and the stylesheet rules
+    - _Requirements: 57.7, 57.8, 57.9, 57.10, 33.1_
+
+  - [x] 27.3 Media-off display
+    - In `MediaControls.tsx`, show the off icon and "Off" and disable the microphone and camera buttons while the media availability is `unavailable`
+    - In `media-controller.ts`, report no failed peers while the availability is `unavailable`, so the Portrait_Bar shows no "Connection failed" card
+    - Write unit tests for the buttons and for the snapshot
+    - _Requirements: 57.11, 57.12, 57.13, 13.10, 16.1_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -1233,6 +1258,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
 - Task 26 sub-tasks that edit the same hot files run one after another, in the order of their wave in the dependency graph: `server/src/space-world.ts` and `space-room.ts` (26.15, 26.18, 26.22, 26.39, 26.40, 26.41, 26.53, 26.66, 26.67, 26.74), `shared/src/protocol.ts` (26.10 only; later tasks import from it), `client/src/bus.ts` (26.24, 26.43, 26.54, 26.69), `client/src/GameCanvas.tsx` (26.25, 26.43, 26.56), `client/src/styles.css` (26.25, 26.26, 26.43, 26.56, 26.70, 26.76, 26.77, 26.83), `scripts/src/generators/office-map.ts` (26.38 only), `scripts/src/generators/tiles.ts` (not changed by task 26), `client/src/game/world-scene.ts` (26.42, 26.43, 26.55, 26.57), `server/src/api-routes.ts` (26.21, 26.23, 26.68, 26.82), and `media-service.ts` (26.17, 26.74)
 - Property tests that check the same source module live in separate test files (for example `permissions.monotonic.test.ts` and `permissions.roles.test.ts`), so they can run in the same wave. The one-line `export * from` additions to `shared/src/index.ts` are append-only
 - Task 26.1 generates the migration with `prisma migrate diff` between two schema files, because there is no database in development, and then edits the SQL by hand for the `inviteCode` backfill and the `general` channel
+- Task 27 (Kiroween polish) is numbered after task 26 and adds no assets; do not run `npm run assets` for it
 - Several decisions in task 26 are marked in the design for the user to confirm: invite-link joiners stay Guests, a replaced Invite_Code blocks existing members too, the Library reading desk is not claimable, and an Admin may rename the Space and replace the Invite_Code
 
 ## Task Dependency Graph
@@ -1347,7 +1373,10 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     { "id": 104, "tasks": ["26.80", "26.82"] },
     { "id": 105, "tasks": ["26.83"] },
     { "id": 106, "tasks": ["26.84"] },
-    { "id": 107, "tasks": ["26.85"] }
+    { "id": 107, "tasks": ["26.85"] },
+    { "id": 108, "tasks": ["27.1"] },
+    { "id": 109, "tasks": ["27.2"] },
+    { "id": 110, "tasks": ["27.3"] }
   ]
 }
 ```

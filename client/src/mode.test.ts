@@ -33,3 +33,41 @@ describe('mode (Req 33.1-33.3)', () => {
     expect(root.dataset['mode']).toBe('basic');
   });
 });
+
+describe('touch-only devices (Req 57.1, 57.2)', () => {
+  beforeEach(() => vi.resetModules());
+
+  it('is touch-only with touch and no fine pointer, whatever the width', async () => {
+    const { isTouchOnly } = await freshMode();
+    expect(isTouchOnly({ touch: true, finePointer: false, viewportWidth: 390 })).toBe(true);
+    expect(isTouchOnly({ touch: true, finePointer: false, viewportWidth: 1024 })).toBe(true);
+    expect(isTouchOnly({ touch: true, finePointer: true, viewportWidth: 390 })).toBe(false);
+    expect(isTouchOnly({ touch: false, finePointer: true, viewportWidth: 1280 })).toBe(false);
+    expect(isTouchOnly({ touch: false, finePointer: false, viewportWidth: 1280 })).toBe(false);
+  });
+
+  it('reads the window once and keeps the answer', async () => {
+    const { getTouchOnly } = await freshMode();
+    let reads = 0;
+    vi.stubGlobal('window', {
+      navigator: { maxTouchPoints: 5 },
+      matchMedia: () => {
+        reads++;
+        return { matches: false };
+      },
+      innerWidth: 900,
+    });
+    try {
+      expect(getTouchOnly()).toBe(true);
+      expect(getTouchOnly()).toBe(true);
+      expect(reads).toBe(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('is false without a window', async () => {
+    const { getTouchOnly } = await freshMode();
+    expect(getTouchOnly()).toBe(false);
+  });
+});

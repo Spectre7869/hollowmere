@@ -172,7 +172,16 @@ export interface ClientEvents {
    * letter is already dismissed; the Movement_Controller routes the walk.
    */
   'ring:go': { userId: string };
+  /**
+   * The on-screen Joystick pressed (`pressed: true`) or released an arrow key (Req 57.3,
+   * 57.4). The World_Renderer passes it to `MovementController.keyDown` or `keyUp`, exactly
+   * as for the keyboard.
+   */
+  'movement:key': { key: JoystickKey; pressed: boolean };
 }
+
+/** The arrow keys the on-screen Joystick holds (Req 57.3). */
+export type JoystickKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight';
 
 /** The admin message types the SpaceConnection sends on `admin:send`. */
 export type AdminSendType =

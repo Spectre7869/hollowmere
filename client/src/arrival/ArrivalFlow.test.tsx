@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { err } from '@hollowmere/shared';
 import { offlineAvatarAssets } from '../avatar/test-catalog';
 import { initialArrivalState, type ArrivalScreen, type ArrivalState } from './arrival-machine';
-import { ArrivalScreens, type ArrivalActions, type CustomizerDeps } from './ArrivalFlow';
+import {
+  ArrivalLayout,
+  ArrivalScreens,
+  type ArrivalActions,
+  type CustomizerDeps,
+} from './ArrivalFlow';
+import styles from '../styles.css?raw';
 import { ARRIVAL_MESSAGES } from './ArrivalMessage';
 import type { JoinedSession } from './join-api';
 
@@ -84,5 +90,31 @@ describe('ArrivalScreens', () => {
 
   it('renders the World content only on the world screen', () => {
     expect(render('world')).toBe('<div data-screen="world"></div>');
+  });
+});
+
+describe('ArrivalLayout (Req 57.9)', () => {
+  it('puts the Lights On strip in its own row after the screen, not over it', () => {
+    const html = renderToStaticMarkup(
+      <ArrivalLayout settings>
+        <div className="arrival-screen">screen</div>
+      </ArrivalLayout>,
+    );
+    const screenEnd = html.indexOf('screen</div></div>');
+    expect(screenEnd).toBeGreaterThan(0);
+    expect(html.indexOf('arrival-settings')).toBeGreaterThan(screenEnd);
+    expect(html).toContain('Lights On Mode');
+  });
+
+  it('shows no strip on the World screen', () => {
+    const html = renderToStaticMarkup(<ArrivalLayout settings={false}>world</ArrivalLayout>);
+    expect(html).not.toContain('arrival-settings');
+  });
+
+  it('lays the strip out in flow, and the screen scrolls instead of running under it', () => {
+    const strip = /\.arrival-settings \{[^}]*\}/.exec(styles)?.[0] ?? '';
+    expect(strip).not.toMatch(/position: (fixed|absolute)/);
+    const screen = /\.arrival-screen \{[^}]*\}/.exec(styles)?.[0] ?? '';
+    expect(screen).toMatch(/overflow-y: auto/);
   });
 });

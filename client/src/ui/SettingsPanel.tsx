@@ -1,5 +1,12 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { clientSettings, type SettingsStore } from '../settings';
+import { getTouchOnly } from '../mode';
+import {
+  clientSettings,
+  movementSetting,
+  type MovementSetting,
+  type MovementSettingStore,
+  type SettingsStore,
+} from '../settings';
 import { HauntedPanel } from './HauntedPanel';
 import { useImageUrl } from './assets-context';
 
@@ -45,6 +52,62 @@ export function LightsOnSwitch({
 /** One labeled row in the settings panel. Other settings (sound toggles) add rows. */
 export function SettingsRow({ children }: { children: ReactNode }) {
   return <li className="settings-panel__row">{children}</li>;
+}
+
+export const MOVEMENT_LABEL = 'Movement';
+export const MOVEMENT_HINT = 'Tap to move always works.';
+const MOVEMENT_OPTIONS: readonly { value: MovementSetting; label: string }[] = [
+  { value: 'joystick', label: 'Joystick' },
+  { value: 'tap', label: 'Tap to move' },
+];
+
+/**
+ * The "Movement: Joystick / Tap to move" row (Req 57.5), shown only on touch-only devices,
+ * where the Joystick can appear. The choice applies at once and is saved in localStorage.
+ */
+export function MovementSettingRow({
+  store = movementSetting,
+  touchOnly = getTouchOnly(),
+}: {
+  store?: MovementSettingStore;
+  touchOnly?: boolean;
+}) {
+  const value = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const labelId = useId();
+  const hintId = useId();
+  if (!touchOnly) return null;
+  return (
+    <SettingsRow>
+      <span className="settings-switch">
+        <span id={labelId} className="settings-choice__label">
+          {MOVEMENT_LABEL}
+        </span>
+        <span
+          className="settings-choice"
+          role="radiogroup"
+          aria-labelledby={labelId}
+          aria-describedby={hintId}
+        >
+          {MOVEMENT_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              className="haunted-button settings-switch__button"
+              data-movement={option.value}
+              aria-checked={value === option.value}
+              onClick={() => store.set(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </span>
+        <span id={hintId} className="settings-switch__hint">
+          {MOVEMENT_HINT}
+        </span>
+      </span>
+    </SettingsRow>
+  );
 }
 
 /**

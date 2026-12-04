@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { MediaSnapshot } from '../media/media-controller';
 import styles from '../styles.css?raw';
-import { MediaControlsView } from './MediaControls';
+import { MEDIA_OFF_HINT, MediaControlsView } from './MediaControls';
 import { shareControlView, type ShareControlInput } from './share-control-state';
 
 const off = { on: false, latched: false, recovering: false };
@@ -100,5 +100,34 @@ describe('screen share control', () => {
     for (const rule of rules) expect(rule).not.toMatch(reserved);
     expect(rules.join('')).toContain('var(--hm-wax-red)');
     expect(rules.join('')).toContain('var(--hm-bone)');
+  });
+});
+
+describe('mic and camera while media is off (Req 57.11)', () => {
+  const on = { on: true, latched: false, recovering: false };
+  const render = (availability: MediaSnapshot['availability']) =>
+    renderToStaticMarkup(
+      <MediaControlsView
+        snapshot={{ ...snapshot, availability, microphone: on, camera: on }}
+        onToggle={() => {}}
+        onSelect={() => {}}
+      />,
+    );
+
+  it('shows Off, the off state, and a disabled button, whatever the Mirror chose', () => {
+    const html = render('unavailable');
+    for (const kind of ['microphone', 'camera']) {
+      const button = new RegExp(`<button[^>]*data-kind="${kind}"[^>]*>.*?</button>`).exec(html);
+      expect(button?.[0]).toContain('aria-pressed="false"');
+      expect(button?.[0]).toContain('disabled=""');
+      expect(button?.[0]).toContain(MEDIA_OFF_HINT);
+      expect(button?.[0]).toContain('<span class="media-controls__state">Off</span>');
+    }
+  });
+
+  it('shows the real states once media is available', () => {
+    const html = render('connected');
+    expect(html.match(/<span class="media-controls__state">On<\/span>/g)).toHaveLength(2);
+    expect(html).not.toContain('disabled=""');
   });
 });

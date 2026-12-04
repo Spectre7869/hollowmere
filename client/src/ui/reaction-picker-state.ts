@@ -1,7 +1,8 @@
 /**
  * Pure keyboard model of the reaction picker (Req 47.1, 47.9, 27.8): the six Reactions in
  * `REACTION_ICONS` order, one active option, arrow keys (with wrap), Home, and End to move,
- * Enter or Space to send the active Reaction and close, and Escape to close.
+ * Enter or Space to send the active Reaction and close, and Escape to close. A tap or click
+ * outside the open tray and its trigger closes it too (Req 57.8).
  */
 import { REACTION_ICONS, type ReactionIcon } from '@hollowmere/shared';
 
@@ -43,7 +44,9 @@ export type PickerAction =
   | { type: 'toggle' }
   | { type: 'close' }
   | { type: 'send'; index: number }
-  | { type: 'key'; key: string };
+  | { type: 'key'; key: string }
+  /** A tap or click landed `inside` the tray or its trigger, or outside both (Req 57.8). */
+  | { type: 'press'; inside: boolean };
 
 export interface PickerStep {
   state: PickerState;
@@ -67,6 +70,10 @@ export function pickerStep(state: PickerState, action: PickerAction): PickerStep
       };
     case 'close':
       return { state: CLOSED_PICKER, send: null, handled: state.open };
+    case 'press':
+      // A press outside an open tray closes it; presses inside are the buttons' own clicks.
+      if (!state.open || action.inside) return same(false);
+      return { state: CLOSED_PICKER, send: null, handled: true };
     case 'send': {
       const icon = REACTION_ICONS[action.index];
       if (!state.open || icon === undefined) return same(false);
