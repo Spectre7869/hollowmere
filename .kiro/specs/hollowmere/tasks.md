@@ -1306,6 +1306,65 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests next to each change, including the server handler mirroring the Wave tests
     - _Requirements: 59.6, 59.7, 59.8, 59.9, 44.1, 45.3, 56.1_
 
+- [ ] 29. Phone comfort (Kiro Web)
+
+  - Task 29 comes after task 28 and adds no assets: it reuses the existing icons and styles, so `npm run assets` is not needed. Its sub-tasks run in order because most of them edit `styles.css`, `GameCanvas.tsx`, and the toolbar files
+
+  - [x] 29.1 Chrome height and safe area
+    - In `styles.css`, write each `100vh` rule as a `100vh` fallback line followed by `100dvh`; in `client/index.html`, add `viewport-fit=cover`; add `env(safe-area-inset-*)` to the toolbar, `.world-top`, and Joystick offsets
+    - Write stylesheet and `index.html` tests in `mobile-layout.test.ts`
+    - _Requirements: 60.1_
+
+  - [ ] 29.2 Game feel on touch
+    - In `styles.css`, set `user-select`, `-webkit-user-select`, `-webkit-touch-callout`, `-webkit-tap-highlight-color`, and `touch-action: manipulation` on the body and the World chrome, `touch-action: none` on the canvas, and keep inputs, text areas, and chat message text selectable
+    - Write stylesheet tests in `mobile-layout.test.ts`
+    - _Requirements: 60.2_
+
+  - [ ] 29.3 One menu on phones
+    - Add `ui/PhoneMenu.tsx` (the Menu button and the sheet of tiles, which press the hidden toolbar controls through `data-menu-item`) and `ui/phone-menu-state.ts` (pure: the tiles to show); mark the toolbar controls with `data-menu-item`; in `styles.css`, hide those controls on touch-only devices
+    - Write tests for the tile list, the markup, and the stylesheet rules
+    - _Requirements: 60.3, 52.1, 36.1_
+
+  - [ ] 29.4 Proper close
+    - Add `ui/PanelHeader.tsx` (the title and the 44x44 "✕" button) and `ui/use-dismiss.ts` (Escape and outside presses, with the touch-only option and the opener exemption); use them in `HauntedPanel` and in the Settings, People, Chat, Members, Devices, Postcard, and Menu panels; make the header sticky
+    - Write tests for the outside-press rule, the header markup, and each panel's header
+    - _Requirements: 60.4_
+
+  - [ ] 29.5 Bigger controls
+    - In `settings.ts`, add the `hollowmere.joystickSize` store; add "Joystick size: Small / Medium / Large" to the Movement group; size the Joystick through `--joystick-size` and use it in every rule that clears the Joystick; make touch toolbar buttons at least 44x44
+    - Update the Joystick, settings, Settings panel, and layout tests
+    - _Requirements: 60.5_
+
+  - [ ] 29.6 Zoom Near / Medium / Far
+    - In `camera.ts`, add Medium (1.5) to `viewZoom` and make Medium the touch-only default in `defaultView`; add Medium to the View row
+    - Update `camera.test.ts` for the non-integer zoom, and the settings and Settings panel tests
+    - _Requirements: 60.6, 6.16_
+
+  - [ ] 29.7 Movable video
+    - Add `ui/video-position.ts` (pure: the 6 px drag threshold, clamping, and the `hollowmere.videoPosition` store) and `ui/MovablePortraitBar.tsx` (drags the Portrait_Bar, swallows the click after a drag, re-clamps on resize); add "Reset video position" to the Display group
+    - Write tests for the drag rules, the clamping, the store, and the reset button
+    - _Requirements: 60.7, 15.3_
+
+  - [ ] 29.8 No gap above the toolbar
+    - In `styles.css`, on touch-only devices, end the open panels at `--toolbar-top` (the toolbar's top edge, including the safe area)
+    - Write stylesheet tests
+    - _Requirements: 60.8_
+
+  - [ ] 29.9 Candy chip placement
+    - On touch-only devices, show only the chip at the top-left inside the safe area and start `.world-top` below it; on other devices, measure the Space name box and start the toolbar to its right
+    - Write tests for the measurement and the stylesheet rules
+    - _Requirements: 60.9_
+
+  - [ ] 29.10 Postcard icon
+    - In `Postcard.tsx`, use `icons/reactions/ghost.png` for the button (and its Menu tile)
+    - Update `Postcard.test.tsx`
+    - _Requirements: 60.10_
+
+  - [ ] 29.11 Readable postcard text
+    - In `postcard-layout.ts`, size the caption and the name at least 4% of the postcard's height and grow the band to fit
+    - Update `postcard-layout.test.ts` across image sizes
+    - _Requirements: 60.11_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -1324,6 +1383,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
 - Task 26 sub-tasks that edit the same hot files run one after another, in the order of their wave in the dependency graph: `server/src/space-world.ts` and `space-room.ts` (26.15, 26.18, 26.22, 26.39, 26.40, 26.41, 26.53, 26.66, 26.67, 26.74), `shared/src/protocol.ts` (26.10 only; later tasks import from it), `client/src/bus.ts` (26.24, 26.43, 26.54, 26.69), `client/src/GameCanvas.tsx` (26.25, 26.43, 26.56), `client/src/styles.css` (26.25, 26.26, 26.43, 26.56, 26.70, 26.76, 26.77, 26.83), `scripts/src/generators/office-map.ts` (26.38 only), `scripts/src/generators/tiles.ts` (not changed by task 26), `client/src/game/world-scene.ts` (26.42, 26.43, 26.55, 26.57), `server/src/api-routes.ts` (26.21, 26.23, 26.68, 26.82), and `media-service.ts` (26.17, 26.74)
 - Property tests that check the same source module live in separate test files (for example `permissions.monotonic.test.ts` and `permissions.roles.test.ts`), so they can run in the same wave. The one-line `export * from` additions to `shared/src/index.ts` are append-only
 - Task 26.1 generates the migration with `prisma migrate diff` between two schema files, because there is no database in development, and then edits the SQL by hand for the `inviteCode` backfill and the `general` channel
+- Task 29 (Phone comfort) is numbered after task 28 and adds no assets; do not run `npm run assets` for it
 - Task 28 (Kiroween mini-games) is numbered after task 27 and adds no assets; do not run `npm run assets` for it
 - Task 27 (Kiroween polish) is numbered after task 26 and adds no assets; do not run `npm run assets` for it
 - Several decisions in task 26 are marked in the design for the user to confirm: invite-link joiners stay Guests, a replaced Invite_Code blocks existing members too, the Library reading desk is not claimable, and an Admin may rename the Space and replace the Invite_Code
@@ -1454,7 +1514,18 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     { "id": 118, "tasks": ["27.11"] },
     { "id": 119, "tasks": ["28.1"] },
     { "id": 120, "tasks": ["28.2"] },
-    { "id": 121, "tasks": ["28.3"] }
+    { "id": 121, "tasks": ["28.3"] },
+    { "id": 122, "tasks": ["29.1"] },
+    { "id": 123, "tasks": ["29.2"] },
+    { "id": 124, "tasks": ["29.3"] },
+    { "id": 125, "tasks": ["29.4"] },
+    { "id": 126, "tasks": ["29.5"] },
+    { "id": 127, "tasks": ["29.6"] },
+    { "id": 128, "tasks": ["29.7"] },
+    { "id": 129, "tasks": ["29.8"] },
+    { "id": 130, "tasks": ["29.9"] },
+    { "id": 131, "tasks": ["29.10"] },
+    { "id": 132, "tasks": ["29.11"] }
   ]
 }
 ```

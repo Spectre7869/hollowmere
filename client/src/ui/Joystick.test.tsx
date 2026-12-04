@@ -68,9 +68,13 @@ describe('Joystick (Req 57.1, 57.2, 57.5, 58.1, 58.2)', () => {
     expect(rule).toMatch(/touch-action: none/);
     expect(rule).toMatch(/border: 3px solid var\(--hm-dark-wood\)/);
     expect(styles).toMatch(/\.joystick\[data-active='true'\] \{\s*opacity: 1;/);
-    expect(styles).toMatch(/\.joystick\[data-position='left'\] \{\s*left: 16px;/);
+    expect(styles).toMatch(
+      /\.joystick\[data-position='left'\] \{\s*left: calc\(16px \+ env\(safe-area-inset-left, 0px\)\);/,
+    );
     expect(styles).toMatch(/\.joystick\[data-position='middle'\] \{\s*left: calc\(50% - 48px\);/);
-    expect(styles).toMatch(/\.joystick\[data-position='right'\] \{\s*right: 16px;/);
+    expect(styles).toMatch(
+      /\.joystick\[data-position='right'\] \{\s*right: calc\(16px \+ env\(safe-area-inset-right, 0px\)\);/,
+    );
   });
 
   it('has a round iron knob with a 1 px darker outline and a top-left highlight', () => {
