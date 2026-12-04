@@ -1,0 +1,1853 @@
+{
+  "pbtResults": {
+    "26.4 Write property test for permission monotonicity": {
+      "status": "passed",
+      "lastRunTimestamp": 1796209488972
+    },
+    "26.9 Write property test for rate limiter behavior": {
+      "status": "passed",
+      "lastRunTimestamp": 1796211637571
+    },
+    "26.73 Write property test for the screen-share audience": {
+      "status": "passed",
+      "lastRunTimestamp": 1796233092029
+    },
+    "26.80 Write property test for attachment validation": {
+      "status": "passed",
+      "lastRunTimestamp": 1796250495343
+    },
+    "26.47 Write property test for Ring letters in the notification reducer": {
+      "status": "passed",
+      "lastRunTimestamp": 1796283961970
+    },
+    "26.50 Write property test for reaction set idempotence": {
+      "status": "passed",
+      "lastRunTimestamp": 1796284119587
+    },
+    "26.52 Write property test for knock availability": {
+      "status": "passed",
+      "lastRunTimestamp": 1796284372699
+    }
+  },
+  "executionHistory": {
+    "1.1 Scaffold the TypeScript monorepo": [
+      {
+        "executionId": "80201e5e-c329-4e55-84d5-223aaefa44fe",
+        "chatSessionId": "sess_56ba01e9-e019-4ee4-b68e-0970517cdd9a",
+        "timestamp": 1795982032770
+      },
+      {
+        "executionId": "80201e5e-c329-4e55-84d5-223aaefa44fe",
+        "chatSessionId": "sess_56ba01e9-e019-4ee4-b68e-0970517cdd9a",
+        "timestamp": 1795982181130
+      }
+    ],
+    "1.2 Write the steering files": [
+      {
+        "executionId": "80201e5e-c329-4e55-84d5-223aaefa44fe",
+        "chatSessionId": "sess_56ba01e9-e019-4ee4-b68e-0970517cdd9a",
+        "timestamp": 1795982181423
+      },
+      {
+        "executionId": "80201e5e-c329-4e55-84d5-223aaefa44fe",
+        "chatSessionId": "sess_56ba01e9-e019-4ee4-b68e-0970517cdd9a",
+        "timestamp": 1795982350561
+      }
+    ],
+    "1.3 Implement `shared/` core types and palette module": [
+      {
+        "executionId": "80201e5e-c329-4e55-84d5-223aaefa44fe",
+        "chatSessionId": "sess_56ba01e9-e019-4ee4-b68e-0970517cdd9a",
+        "timestamp": 1795982350799
+      },
+      {
+        "executionId": "80201e5e-c329-4e55-84d5-223aaefa44fe",
+        "chatSessionId": "sess_56ba01e9-e019-4ee4-b68e-0970517cdd9a",
+        "timestamp": 1795982569605
+      }
+    ],
+    "1. Set up the monorepo, steering docs, and shared foundations": [
+      {
+        "executionId": "80201e5e-c329-4e55-84d5-223aaefa44fe",
+        "chatSessionId": "sess_56ba01e9-e019-4ee4-b68e-0970517cdd9a",
+        "timestamp": 1795982569727
+      }
+    ],
+    "2.1 Implement the Asset_Generator framework": [
+      {
+        "executionId": "6d946010-312d-48f0-ac9a-4139949145f2",
+        "chatSessionId": "sess_f0acb209-74d5-4fcd-b6be-d7bf404a7914",
+        "timestamp": 1795983063774
+      },
+      {
+        "executionId": "6d946010-312d-48f0-ac9a-4139949145f2",
+        "chatSessionId": "sess_f0acb209-74d5-4fcd-b6be-d7bf404a7914",
+        "timestamp": 1795983351577
+      }
+    ],
+    "2.2 Implement tile, UI chrome, and icon generators": [
+      {
+        "executionId": "e040a9df-37ea-4347-b3e5-8f7b6ad418b9",
+        "chatSessionId": "sess_535ad2c0-09a1-4ae0-ae09-c306508cf08e",
+        "timestamp": 1795983373694
+      },
+      {
+        "executionId": "e040a9df-37ea-4347-b3e5-8f7b6ad418b9",
+        "chatSessionId": "sess_535ad2c0-09a1-4ae0-ae09-c306508cf08e",
+        "timestamp": 1795983971458
+      }
+    ],
+    "2.3 Implement the asset check script": [
+      {
+        "executionId": "71af4075-3b44-4619-b5e8-c9d5b8e7bbb2",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795984855607
+      },
+      {
+        "executionId": "71af4075-3b44-4619-b5e8-c9d5b8e7bbb2",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795985179420
+      }
+    ],
+    "2. Build the deterministic asset pipeline": [
+      {
+        "executionId": "71af4075-3b44-4619-b5e8-c9d5b8e7bbb2",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795985179510
+      }
+    ],
+    "3.1 Implement the Map_Loader and Map_Printer in `shared/src/map.ts`": [
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795985855954
+      },
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795986467025
+      }
+    ],
+    "4.7 Implement the keyboard direction resolver": [
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795985856096
+      },
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795986467158
+      }
+    ],
+    "5.1 Scaffold the client": [
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795985856700
+      },
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795986467766
+      }
+    ],
+    "4.1 Implement movement validation and the Pathfinder": [
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795986481854
+      },
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795986894308
+      }
+    ],
+    "4.9 Implement spawn placement": [
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795986481993
+      },
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795986894557
+      }
+    ],
+    "3.5 Generate the Hollowmere Manor Template map": [
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795986482138
+      },
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795986893307
+      }
+    ],
+    "3. Implement map parsing, printing, and the Hollowmere Manor map": [
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795986893392
+      }
+    ],
+    "4. Implement movement rules, pathfinding, and spawn placement in `shared/`": [
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795986894654
+      }
+    ],
+    "5.2 Implement the World_Renderer scene": [
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795986900130
+      },
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795987342524
+      }
+    ],
+    "5.5 Implement the Movement_Controller (single-player)": [
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795987346348
+      },
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795987790999
+      }
+    ],
+    "5. Build the single-player client world": [
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795987791268
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795987795709
+      },
+      {
+        "executionId": "092f71a4-2020-44ee-b48a-8f3a39e126a9",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795988418179
+      }
+    ],
+    "23.1 Update the palette module to the 64-color Hollowmere_Palette": [
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795990656543
+      },
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795990853798
+      }
+    ],
+    "23.2 Point spawn placement at the Pumpkin Patch": [
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795990656705
+      },
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795990854715
+      }
+    ],
+    "23.3 Rework the floor, wall, courtyard, and effects tile generators": [
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795990870200
+      },
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795991696629
+      }
+    ],
+    "23.6 Refresh the UI chrome and icons to the modern haunted style": [
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795990870495
+      },
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795991697043
+      }
+    ],
+    "23.4 Add furniture and Halloween décor tiles with multi-tile parts and drop shadows": [
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795991702295
+      },
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795992768363
+      }
+    ],
+    "23.5 Update the tile generator tests": [
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795992773880
+      },
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795993353293
+      }
+    ],
+    "23.7 Replace the manor map generator with the office map generator": [
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795992774250
+      },
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795993353557
+      }
+    ],
+    "23.8 Write the office map generator tests": [
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795993359128
+      },
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795993590185
+      }
+    ],
+    "23.9 Update client references to the office map and tile index": [
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795993359380
+      },
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795993590435
+      }
+    ],
+    "23.10 Checkpoint - Verify the office rework end to end": [
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1795993595239
+      },
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796035149413
+      }
+    ],
+    "23. Rework the art and map into the Hollowmere Office (modern Halloween office)": [
+      {
+        "executionId": "a8cf1ea5-64f3-4bd9-8e24-5450c734be8a",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796035149594
+      }
+    ],
+    "24.1 Zoom the camera around the local Avatar": [
+      {
+        "executionId": "375ab22a-9b1a-4994-a11b-f090c9b7427e",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796042700464
+      },
+      {
+        "executionId": "375ab22a-9b1a-4994-a11b-f090c9b7427e",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796045229870
+      }
+    ],
+    "24.2 Redraw floors in the calm, low-contrast style and add rugs": [
+      {
+        "executionId": "375ab22a-9b1a-4994-a11b-f090c9b7427e",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796042701711
+      },
+      {
+        "executionId": "375ab22a-9b1a-4994-a11b-f090c9b7427e",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796045231095
+      }
+    ],
+    "24.3 Remove window tiles and add wall décor": [
+      {
+        "executionId": "375ab22a-9b1a-4994-a11b-f090c9b7427e",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796045237953
+      },
+      {
+        "executionId": "375ab22a-9b1a-4994-a11b-f090c9b7427e",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796045806048
+      }
+    ],
+    "24.4 Redraw desks and workstations and clean up every furniture object": [
+      {
+        "executionId": "375ab22a-9b1a-4994-a11b-f090c9b7427e",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796045815547
+      },
+      {
+        "executionId": "375ab22a-9b1a-4994-a11b-f090c9b7427e",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796048176860
+      }
+    ],
+    "24.5 Re-lay out the office map into organized zones": [
+      {
+        "executionId": "375ab22a-9b1a-4994-a11b-f090c9b7427e",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796048184594
+      },
+      {
+        "executionId": "375ab22a-9b1a-4994-a11b-f090c9b7427e",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796052656890
+      }
+    ],
+    "24.6 Checkpoint - Verify the visual polish end to end": [
+      {
+        "executionId": "375ab22a-9b1a-4994-a11b-f090c9b7427e",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796052663446
+      },
+      {
+        "executionId": "375ab22a-9b1a-4994-a11b-f090c9b7427e",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796053465271
+      }
+    ],
+    "24. Polish the Hollowmere Office visuals": [
+      {
+        "executionId": "375ab22a-9b1a-4994-a11b-f090c9b7427e",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796053465494
+      }
+    ],
+    "25.1 Clean wall micro detail": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796054502901
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796054740928
+      }
+    ],
+    "25.2 Add chair facings and turn table chairs toward their tables": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796054747055
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796055134281
+      }
+    ],
+    "25.3 Make the Lobby front desk seamless and enlarge the lounge rugs": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796055141051
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796055854326
+      }
+    ],
+    "25.4 Calm the courtyard tiles and the dust effect": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796055861022
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796056314816
+      }
+    ],
+    "25.5 Fill the lower Lobby and calm the runner": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796056326179
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796056582729
+      }
+    ],
+    "25.6 Checkpoint - Verify the office fixes end to end": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796056589322
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796058408284
+      }
+    ],
+    "25. Fix remaining office visual issues": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796058408391
+      }
+    ],
+    "7.1 Scaffold the server and Prisma schema": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796058415869
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796060292967
+      }
+    ],
+    "7.2 Implement name validators in `shared/src/validation.ts`": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796058416024
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796060293124
+      }
+    ],
+    "7.4 Implement the Space_Service": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796060299842
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796060643384
+      }
+    ],
+    "7.8 Implement the Session_Service and HTTP endpoints": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796060649943
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796061218523
+      }
+    ],
+    "7. Build server persistence, Space_Service, and Session_Service": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796061218651
+      }
+    ],
+    "8.1 Implement the Colyseus SpaceRoom": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796061228692
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796062528466
+      }
+    ],
+    "8.2 Implement Status handling": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796062542428
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796064927105
+      }
+    ],
+    "9.4 Implement the arrival flow": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796062542754
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796064927294
+      }
+    ],
+    "8.4 Track Private_Area membership in Presence": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796064933970
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796065110121
+      }
+    ],
+    "8. Build the authoritative World_Server": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796065110229
+      }
+    ],
+    "9.1 Implement client networking, prediction, and interpolation": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796065117824
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796066297845
+      }
+    ],
+    "9.6 Render name tags, status dots, and spawn/despawn effects": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796066305914
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796067137814
+      }
+    ],
+    "9. Connect the client to the multiplayer server": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796067138251
+      }
+    ],
+    "10. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796067147106
+      },
+      {
+        "executionId": "3eeb5273-a72d-4b49-b41b-0bd8e2c44905",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796067596206
+      }
+    ],
+    "11.1 Implement character and effect generators": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796102667048
+      },
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796106104635
+      }
+    ],
+    "11.2 Implement Avatar_Config logic in `shared/src/avatar.ts`": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796102668059
+      },
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796106106979
+      }
+    ],
+    "12.1 Implement subscription logic in `shared/src/proximity.ts`": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796102669100
+      },
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796106108214
+      }
+    ],
+    "12.4 Implement `volumeFor(d, disconnectRadius)` in `shared/src/volume.ts`": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796102669437
+      },
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796106109567
+      }
+    ],
+    "11.6 Implement the Avatar_Customizer screen": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796106123755
+      },
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796106962080
+      }
+    ],
+    "11.7 Wire Avatar_Config and name changes through the World_Server": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796106970635
+      },
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796107983841
+      }
+    ],
+    "11.9 Implement the Seance_Mirror": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796106971036
+      },
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796107984064
+      }
+    ],
+    "11. Build character sprites, the Avatar_Customizer, and the Seance_Mirror": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796107984231
+      }
+    ],
+    "12.6 Implement the Media_Service": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796107992220
+      },
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796109421799
+      }
+    ],
+    "12.7 Implement client media": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796109428935
+      },
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796112428971
+      }
+    ],
+    "12.9 Implement the Portrait_Bar": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796112442280
+      },
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796112987844
+      }
+    ],
+    "12.11 Implement the active-speaker indicator": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796112994550
+      },
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796113773356
+      }
+    ],
+    "12. Build proximity A/V, the Portrait_Bar, and the speaking indicator": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796113773499
+      }
+    ],
+    "13. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796113780045
+      },
+      {
+        "executionId": "71a33f23-9f74-4a32-b492-ffefa191d1f1",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796115159446
+      }
+    ],
+    "22.1 Configure the client for a static host with a CDN": [
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796115211733
+      },
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796118860458
+      }
+    ],
+    "22.2 Containerize the World_Server and LiveKit for a container host": [
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796115211925
+      },
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796118860599
+      }
+    ],
+    "22.3 Add the deployment smoke test and README URL": [
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796118935010
+      },
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796119207112
+      }
+    ],
+    "14.2 Implement chat predicates in `shared/src/chat.ts`": [
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796119216411
+      },
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796119955624
+      }
+    ],
+    "14.1 Implement private-area client behavior": [
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796119216610
+      },
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796119956511
+      }
+    ],
+    "14.6 Implement the Chat_Service": [
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796119971614
+      },
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796120971274
+      }
+    ],
+    "15.1 Implement the Interaction_System": [
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796119971957
+      },
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796120971608
+      }
+    ],
+    "14.8 Implement the Chat_Panel": [
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796120989527
+      },
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796122539874
+      }
+    ],
+    "15.3 Implement the Link_Panel": [
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796120990397
+      },
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796122540692
+      }
+    ],
+    "15.5 Implement the Chalkboard Whiteboard": [
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796120990608
+      },
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796122541058
+      }
+    ],
+    "14. Build private-area visuals and chat": [
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796122540238
+      }
+    ],
+    "15. Build interactive objects": [
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796122541317
+      }
+    ],
+    "16. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796122558095
+      },
+      {
+        "executionId": "be835827-554b-40ae-a00c-24e0810f19f8",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796123645988
+      }
+    ],
+    "17.1 Implement the Status selector": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796127539022
+      },
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796127991309
+      }
+    ],
+    "17.3 Implement Locate and the Ghost_Path": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796127539190
+      },
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796127991916
+      }
+    ],
+    "17.2 Implement the People_Panel": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796127992412
+      },
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796129620242
+      }
+    ],
+    "17.4 Implement Follow": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796127992931
+      },
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796129620792
+      }
+    ],
+    "17. Build the People_Panel, statuses, and Locate/Follow": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796129620898
+      }
+    ],
+    "18.1 Implement lighting math in `shared/src/lighting.ts`": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796129633305
+      },
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796133136570
+      }
+    ],
+    "18.5 Implement Lights_On_Mode settings": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796129633433
+      },
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796133137246
+      }
+    ],
+    "18.6 Implement the Audio_Engine": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796129633821
+      },
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796133137768
+      }
+    ],
+    "18.8 Implement haunted UI chrome": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796129634419
+      },
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796133138245
+      }
+    ],
+    "18.4 Implement the Atmosphere layer": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796133138811
+      },
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796135641455
+      }
+    ],
+    "18. Build atmosphere, sound, UI polish, and Lights_On_Mode": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796135642077
+      }
+    ],
+    "19. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796135649894
+      },
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796137157356
+      }
+    ],
+    "20.1 Implement adaptive remote video quality": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796137169192
+      },
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796146903732
+      }
+    ],
+    "20.2 Implement mobile basic mode": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796137169607
+      },
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796144106403
+      },
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796144106945
+      },
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796146904151
+      }
+    ],
+    "20.6 Add LICENSE and README": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796137170022
+      },
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796144106573
+      },
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796144107452
+      },
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796146904679
+      }
+    ],
+    "20.9 Add the Kiro agent hooks": [
+      {
+        "executionId": "8cd48da7-b845-47e0-a6f4-2dc0960f2601",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796137170463
+      },
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796144106700
+      },
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796146905517
+      }
+    ],
+    "20.10 Add the demo script, the Kiro write-up, and README links": [
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796146905733
+      },
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796148950165
+      }
+    ],
+    "20. Performance, mobile basic mode, and packaging": [
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796148950272
+      }
+    ],
+    "21. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796148950418
+      },
+      {
+        "executionId": "7b92a362-63ee-4e85-aab8-34723c7a9aca",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796151453927
+      }
+    ],
+    "26.1 Extend the Prisma schema and write the Phase-1 migration": [
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796201409965
+      },
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796208721735
+      }
+    ],
+    "26.3 Implement the shared permission module": [
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796201410709
+      },
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796208721983
+      }
+    ],
+    "26.8 Implement the shared sliding-window rate limiter": [
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796201411113
+      },
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796208722199
+      }
+    ],
+    "26.10 Add the Phase-1 protocol constants and payload types": [
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796201411585
+      },
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796208722477
+      }
+    ],
+    "26.11 Generate the Phase-1 icons and the Name_Plate texture": [
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796201411997
+      },
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796208722653
+      }
+    ],
+    "26.2 Extend SpaceStore for member administration, invite codes, desk claims, and moderation events": [
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796208723342
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796211482721
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796211666709
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796215660235
+      }
+    ],
+    "26.12 Generate the knock indicator and the knock and ring sounds": [
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796208723834
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796211483028
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796211667157
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796215661067
+      }
+    ],
+    "26.4 Write property test for permission monotonicity": [
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796208724661
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796211481368
+      }
+    ],
+    "26.5 Write property test for role-change rules and the exactly-one-Owner invariant": [
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796208725194
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796211481778
+      }
+    ],
+    "26.6 Write property test for kick, ban, and unban targeting": [
+      {
+        "executionId": "07a2a499-28a2-4988-9232-c23bfb330e8b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796208725763
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796211482175
+      }
+    ],
+    "26.7 Write property test that denials do not depend on the target": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796211483437
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796211653963
+      }
+    ],
+    "26.9 Write property test for rate limiter behavior": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796211483791
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796211654268
+      }
+    ],
+    "26.13 Add the new assets to the asset check": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796215661840
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796218221008
+      }
+    ],
+    "26.14 Checkpoint - Foundations": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796218221702
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796219507323
+      }
+    ],
+    "26.15 Add the Permission_Service, the role cache, and the shared handler plumbing": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796219521757
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796222004491
+      }
+    ],
+    "26.21 Move the Invite_Link to the Invite_Code": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796219523152
+      }
+    ],
+    "26.19 Implement the shared Invite_Code resolution functions": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796219523868
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796222005112
+      }
+    ],
+    "26.20 Write property test for invite rotation": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796222005346
+      }
+    ],
+    "26.16 Implement the ModerationService": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796222005643
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796222666483
+      }
+    ],
+    "26.17 Add eject support to the Media_Service": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796222005928
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796222667208
+      }
+    ],
+    "26.18 Add the role, kick, ban, and unban room handlers": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796222668375
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796225685425
+      }
+    ],
+    "26.23 Add the member list and settings HTTP routes": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796222668798
+      },
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796225686331
+      }
+    ],
+    "26.22 Add the rename and invite-rotation room handlers": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796225687093
+      },
+      {
+        "executionId": "2a63f8ec-b16e-4383-a2c0-6e098f1b377b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796226194914
+      },
+      {
+        "executionId": "2a63f8ec-b16e-4383-a2c0-6e098f1b377b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796230648123
+      }
+    ],
+    "26.24 Client: role store, denial handling, and the session-ended screen": [
+      {
+        "executionId": "5db65827-6b1e-4595-aead-a0c21911df8f",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796225687743
+      },
+      {
+        "executionId": "2a63f8ec-b16e-4383-a2c0-6e098f1b377b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796226198821
+      },
+      {
+        "executionId": "2a63f8ec-b16e-4383-a2c0-6e098f1b377b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796230649155
+      }
+    ],
+    "26.25 Client: Members panel with the member list and role, kick, ban, and unban actions": [
+      {
+        "executionId": "2a63f8ec-b16e-4383-a2c0-6e098f1b377b",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796230649989
+      },
+      {
+        "executionId": "befd0cef-1282-414b-88ca-ef64c8e78adb",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796232354116
+      },
+      {
+        "executionId": "befd0cef-1282-414b-88ca-ef64c8e78adb",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796235626669
+      }
+    ],
+    "26.72 Implement the shared screen-share audience function": [
+      {
+        "executionId": "befd0cef-1282-414b-88ca-ef64c8e78adb",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796232346729
+      },
+      {
+        "executionId": "befd0cef-1282-414b-88ca-ef64c8e78adb",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796235625209
+      }
+    ],
+    "26.74 Media_Service: screen tracks and the Guest block": [
+      {
+        "executionId": "befd0cef-1282-414b-88ca-ef64c8e78adb",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796232351202
+      },
+      {
+        "executionId": "befd0cef-1282-414b-88ca-ef64c8e78adb",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796235626174
+      }
+    ],
+    "26.73 Write property test for the screen-share audience": [
+      {
+        "executionId": "befd0cef-1282-414b-88ca-ef64c8e78adb",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796235625729
+      }
+    ],
+    "26.75 Client: screen capture, publishing, and error handling": [
+      {
+        "executionId": "befd0cef-1282-414b-88ca-ef64c8e78adb",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796235627152
+      },
+      {
+        "executionId": "059ea356-2bff-4f2a-81df-64104e4790d6",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796244617004
+      }
+    ],
+    "26.26 Client: Space settings block in the Members panel": [
+      {
+        "executionId": "befd0cef-1282-414b-88ca-ef64c8e78adb",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796235627549
+      },
+      {
+        "executionId": "059ea356-2bff-4f2a-81df-64104e4790d6",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796237024500
+      },
+      {
+        "executionId": "059ea356-2bff-4f2a-81df-64104e4790d6",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796237025966
+      },
+      {
+        "executionId": "059ea356-2bff-4f2a-81df-64104e4790d6",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796244616398
+      }
+    ],
+    "26.76 Client: Screen_Share frames and enlarging in the Portrait_Bar": [
+      {
+        "executionId": "059ea356-2bff-4f2a-81df-64104e4790d6",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796244625354
+      },
+      {
+        "executionId": "059ea356-2bff-4f2a-81df-64104e4790d6",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796246669488
+      }
+    ],
+    "26.77 Client: screen share control and indicator": [
+      {
+        "executionId": "059ea356-2bff-4f2a-81df-64104e4790d6",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796246670492
+      },
+      {
+        "executionId": "059ea356-2bff-4f2a-81df-64104e4790d6",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796247947850
+      }
+    ],
+    "26.27 Checkpoint - Roles, Members panel, kick, ban, and settings": [
+      {
+        "executionId": "059ea356-2bff-4f2a-81df-64104e4790d6",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796247948990
+      },
+      {
+        "executionId": "059ea356-2bff-4f2a-81df-64104e4790d6",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796248399445
+      }
+    ],
+    "26.78 Checkpoint - Screen sharing": [
+      {
+        "executionId": "059ea356-2bff-4f2a-81df-64104e4790d6",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796247949551
+      },
+      {
+        "executionId": "059ea356-2bff-4f2a-81df-64104e4790d6",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796248399202
+      }
+    ],
+    "26.79 Implement the shared attachment validator": [
+      {
+        "executionId": "d9ae681a-f434-41ab-b539-70177c22064c",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796248723570
+      },
+      {
+        "executionId": "d9ae681a-f434-41ab-b539-70177c22064c",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796251256423
+      }
+    ],
+    "26.81 Add the Blob_Store and Attachment store": [
+      {
+        "executionId": "d9ae681a-f434-41ab-b539-70177c22064c",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796248724499
+      },
+      {
+        "executionId": "d9ae681a-f434-41ab-b539-70177c22064c",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796251257434
+      }
+    ],
+    "26.80 Write property test for attachment validation": [
+      {
+        "executionId": "d9ae681a-f434-41ab-b539-70177c22064c",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796251256993
+      }
+    ],
+    "26.82 Server: attachment upload, download, chat integration, and the sweep": [
+      {
+        "executionId": "d9ae681a-f434-41ab-b539-70177c22064c",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796251258010
+      },
+      {
+        "executionId": "d9ae681a-f434-41ab-b539-70177c22064c",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796259360685
+      }
+    ],
+    "26.83 Client: attachment picker and chips": [
+      {
+        "executionId": "d9ae681a-f434-41ab-b539-70177c22064c",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796259360933
+      },
+      {
+        "executionId": "d9ae681a-f434-41ab-b539-70177c22064c",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796262767338
+      }
+    ],
+    "26.46 Add Ring letters to the notification reducer": [
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796283304361
+      },
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796285428893
+      }
+    ],
+    "26.48 Implement the shared reaction logic": [
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796283304568
+      },
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796285430454
+      }
+    ],
+    "26.51 Implement the shared knock logic": [
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796283304768
+      },
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796285432661
+      }
+    ],
+    "26.47 Write property test for Ring letters in the notification reducer": [
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796285429786
+      }
+    ],
+    "26.49 Write property test for the reaction float curve": [
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796285431112
+      }
+    ],
+    "26.50 Write property test for reaction set idempotence": [
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796285431930
+      }
+    ],
+    "26.52 Write property test for knock availability": [
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796285433179
+      }
+    ],
+    "26.53 Server: Wave, Knock, Ring, and World reaction handlers": [
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796285433879
+      },
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796286554674
+      }
+    ],
+    "26.54 Client: network events, letters, and sounds for quick interactions": [
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796286555677
+      },
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796291054978
+      }
+    ],
+    "26.55 Client: wave icon, reaction sprites, and knock indicator in the World": [
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796291055681
+      },
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796299361743
+      }
+    ],
+    "26.56 Client: People_Panel actions, the door Knock action, and the reaction picker": [
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796291056213
+      },
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796299362622
+      }
+    ],
+    "26.57 Client: Ring \"Go\" routing": [
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796299363349
+      },
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796300815875
+      }
+    ],
+    "26.58 Checkpoint - Quick interactions and World reactions": [
+      {
+        "executionId": "f5f36af7-2f82-45a4-899f-4e82d3181d08",
+        "chatSessionId": "sess_15568ef4-a5cf-4e56-b772-7f523682bfbe",
+        "timestamp": 1796300817250
+      }
+    ]
+  }
+}

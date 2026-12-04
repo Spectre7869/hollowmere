@@ -1,0 +1,88 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { err } from '@hollowmere/shared';
+import { offlineAvatarAssets } from '../avatar/test-catalog';
+import { initialArrivalState, type ArrivalScreen, type ArrivalState } from './arrival-machine';
+import { ArrivalScreens, type ArrivalActions, type CustomizerDeps } from './ArrivalFlow';
+import { ARRIVAL_MESSAGES } from './ArrivalMessage';
+import type { JoinedSession } from './join-api';
+
+const actions: ArrivalActions = {
+  retry() {},
+  completeCustomizer() {},
+  completeMirror() {},
+};
+
+const session: JoinedSession = {
+  spaceId: 'space-1',
+  spaceName: 'Hollowmere Office',
+  role: 'guest',
+  reused: false,
+  user: { id: 'u1', displayName: 'Casper', avatarConfig: null },
+};
+
+const customizer: CustomizerDeps = {
+  avatar: offlineAvatarAssets(),
+  save: async () => err('profile', 'not in tests'),
+};
+
+const render = (screen: ArrivalScreen) => {
+  const state: ArrivalState = { ...initialArrivalState, screen, session, displayName: 'Casper' };
+  return renderToStaticMarkup(
+    <ArrivalScreens
+      state={state}
+      actions={actions}
+      customizer={customizer}
+      world={() => <div data-screen="world" />}
+    />,
+  );
+};
+
+const primaryButtons = (html: string) => html.match(/class="wax-seal-button"/g)?.length ?? 0;
+
+describe('ArrivalScreens', () => {
+  it('renders the lantern loader with no buttons', () => {
+    const html = render('loader');
+    expect(html).toContain('data-screen="loader"');
+    expect(html).toContain('class="lantern"');
+    expect(primaryButtons(html)).toBe(0);
+  });
+
+  it.each(['not-found', 'access-denied', 'join-failed', 'load-failed'] as const)(
+    'renders the %s message with one retry seal and no customizer',
+    (screen) => {
+      const html = render(screen);
+      expect(html).toContain(`data-screen="${screen}"`);
+      expect(html).toContain(ARRIVAL_MESSAGES[screen].title);
+      expect(html).toContain('Try again');
+      expect(html).not.toContain('data-screen="customizer"');
+      expect(primaryButtons(html)).toBe(1);
+    },
+  );
+
+  it('renders one primary button on the customizer and mirror screens', () => {
+    const html = render('customizer');
+    expect(html).toContain('data-screen="customizer"');
+    expect(primaryButtons(html)).toBe(1);
+    expect(html).toContain('Continue');
+    expect(primaryButtons(render('mirror'))).toBe(1);
+    expect(render('mirror')).toContain('Join');
+  });
+
+  it('keeps the loader up if the customizer has no Avatar art yet', () => {
+    const state: ArrivalState = { ...initialArrivalState, screen: 'customizer', session };
+    const html = renderToStaticMarkup(
+      <ArrivalScreens
+        state={state}
+        actions={actions}
+        customizer={{ ...customizer, avatar: null }}
+        world={() => null}
+      />,
+    );
+    expect(html).toContain('data-screen="loader"');
+  });
+
+  it('renders the World content only on the world screen', () => {
+    expect(render('world')).toBe('<div data-screen="world"></div>');
+  });
+});

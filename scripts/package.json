@@ -1,0 +1,21 @@
+{
+  "name": "@hollowmere/scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b",
+    "assets": "tsx src/generate-assets.ts",
+    "assets:check": "tsx src/check-assets.ts",
+    "dev:server": "tsx src/dev-server.ts",
+    "create-space": "tsx src/create-space.ts",
+    "smoke:deploy": "tsx src/smoke-deploy.ts",
+    "test": "vitest --run"
+  },
+  "dependencies": {
+    "@hollowmere/shared": "*"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}

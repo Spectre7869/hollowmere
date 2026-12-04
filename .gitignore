@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+coverage/
+
+# Generated Prisma client (rebuilt by `prisma generate` on npm install)
+/server/src/generated/
+
+# Asset_Generator scratch directories (staging and swap backup)
+/assets.staging/
+/assets.previous/
+/assets.lock
+
+# Local disk Blob_Store (uploaded chat Attachments in development)
+/server/.blobs/
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs and OS files
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+
+# Note: nothing under .kiro/ is ignored; specs, steering, and hooks are tracked.

@@ -1,0 +1,205 @@
+// Hollowmere persistent data model (design.md, "Data Models > Persistent").
+// The connection URL comes from DATABASE_URL via prisma.config.ts.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+  runtime             = "nodejs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A User is created without a name or look when a Temporary_Session is issued
+/// (Req 1.2); both stay null until the first save in the Avatar_Customizer (Req 3.4, 3.7).
+model User {
+  id                 String          @id @default(uuid())
+  displayName        String? // 1..32 chars after trimming (Req 3.6); null until saved
+  avatarConfig       Json? // serialized AvatarConfig; null until saved
+  createdAt          DateTime        @default(now())
+  members            SpaceMember[]
+  messages           ChatMessage[]   @relation("sender")
+  sessions           Session[]
+  deskClaims         DeskClaim[]
+  channelMemberships ChannelMember[]
+}
+
+/// A Temporary_Session (Req 1.2). Only the SHA-256 hash of the session token is
+/// stored; the token itself lives only in the visitor's HttpOnly cookie.
+model Session {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique // lowercase hex SHA-256 of the session token
+  userId    String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Space {
+  id               String            @id @default(uuid())
+  name             String // 1..64 chars after trimming (Req 2.5)
+  template         String // "Hollowmere Office"
+  mapJson          Json // copied from the Template at creation (Req 2.1)
+  createdAt        DateTime          @default(now())
+  members          SpaceMember[]
+  messages         ChatMessage[]
+  /// 22-char base64url Invite_Code; existing rows get inviteCode = id in the Phase-1 migration.
+  inviteCode       String            @unique
+  channels         Channel[]
+  deskClaims       DeskClaim[]
+  moderationEvents ModerationEvent[]
+  attachments      Attachment[]
+}
+
+/// One record per (Space, User) (Req 2.6) holding exactly one Role (Req 2.3).
+/// The Space_Service enforces exactly one OWNER per Space (task 7.4).
+model SpaceMember {
+  id      String  @id @default(uuid())
+  spaceId String
+  userId  String
+  role    Role
+  banned  Boolean @default(false)
+  /// Saved last position for this Space (Req 26.2); null until the first leave.
+  lastCol Int?
+  lastRow Int?
+  /// Facing direction at the moment of leaving.
+  lastDir String?
+  space   Space   @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([spaceId, userId])
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+  GUEST
+}
+
+/// Everyone and Direct_Message history. Nearby messages are never stored (Req 19.5).
+model ChatMessage {
+  id          String            @id @default(uuid())
+  spaceId     String
+  channel     String // 'everyone' | 'channel' | 'direct'
+  senderId    String
+  recipientId String? // null for Everyone
+  body        String // 1..2000 chars
+  createdAt   DateTime          @default(now())
+  space       Space             @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  sender      User              @relation("sender", fields: [senderId], references: [id], onDelete: Cascade)
+  /// Set for 'everyone' (the general channel) and 'channel' messages.
+  channelId   String?
+  /// Set only for a Thread reply.
+  parentId    String?
+  channelRef  Channel?          @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  parent      ChatMessage?      @relation("thread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies     ChatMessage[]     @relation("thread")
+  reactions   MessageReaction[]
+  attachments Attachment[]
+
+  @@index([spaceId, channel, createdAt])
+  @@index([channelId, parentId, createdAt])
+  @@index([parentId, createdAt])
+  /// Direct_Message pair history: one range scan per direction (Req 19.8).
+  @@index([spaceId, senderId, recipientId, createdAt])
+}
+
+model DeskClaim {
+  id           String   @id @default(uuid())
+  spaceId      String
+  deskId       String // the Desk MapObject id in the Space's map
+  userId       String
+  assignedById String? // null for a self-claim
+  createdAt    DateTime @default(now())
+  space        Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([spaceId, deskId]) // one member per desk
+  @@unique([spaceId, userId]) // one desk per member
+}
+
+model Channel {
+  id          String          @id @default(uuid())
+  spaceId     String
+  name        String // lowercase letters, digits, hyphens, 1..32
+  isDefault   Boolean         @default(false) // the `general` channel (Everyone)
+  createdById String?
+  createdAt   DateTime        @default(now())
+  archivedAt  DateTime?
+  space       Space           @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  members     ChannelMember[]
+  messages    ChatMessage[]
+
+  @@unique([spaceId, name])
+}
+
+/// `general` has no rows: every Space_Member is implicitly joined.
+model ChannelMember {
+  channelId String
+  userId    String
+  joinedAt  DateTime @default(now())
+  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([channelId, userId])
+}
+
+model MessageReaction {
+  messageId String
+  userId    String
+  icon      String // one of the six ids; validated in the application
+  createdAt DateTime    @default(now())
+  message   ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId, icon]) // one record per (message, user, icon)
+}
+
+enum ModerationKind {
+  ROLE_CHANGE
+  KICK
+  BAN
+  UNBAN
+  SPACE_RENAME
+  INVITE_ROTATE
+  DESK_ASSIGN
+  DESK_CLEAR
+  MESSAGE_DELETE
+  CHANNEL_ARCHIVE
+}
+
+model ModerationEvent {
+  id        String         @id @default(uuid())
+  spaceId   String
+  actorId   String
+  targetId  String?
+  kind      ModerationKind
+  detail    Json? // e.g. { from: 'MEMBER', to: 'ADMIN' }; never message bodies or invite codes
+  createdAt DateTime       @default(now())
+  space     Space          @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@index([spaceId, createdAt])
+}
+
+model Attachment {
+  id          String       @id @default(uuid())
+  spaceId     String
+  uploaderId  String
+  messageId   String? // null until the message is sent
+  name        String // sanitized display name
+  contentType String // sniffed
+  size        Int
+  blobKey     String       @unique
+  createdAt   DateTime     @default(now())
+  space       Space        @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  message     ChatMessage? @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([spaceId])
+  @@index([messageId])
+}

@@ -1,0 +1,194 @@
+import { useEffect, useSyncExternalStore, type KeyboardEvent } from 'react';
+import type { AppNotification } from '@hollowmere/shared';
+import { useImageUrl } from '../ui/assets-context';
+import type { ChatCenterSnapshot } from './chat-center';
+
+/** The line under the sender's name on a DM letter (Req 20.6). */
+export function dmLetterCountText(unread: number): string {
+  return `${unread} unread direct ${unread === 1 ? 'message' : 'messages'}`;
+}
+
+/** The Ring_Letter's buttons (Req 46.2). */
+export const RING_GO_LABEL = 'Go';
+export const RING_DISMISS_LABEL = 'Dismiss';
+
+/**
+ * A Ring_Letter (Req 46.2): the invitation text, a "Go" wax seal (the letter's one primary
+ * button), and a dismiss control. Escape on either button dismisses it.
+ */
+function RingLetter({
+  n,
+  seal,
+  onGo,
+  onDismiss,
+  onKeyDown,
+}: {
+  n: AppNotification;
+  seal: string | undefined;
+  onGo(id: string): void;
+  onDismiss(id: string): void;
+  onKeyDown(e: KeyboardEvent<HTMLButtonElement>): void;
+}) {
+  return (
+    <li className="notice-letter__item">
+      <div
+        className="notice-letter notice-letter--ring"
+        role="group"
+        aria-label={n.text}
+        data-notification-id={n.id}
+        data-kind={n.kind}
+      >
+        <span
+          aria-hidden="true"
+          className="notice-letter__seal"
+          style={seal === undefined ? undefined : { backgroundImage: seal }}
+        />
+        <span className="notice-letter__text">
+          <span>{n.text}</span>
+          <span className="notice-letter__actions">
+            <button
+              type="button"
+              className="wax-seal-button"
+              data-action="go"
+              onClick={() => onGo(n.id)}
+              onKeyDown={onKeyDown}
+            >
+              {RING_GO_LABEL}
+            </button>
+            <button
+              type="button"
+              className="haunted-button"
+              data-action="dismiss"
+              onClick={() => onDismiss(n.id)}
+              onKeyDown={onKeyDown}
+            >
+              {RING_DISMISS_LABEL}
+            </button>
+          </span>
+        </span>
+      </div>
+    </li>
+  );
+}
+
+function Letter({
+  n,
+  onActivate,
+  onDismiss,
+  onGo,
+}: {
+  n: AppNotification;
+  onActivate(id: string): void;
+  onDismiss(id: string): void;
+  onGo(id: string): void;
+}) {
+  const letter = useImageUrl('ui/letter.png');
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    onDismiss(n.id);
+  };
+  if (n.kind === 'ring') {
+    return (
+      <RingLetter n={n} seal={letter} onGo={onGo} onDismiss={onDismiss} onKeyDown={onKeyDown} />
+    );
+  }
+  // A letter kind this client does not know is not drawn.
+  if (n.kind !== 'dm' && n.kind !== 'generic') return null;
+  const dm = n.kind === 'dm';
+  const unread = n.unread ?? 1;
+  return (
+    <li className="notice-letter__item">
+      <button
+        type="button"
+        className="notice-letter"
+        data-notification-id={n.id}
+        data-kind={n.kind}
+        aria-label={
+          dm
+            ? `Letter from ${n.senderName ?? ''}: ${dmLetterCountText(unread)}. Open the conversation.`
+            : `${n.text}. Dismiss.`
+        }
+        onClick={() => onActivate(n.id)}
+        onKeyDown={onKeyDown}
+      >
+        <span
+          aria-hidden="true"
+          className="notice-letter__seal"
+          style={letter === undefined ? undefined : { backgroundImage: letter }}
+        />
+        <span className="notice-letter__text" aria-hidden="true">
+          {dm ? (
+            <>
+              <span className="notice-letter__sender">{n.senderName}</span>
+              <span className="notice-letter__count">{dmLetterCountText(unread)}</span>
+            </>
+          ) : (
+            n.text
+          )}
+        </span>
+      </button>
+    </li>
+  );
+}
+
+/**
+ * The on-screen wax-sealed letters, at most 3 (Req 31.8–31.12). Clicking a letter
+ * activates it (a DM letter opens its conversation, Req 20.7); Escape on a focused letter
+ * dismisses it, and Escape elsewhere (when nothing else handled it) dismisses the oldest letter.
+ * A Ring_Letter has its own "Go" and dismiss buttons instead (Req 46.2); a letter of an
+ * unknown kind is not drawn.
+ */
+export function NotificationLettersView({
+  visible,
+  onActivate,
+  onDismiss,
+  onGo = () => undefined,
+}: {
+  visible: readonly AppNotification[];
+  onActivate(id: string): void;
+  onDismiss(id: string): void;
+  /** "Go" on a Ring_Letter (Req 46.6). */
+  onGo?(id: string): void;
+}) {
+  return (
+    <ul className="notice-letters" aria-label="Notifications" aria-live="polite">
+      {visible.map((n) => (
+        <Letter key={n.id} n={n} onActivate={onActivate} onDismiss={onDismiss} onGo={onGo} />
+      ))}
+    </ul>
+  );
+}
+
+export function NotificationLetters({
+  center,
+}: {
+  center: {
+    subscribe(listener: () => void): () => void;
+    getSnapshot(): ChatCenterSnapshot;
+    activateNotification(id: string): void;
+    dismissNotification(id: string): void;
+    goNotification(id: string): void;
+  };
+}) {
+  const snapshot = useSyncExternalStore(center.subscribe, center.getSnapshot, center.getSnapshot);
+  const oldestId = snapshot.notifications.visible[0]?.id;
+  useEffect(() => {
+    if (oldestId === undefined) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      center.dismissNotification(oldestId);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [center, oldestId]);
+  return (
+    <NotificationLettersView
+      visible={snapshot.notifications.visible}
+      onActivate={(id) => center.activateNotification(id)}
+      onDismiss={(id) => center.dismissNotification(id)}
+      onGo={(id) => center.goNotification(id)}
+    />
+  );
+}

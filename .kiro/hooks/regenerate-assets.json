@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Regenerate assets on generator save",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[\\\\/])scripts[\\\\/].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm run assets && npm run assets:check"
+      }
+    },
+    {
+      "name": "Regenerate assets on generator create",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|[\\\\/])scripts[\\\\/].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm run assets && npm run assets:check"
+      }
+    }
+  ]
+}

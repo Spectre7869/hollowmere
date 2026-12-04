@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+coverage
+assets
+assets.staging
+assets.previous
+assets.lock
+package-lock.json
+server/src/generated
+server/.blobs
+.kiro

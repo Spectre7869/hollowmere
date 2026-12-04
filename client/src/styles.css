@@ -1,0 +1,2408 @@
+/*
+ * Base styles. Every color is a Hollowmere_Palette variable (--hm-{id}, or --hm-{id}-rgb
+ * with an alpha), set on the document root from @hollowmere/shared by palette-vars.ts.
+ * Fonts are bundled in client/public/fonts/ (OFL-licensed, see LICENSES.md) and served from
+ * this origin only; system serif fonts are the fallback while they load or if they fail.
+ */
+@font-face {
+  font-family: 'Pirata One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/pirata-one-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/lora-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/lora-latin-700-normal.woff2') format('woff2');
+}
+:root {
+  --font-display: 'Pirata One', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+  --font-body: 'Lora', Georgia, 'Times New Roman', serif;
+  color: var(--hm-void-black);
+  background: var(--hm-void-black);
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+
+/*
+ * Focus indicator (Req 31.3, 31.4): a 3 px void-black ring with a 2 px bone-white ring around
+ * it. Void-black reads on parchment and bone-white reads on dark backgrounds, so the ring is
+ * at least 3:1 against both (about 18:1 and 15:1).
+ */
+:focus-visible {
+  outline: 3px solid var(--hm-void-black);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--hm-bone-white);
+}
+html,
+body,
+#root,
+.app {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.game-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.game-canvas canvas {
+  display: block;
+  touch-action: none;
+  image-rendering: pixelated;
+}
+
+/* ---- Arrival screens ---- */
+
+.arrival-screen {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 16px 16px 72px;
+  background: var(--hm-midnight-deep);
+}
+
+/* Lantern loader (Req 1.1): a lantern swinging through drifting fog. */
+.lantern-loader {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 45%,
+    var(--hm-midnight-blue) 0,
+    var(--hm-midnight-deep) 60%,
+    var(--hm-void-black) 100%
+  );
+}
+
+.lantern-loader__fog {
+  position: absolute;
+  inset: -10% -50%;
+  background-color: rgb(var(--hm-lilac-ash-rgb) / 6%);
+  background-size: 192px 192px;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: fog-drift 24s linear infinite;
+}
+
+.lantern-loader__fog--back {
+  opacity: 0.5;
+}
+
+.lantern-loader__fog--front {
+  opacity: 0.8;
+  background-size: 288px 288px;
+  animation-duration: 16s;
+  animation-direction: reverse;
+}
+
+.lantern {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: lantern-swing 3s ease-in-out infinite alternate;
+}
+
+.lantern__ring {
+  width: 20px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 4px solid var(--hm-iron-grey);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+}
+
+.lantern__cap {
+  width: 64px;
+  height: 12px;
+  background: var(--hm-iron-dark);
+  box-shadow: inset 4px 4px 0 var(--hm-iron-grey);
+}
+
+.lantern__glass {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 56px;
+  height: 72px;
+  box-sizing: border-box;
+  border: 4px solid var(--hm-iron-dark);
+  background: rgb(var(--hm-candle-amber-rgb) / 35%);
+}
+
+.lantern__glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 240px;
+  height: 240px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(var(--hm-flame-yellow-rgb) / 55%) 0,
+    rgb(var(--hm-candle-amber-rgb) / 25%) 35%,
+    rgb(var(--hm-candle-orange-rgb) / 0%) 70%
+  );
+  pointer-events: none;
+  animation: lantern-flicker 1.8s steps(3) infinite;
+}
+
+.lantern__candle {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  background-size: 48px 48px;
+  image-rendering: pixelated;
+}
+
+.lantern__base {
+  width: 72px;
+  height: 12px;
+  background: var(--hm-iron-dark);
+  box-shadow: inset 4px 4px 0 var(--hm-iron-grey);
+}
+
+.lantern-loader__text {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--hm-bone);
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+@keyframes lantern-swing {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes lantern-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes fog-drift {
+  from {
+    transform: translateX(-10%);
+  }
+  to {
+    transform: translateX(10%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lantern,
+  .lantern__glow,
+  .lantern-loader__fog {
+    animation: none;
+  }
+}
+
+/* ---- Haunted UI chrome ---- */
+
+.haunted-panel {
+  position: relative;
+  box-sizing: border-box;
+  width: min(420px, 100%);
+  padding: 28px 28px 24px;
+  border: 3px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  box-shadow:
+    inset 1px 1px 0 var(--hm-oak-brown),
+    inset 0 0 12px rgb(var(--hm-parchment-shadow-rgb) / 70%);
+}
+
+.haunted-panel__corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background-color: var(--hm-iron-grey);
+  background-size: 16px 16px;
+  box-shadow: inset 2px 2px 0 var(--hm-stone-grey);
+  image-rendering: pixelated;
+}
+
+.haunted-panel__corner[style] {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.haunted-panel__corner--tl {
+  top: -6px;
+  left: -6px;
+}
+
+.haunted-panel__corner--tr {
+  top: -6px;
+  right: -6px;
+}
+
+.haunted-panel__corner--bl {
+  bottom: -6px;
+  left: -6px;
+}
+
+.haunted-panel__corner--br {
+  bottom: -6px;
+  right: -6px;
+}
+
+.haunted-panel__title {
+  margin: 0 0 12px;
+  color: var(--hm-rot-wood-dark);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400; /* Pirata One has a single weight; avoid synthetic bold. */
+}
+
+.haunted-panel__body {
+  margin: 0 0 20px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.haunted-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.haunted-form__label {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.haunted-form__input {
+  padding: 8px 10px;
+  border: 2px solid var(--hm-dark-wood);
+  background: var(--hm-bone-white);
+  color: var(--hm-void-black);
+  font: inherit;
+  font-size: 16px;
+}
+
+.haunted-form__error {
+  margin: 0;
+  color: var(--hm-blood-red);
+  font-size: 14px;
+}
+
+.haunted-form .wax-seal-button {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+
+/* The one primary button per screen: a wax seal. */
+.wax-seal-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 18px 4px 6px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--hm-wax-red);
+  color: var(--hm-bone-white);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    inset 2px 2px 0 rgb(var(--hm-bone-white-rgb) / 45%),
+    0 3px 0 var(--hm-blood-red);
+}
+
+.wax-seal-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.wax-seal-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0 rgb(var(--hm-bone-white-rgb) / 45%),
+    0 1px 0 var(--hm-blood-red);
+}
+
+.wax-seal-button:focus-visible {
+  outline: 3px solid var(--hm-void-black);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--hm-bone-white);
+}
+
+.wax-seal-button:disabled {
+  background: var(--hm-stone-grey);
+  color: var(--hm-void-black);
+  cursor: not-allowed;
+  box-shadow: 0 3px 0 var(--hm-iron-grey);
+}
+
+.wax-seal-button__seal {
+  width: 32px;
+  height: 32px;
+  background-size: 32px 32px;
+  image-rendering: pixelated;
+}
+
+/* Secondary action: never a wax seal (one primary button per screen). */
+.haunted-button {
+  padding: 6px 14px;
+  border: 2px solid var(--hm-dark-wood);
+  background: var(--hm-bone);
+  color: var(--hm-void-black);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: inset 1px 1px 0 var(--hm-bone-white);
+}
+
+.haunted-button:hover {
+  background: var(--hm-bone-white);
+}
+
+.haunted-button:focus-visible {
+  outline: 3px solid var(--hm-void-black);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--hm-bone-white);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Avatar_Customizer ("Summoning") ---- */
+
+.haunted-panel--wide {
+  width: min(920px, 100%);
+}
+
+.customizer {
+  display: flex;
+  gap: 24px;
+  max-height: calc(100vh - 128px);
+  overflow-y: auto;
+}
+
+.customizer__preview {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  align-self: flex-start;
+  gap: 16px;
+}
+
+.customizer__pedestal {
+  padding: 12px;
+  border: 2px solid var(--hm-parchment-shadow);
+  background: var(--hm-bone-white);
+}
+
+.avatar-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.customizer__controls {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.customizer__controls .wax-seal-button {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.selector {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.selector__legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.selector__current {
+  font-weight: 400;
+}
+
+.selector__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.selector__option {
+  position: relative;
+  cursor: pointer;
+}
+
+/* The native radio stays focusable and keyboard-operable; the thumbnail shows its state. */
+.selector__radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.selector__thumb {
+  display: block;
+  padding: 2px;
+  border: 2px solid var(--hm-parchment-shadow);
+  background: var(--hm-parchment);
+}
+
+.selector__radio:checked + .selector__thumb {
+  border-color: var(--hm-dark-wood);
+  background: var(--hm-bone-white);
+  box-shadow: inset 0 0 0 1px var(--hm-oak-brown);
+}
+
+.selector__radio:focus-visible + .selector__thumb {
+  outline: 3px solid var(--hm-void-black);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--hm-bone-white);
+}
+
+.selector__swatch {
+  display: block;
+  width: 64px;
+  height: 64px;
+  box-shadow: inset 0 0 0 1px var(--hm-void-black);
+}
+
+@media (max-width: 720px) {
+  .customizer {
+    flex-direction: column;
+  }
+
+  .customizer__preview {
+    position: static;
+    align-self: center;
+  }
+}
+
+.haunted-button:disabled {
+  background: var(--hm-stone-grey);
+  color: var(--hm-void-black);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ---- Seance_Mirror ---- */
+
+.mirror {
+  display: flex;
+  gap: 28px;
+  max-height: calc(100vh - 128px);
+  overflow-y: auto;
+}
+
+/* An ornate oval mirror: gilt frame, dark-wood rings, and a gilt crest on top. */
+.mirror-frame {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: 14px;
+  padding: 10px;
+  border-radius: 50% / 46%;
+  background: var(--hm-gilt-gold);
+  box-shadow:
+    inset 3px 3px 0 var(--hm-bone),
+    inset -3px -3px 0 var(--hm-oak-brown),
+    0 0 0 4px var(--hm-dark-wood),
+    0 0 0 7px var(--hm-gilt-gold),
+    0 0 0 9px var(--hm-rot-wood-dark),
+    6px 8px 0 9px rgb(var(--hm-void-black-rgb) / 30%);
+}
+
+.mirror-frame__crest {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--hm-gilt-gold);
+  box-shadow:
+    inset 3px 3px 0 var(--hm-bone),
+    inset -3px -3px 0 var(--hm-oak-brown),
+    0 0 0 3px var(--hm-dark-wood);
+}
+
+.mirror-frame__glass {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 280px;
+  height: 340px;
+  overflow: hidden;
+  border-radius: 50% / 46%;
+  background: radial-gradient(
+    ellipse at 35% 30%,
+    var(--hm-midnight-blue) 0,
+    var(--hm-midnight-deep) 70%
+  );
+  box-shadow: inset 0 0 0 3px var(--hm-rot-wood-dark);
+}
+
+.mirror-frame__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* A mirror shows you reversed. */
+  transform: scaleX(-1);
+}
+
+.mirror-frame__empty {
+  margin: 0;
+  color: var(--hm-bone);
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.mirror__controls {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.mirror__intro {
+  margin-bottom: 0;
+}
+
+.mirror-device {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+}
+
+.mirror-device__select {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.device-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 152px;
+  padding: 4px 12px 4px 4px;
+}
+
+.device-toggle__icon {
+  width: 32px;
+  height: 32px;
+  background-size: 32px 32px;
+  image-rendering: pixelated;
+}
+
+.mic-meter {
+  flex: 1 1 100%;
+  height: 12px;
+  overflow: hidden;
+  border: 2px solid var(--hm-dark-wood);
+  background: var(--hm-bone-white);
+}
+
+.mic-meter__fill {
+  display: block;
+  height: 100%;
+  background: var(--hm-moss-green);
+  transition: width 50ms linear;
+}
+
+.mirror__messages {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mirror__info {
+  color: var(--hm-void-black);
+  font-size: 14px;
+}
+
+.mirror__controls .wax-seal-button {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+@media (max-width: 720px) {
+  .mirror {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .mirror-frame {
+    align-self: center;
+  }
+
+  .mirror-frame__glass {
+    width: 200px;
+    height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mic-meter__fill {
+    transition: none;
+  }
+}
+
+/* World screen: the canvas with notices layered over it. */
+.world-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* The top edge: the Portrait_Bar, then notices. The stack itself never takes clicks. */
+.world-top {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 16px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.world-notice {
+  pointer-events: none;
+}
+
+.world-notice__letter {
+  margin: 0;
+  padding: 10px 16px;
+  border: 3px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  font-size: 16px;
+  box-shadow: inset 1px 1px 0 var(--hm-oak-brown);
+}
+
+/* The room-call error (Req 18.10): a notice letter whose Try again button takes clicks. */
+.room-call-error {
+  pointer-events: auto;
+}
+
+.room-call-error__letter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* World chrome: mic, camera, and device controls at the bottom edge. */
+.media-controls {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+.media-controls__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+}
+
+.media-controls__toggle:only-child,
+.media-controls__toggle[aria-expanded] {
+  padding: 4px;
+}
+
+.media-controls__state {
+  min-width: 2.5em;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.media-devices {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(320px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border: 3px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  box-shadow: inset 1px 1px 0 var(--hm-oak-brown);
+  transform: translateX(-50%);
+}
+
+.media-devices__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.media-audio {
+  display: none;
+}
+
+/*
+ * Portrait_Bar: gilded frames along the top edge (Req 15). The row scrolls sideways when
+ * it overflows; only the row takes clicks, so the World stays clickable around it.
+ * Normal frame: 128x96 picture plus a 24 px label inside a 6 px gilt border (140x132).
+ * Enlarged: 288x216 picture and a 36 px label (300x264), at least twice each dimension.
+ */
+.portrait-bar {
+  max-width: 100%;
+  pointer-events: auto;
+}
+
+.portrait-bar__frames {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 4px 8px 12px 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  list-style: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.portrait-bar__frames:focus-visible {
+  outline: 3px solid var(--hm-void-black);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--hm-bone-white);
+}
+
+.portrait-bar__item {
+  flex: 0 0 auto;
+}
+
+.portrait-frame {
+  display: flex;
+  flex-direction: column;
+  width: 140px;
+  padding: 6px;
+  border: 0;
+  background: var(--hm-gilt-gold);
+  color: var(--hm-void-black);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    inset 2px 2px 0 var(--hm-bone),
+    inset -2px -2px 0 var(--hm-oak-brown),
+    0 0 0 2px var(--hm-rot-wood-dark),
+    4px 5px 0 2px rgb(var(--hm-void-black-rgb) / 30%);
+}
+
+.portrait-frame:focus-visible {
+  outline: 3px solid var(--hm-void-black);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--hm-bone-white);
+}
+
+/*
+ * Active_Speaker (Req 17.3): a candle-orange glow around the gilded frame. Candle orange is
+ * reserved for this meaning in the UI. Shown and removed at once, with no transition, so it
+ * stays inside the 300 ms limit and needs no change for Lights_On_Mode.
+ */
+.portrait-frame--speaking {
+  box-shadow:
+    inset 2px 2px 0 var(--hm-bone),
+    inset -2px -2px 0 var(--hm-oak-brown),
+    0 0 0 2px var(--hm-rot-wood-dark),
+    0 0 0 5px var(--hm-candle-orange),
+    0 0 14px 7px rgb(var(--hm-candle-amber-rgb) / 65%),
+    4px 5px 0 2px rgb(var(--hm-void-black-rgb) / 30%);
+}
+
+.portrait-frame--enlarged {
+  width: 300px;
+}
+
+.portrait-frame__picture {
+  position: relative;
+  display: block;
+  width: 128px;
+  height: 96px;
+  overflow: hidden;
+  background: var(--hm-midnight-deep);
+  box-shadow: inset 0 0 0 2px var(--hm-dark-wood);
+}
+
+.portrait-frame--enlarged .portrait-frame__picture {
+  width: 288px;
+  height: 216px;
+}
+
+.portrait-frame__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The portrait covers the video while frames are not arriving; the video keeps playing. */
+.portrait-frame__portrait {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--hm-midnight-blue);
+}
+
+.portrait-frame__initial {
+  color: var(--hm-bone);
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.portrait-frame--enlarged .portrait-frame__initial {
+  font-size: 80px;
+}
+
+.portrait-frame__muted {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--hm-parchment);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 32px 32px;
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 2px var(--hm-dark-wood);
+}
+
+.portrait-frame__failed {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  padding: 2px 4px;
+  border: 2px solid var(--hm-wax-red);
+  background: var(--hm-parchment);
+  color: var(--hm-blood-red);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.portrait-frame__name {
+  display: block;
+  height: 24px;
+  padding: 0 4px;
+  overflow: hidden;
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.portrait-frame--enlarged .portrait-frame__name {
+  height: 36px;
+  font-size: 20px;
+  line-height: 36px;
+}
+
+/* The full name over the picture, on hover and keyboard focus (Req 15.6). */
+.portrait-frame__tooltip {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  left: 2px;
+  display: none;
+  padding: 4px 6px;
+  border: 2px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  font-size: 14px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.portrait-frame:hover .portrait-frame__tooltip,
+.portrait-frame:focus-visible .portrait-frame__tooltip {
+  display: block;
+}
+
+/* Link_Panel (Req 24): a parchment panel over the World with the bookshelf page framed. */
+.link-panel {
+  position: absolute;
+  inset: 120px 16px 88px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.link-panel .haunted-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(960px, 100%);
+  height: 100%;
+  padding: 20px 20px 16px;
+  pointer-events: auto;
+}
+
+.link-panel .haunted-panel__title {
+  margin-bottom: 8px;
+  font-size: 24px;
+}
+
+.link-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.link-panel__url {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--hm-void-black);
+  font-size: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.link-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.link-panel a.wax-seal-button {
+  text-decoration: none;
+}
+
+.link-panel__body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 2px solid var(--hm-dark-wood);
+  background: var(--hm-bone-white);
+}
+
+.link-panel__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--hm-bone-white);
+}
+
+.link-panel__message {
+  margin: 0;
+  padding: 24px;
+  color: var(--hm-void-black);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Shown over the frame while the page loads. */
+.link-panel__message--loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 8px 12px;
+  background: var(--hm-parchment);
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .link-panel {
+    inset: 96px 8px 80px;
+  }
+}
+
+/*
+ * Chat_Panel (Req 19, 20, 31): a parchment side panel on the right edge that can stay open
+ * beside object panels. Unread badges are wax-red with bone-white text, never the candle or
+ * cyan meaning colors.
+ */
+.chat-panel {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  bottom: 80px;
+  z-index: 2;
+  display: flex;
+  width: min(380px, calc(100% - 16px));
+}
+
+/*
+ * The Chat_Panel and an object panel (Link_Panel, Whiteboard) share z-index 2; the object
+ * panel comes later in the DOM, so it is on top unless the Chat_Panel holds focus. On wide
+ * screens the object panels stay centered in the space left of an open Chat_Panel, so the
+ * two never overlap.
+ */
+.chat-panel:focus-within {
+  z-index: 3;
+}
+
+@media (min-width: 1024px) {
+  .world-screen:has(> .chat-panel) > .link-panel,
+  .world-screen:has(> .chat-panel) > .whiteboard-panel {
+    right: 404px;
+  }
+}
+
+.chat-panel .haunted-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  padding: 20px 18px 16px;
+}
+
+.chat-panel__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 2px 10px;
+  font-size: 14px;
+}
+
+.chat-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 2px solid var(--hm-dark-wood);
+}
+
+.chat-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -2px;
+  padding: 6px 10px;
+  border: 2px solid var(--hm-parchment-shadow);
+  border-bottom-color: var(--hm-dark-wood);
+  background: var(--hm-bone);
+  color: var(--hm-void-black);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.chat-tab[aria-selected='true'] {
+  border-color: var(--hm-dark-wood);
+  border-bottom-color: var(--hm-parchment);
+  background: var(--hm-parchment);
+  font-weight: 700;
+}
+
+.chat-tab:focus-visible,
+.chat-peer:focus-visible,
+.notice-letter:focus-visible {
+  outline: 3px solid var(--hm-void-black);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--hm-bone-white);
+}
+
+.chat-badge {
+  min-width: 1.4em;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--hm-wax-red);
+  color: var(--hm-bone-white);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.chat-button {
+  position: relative;
+}
+
+.chat-button__badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+}
+
+.chat-panel__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding-top: 10px;
+}
+
+.chat-panel__info {
+  margin: 0;
+  font-size: 14px;
+}
+
+.chat-peers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 96px;
+  overflow-y: auto;
+}
+
+.chat-peer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  font-size: 14px;
+}
+
+.chat-peer[aria-pressed='true'] {
+  border-color: var(--hm-rot-wood-dark);
+  background: var(--hm-bone-white);
+  font-weight: 700;
+}
+
+.chat-messages {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.chat-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.chat-message__icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--hm-bone-white);
+  box-shadow: inset 0 0 0 1px var(--hm-parchment-shadow);
+}
+
+.chat-message__initial {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.chat-message__content {
+  min-width: 0;
+}
+
+.chat-message__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.chat-message__name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chat-message__time {
+  font-size: 14px;
+}
+
+.chat-message__body {
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-form .wax-seal-button {
+  align-self: flex-end;
+  margin-top: 0;
+}
+
+.chat-form__input {
+  resize: none;
+}
+
+/* Wax-sealed letters (Req 31.8–31.12): at most 3, stacked at the top-left edge. */
+.notice-letters {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(300px, calc(100% - 16px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notice-letter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px 8px 8px;
+  border: 3px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 1px 1px 0 var(--hm-oak-brown);
+}
+
+.notice-letter__seal {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 32px;
+  background-size: 48px 32px;
+  image-rendering: pixelated;
+}
+
+.notice-letter__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.notice-letter__sender {
+  overflow: hidden;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.notice-letter__count {
+  font-size: 14px;
+}
+
+/*
+ * Chalkboard Whiteboard (Req 25): a parchment panel over the World holding the board, drawn
+ * like the generated whiteboard (a bone-white surface in a chrome frame with a steel edge).
+ * The not-syncing indicator is a system state, so it uses the spirit family.
+ */
+.whiteboard-panel {
+  position: absolute;
+  inset: 120px 16px 88px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: auto;
+  pointer-events: none;
+}
+
+.whiteboard-panel .haunted-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(1012px, 100%);
+  padding: 20px 20px 16px;
+  pointer-events: auto;
+}
+
+.whiteboard-panel .haunted-panel__title {
+  margin-bottom: 0;
+  font-size: 24px;
+}
+
+.whiteboard-panel__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.whiteboard-panel__group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.whiteboard-panel__tool[aria-pressed='true'] {
+  background: var(--hm-parchment-shadow);
+  box-shadow: inset 2px 2px 0 var(--hm-dark-wood);
+}
+
+.whiteboard-panel__swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid var(--hm-dark-wood);
+  cursor: pointer;
+}
+
+.whiteboard-panel__swatch[aria-pressed='true'] {
+  outline: 3px solid var(--hm-dark-wood);
+  outline-offset: 2px;
+}
+
+.whiteboard-panel__swatch:focus-visible,
+.whiteboard-panel__board:focus-visible {
+  outline: 3px solid var(--hm-void-black);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--hm-bone-white);
+}
+
+.whiteboard-panel__swatch--void-black {
+  background: var(--hm-void-black);
+}
+
+.whiteboard-panel__swatch--wax-red {
+  background: var(--hm-wax-red);
+}
+
+.whiteboard-panel__swatch--dusk-blue {
+  background: var(--hm-dusk-blue);
+}
+
+.whiteboard-panel__swatch--leaf {
+  background: var(--hm-leaf);
+}
+
+.whiteboard-panel__syncing {
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px solid var(--hm-spirit-teal);
+  background: var(--hm-ghost-glow);
+  color: var(--hm-void-black);
+  font-size: 16px;
+}
+
+.whiteboard-panel__notice,
+.whiteboard-panel__hint {
+  margin: 0;
+  color: var(--hm-void-black);
+  font-size: 14px;
+}
+
+/* The board keeps its 16:9 board space and scales to the panel width. */
+.whiteboard-panel__board {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 6px solid var(--hm-chrome);
+  background: var(--hm-bone-white);
+  box-shadow: 0 0 0 2px var(--hm-steel);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.whiteboard-panel__board--text {
+  cursor: text;
+}
+
+.whiteboard-panel__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.whiteboard-panel__input {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .whiteboard-panel {
+    inset: 96px 8px 80px;
+  }
+}
+
+/* Status selector (Req 21): a World chrome button that opens a menu of the 4 Statuses. */
+.status-selector {
+  position: relative;
+}
+
+.status-selector__button {
+  min-width: 0;
+}
+
+.status-selector__current {
+  min-width: 0;
+}
+
+.status-selector__icon {
+  display: inline-block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background-position: center;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.status-selector__menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 280px;
+  max-width: calc(100vw - 32px);
+  padding: 8px;
+  border: 3px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  box-shadow: inset 1px 1px 0 var(--hm-oak-brown);
+}
+
+.status-selector__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--hm-void-black);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.status-selector__option:hover {
+  background: var(--hm-bone-white);
+}
+
+.status-selector__option[data-selected='true'] {
+  border-color: var(--hm-dark-wood);
+  background: var(--hm-bone);
+  font-weight: 700;
+}
+
+.status-selector__option:focus-visible {
+  outline: 3px solid var(--hm-void-black);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--hm-bone-white);
+}
+
+.status-selector__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.status-selector__name {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.status-selector__check {
+  width: 1em;
+  font-weight: 700;
+}
+
+/*
+ * People_Panel (Req 21.4, 22): a parchment side panel on the left edge, mirroring the
+ * Chat_Panel on the right. Text is 14 px or larger, void-black on parchment.
+ */
+.people-panel {
+  position: absolute;
+  top: 8px;
+  bottom: 80px;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  width: min(380px, calc(100% - 16px));
+}
+
+.people-panel:focus-within {
+  z-index: 3;
+}
+
+.people-panel .haunted-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  padding: 20px 18px 16px;
+}
+
+.people-panel__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 2px 10px;
+  font-size: 14px;
+}
+
+.people-panel__info {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.people-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  margin: 10px 0 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.people-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hm-parchment-shadow);
+}
+
+.people-row__info {
+  display: flex;
+  flex: 1 1 140px;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.people-row__name {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.people-row__you {
+  font-weight: 400;
+}
+
+.people-row__status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.people-row__status .status-selector__icon {
+  width: 20px;
+  height: 20px;
+  background-size: contain;
+}
+
+.people-row__actions {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 40px;
+}
+
+.people-row__action {
+  padding: 2px 10px;
+  font-size: 14px;
+}
+
+/* ---- Lights_On_Mode settings (Req 27) ---- */
+.settings-panel {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  width: min(380px, calc(100% - 16px));
+  transform: translateX(-50%);
+}
+
+.settings-panel .haunted-panel {
+  width: 100%;
+}
+
+.settings-panel__list {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-panel__row {
+  margin-bottom: 8px;
+}
+
+.settings-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+
+.settings-switch__button[aria-checked='true'] {
+  background: var(--hm-ghost-glow);
+}
+
+.settings-switch__hint {
+  font-size: 14px;
+}
+
+/*
+ * Arrival screens: the Lights On switch sits in a strip along the bottom edge. Arrival screens
+ * keep 72 px of bottom padding, so the switch never covers a panel or its scrollbar. The
+ * explanation stays available to screen readers through aria-describedby.
+ */
+.arrival-settings {
+  position: fixed;
+  bottom: 8px;
+  left: 50%;
+  z-index: 5;
+  max-width: calc(100% - 16px);
+  padding: 4px 8px;
+  border: 2px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  transform: translateX(-50%);
+}
+
+.arrival-settings .settings-switch__hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * Mobile basic mode (Req 33): the World plus single-tap Chat and People panels. Tap targets
+ * are at least 44x44 px, the toolbar wraps inside the viewport, and an open panel fills the
+ * screen above the toolbar instead of overlapping another panel.
+ */
+html[data-mode='basic'] .media-controls {
+  bottom: 8px;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  width: calc(100% - 16px);
+}
+
+html[data-mode='basic'] .media-controls .haunted-button,
+html[data-mode='basic'] .chat-panel__close,
+html[data-mode='basic'] .people-panel__close,
+html[data-mode='basic'] .chat-tab,
+html[data-mode='basic'] .chat-peer {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+html[data-mode='basic'] .media-controls__state {
+  min-width: 0;
+}
+
+html[data-mode='basic'] .media-controls__toggle[data-kind] .media-controls__state,
+html[data-mode='basic'] .status-selector__current {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html[data-mode='basic'] .chat-panel,
+html[data-mode='basic'] .people-panel {
+  top: 0;
+  right: 0;
+  bottom: 112px;
+  left: 0;
+  width: auto;
+}
+
+html[data-mode='basic'] .media-devices {
+  width: calc(100vw - 32px);
+}
+/* Lights_On_Mode: no UI animation, flicker, or fog drift (Req 27.1). */
+html[data-lights-on='true'] .lantern,
+html[data-lights-on='true'] .lantern__glow,
+html[data-lights-on='true'] .lantern-loader__fog {
+  animation: none;
+}
+
+html[data-lights-on='true'] .mic-meter__fill {
+  transition: none;
+}
+
+/*
+ * Members panel (Req 36): a parchment side panel on the left edge, shared with the People
+ * panel (opening one closes the other). Text is 14 px or larger, void-black on parchment.
+ * The online dot uses the Available status color (moss-green) and the offline dot the Away
+ * color (bone); never candle orange or ghostly cyan, which carry other meanings. The
+ * Online/Offline text beside the dot carries the state too, so color is never the only cue.
+ */
+.members-panel {
+  position: absolute;
+  top: 8px;
+  bottom: 80px;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  width: min(420px, calc(100% - 16px));
+}
+
+.members-panel:focus-within {
+  z-index: 3;
+}
+
+.members-panel .haunted-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  padding: 20px 18px 16px;
+  overflow-y: auto;
+}
+
+.members-panel__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 2px 10px;
+  font-size: 14px;
+}
+
+.members-panel__info {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.members-panel__error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  color: var(--hm-blood-red);
+}
+
+.members-panel__retry {
+  padding: 2px 10px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.members-panel__settings {
+  margin: 8px 0 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hm-parchment-shadow);
+}
+
+.members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0 4px 0 0;
+  list-style: none;
+}
+
+.members-banned {
+  margin-top: 14px;
+}
+
+.members-banned__title {
+  margin: 0;
+  color: var(--hm-rot-wood-dark);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.members-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hm-parchment-shadow);
+  font-size: 14px;
+}
+
+.members-row__main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.members-row__dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid var(--hm-dark-wood);
+  border-radius: 50%;
+  background: var(--hm-bone);
+}
+
+.members-row[data-online='true'] .members-row__dot {
+  background: var(--hm-moss-green);
+}
+
+.members-row__name {
+  flex: 1 1 120px;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.members-row__you {
+  font-weight: 400;
+}
+
+.members-row__online,
+.members-row__role {
+  font-size: 14px;
+}
+
+.members-row__role-select {
+  padding: 2px 6px;
+  font-size: 14px;
+}
+
+.members-row__actions,
+.members-row__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding-left: 20px;
+}
+
+.members-row__confirm {
+  padding: 6px 8px 6px 20px;
+  border: 2px solid var(--hm-dark-wood);
+  background: var(--hm-bone-white);
+}
+
+.members-row__confirm-text {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 14px;
+}
+
+.members-row__action {
+  padding: 2px 10px;
+  font-size: 14px;
+}
+
+html[data-mode='basic'] .members-panel {
+  top: 0;
+  right: 0;
+  bottom: 112px;
+  left: 0;
+  width: auto;
+}
+
+/*
+ * Space settings block in the Members panel (Req 40.7, 40.8): name field, invite link with a
+ * copy button, and the fresh-link action behind a confirm step. Text is 14 px or larger,
+ * void-black on parchment or bone-white; errors are blood-red on parchment. Rename is the
+ * panel's only wax seal. No candle orange or ghostly cyan: neither meaning applies here.
+ */
+.space-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.space-settings__title {
+  margin: 0;
+  color: var(--hm-rot-wood-dark);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.space-settings__name,
+.space-settings__invite {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.space-settings__label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.space-settings__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.space-settings__input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 4px 8px;
+  font-size: 14px;
+}
+
+.space-settings__link {
+  text-overflow: ellipsis;
+}
+
+.space-settings__button {
+  padding: 2px 10px;
+  font-size: 14px;
+}
+
+.space-settings__rotate {
+  align-self: flex-start;
+}
+
+.space-settings__info,
+.space-settings__notice,
+.space-settings__hint {
+  margin: 0;
+  font-size: 14px;
+}
+
+.space-settings__notice[data-tone='error'] {
+  color: var(--hm-blood-red);
+}
+
+.space-settings__hint {
+  padding: 4px 8px;
+  border: 2px solid var(--hm-dark-wood);
+  background: var(--hm-bone-white);
+}
+
+.space-settings__error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  color: var(--hm-blood-red);
+}
+
+.space-settings__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 8px;
+  border: 2px solid var(--hm-dark-wood);
+  background: var(--hm-bone-white);
+}
+
+.space-settings__confirm-text {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* The Space name in the World chrome: bone text on a midnight plate, bottom-left. */
+.world-space-name {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 1;
+  max-width: min(240px, 30%);
+  margin: 0;
+  padding: 4px 10px;
+  overflow: hidden;
+  border: 2px solid var(--hm-iron-dark);
+  background: var(--hm-midnight-deep);
+  color: var(--hm-bone);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+html[data-mode='basic'] .world-space-name {
+  display: none;
+}
+/*
+ * Portrait_Bar enlarge and restore (Req 15.3, 15.4, 53.6): a short size change, removed in
+ * Lights_On_Mode and for reduced motion so the frame changes size at once.
+ */
+.portrait-frame {
+  transition: width 150ms ease-out;
+}
+
+.portrait-frame__picture {
+  transition:
+    width 150ms ease-out,
+    height 150ms ease-out;
+}
+
+html[data-lights-on='true'] .portrait-frame,
+html[data-lights-on='true'] .portrait-frame__picture {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-frame,
+  .portrait-frame__picture {
+    transition: none;
+  }
+}
+
+/*
+ * Screen_Share frame (Req 53): the plain gilded frame of a camera frame, never the
+ * Active_Speaker glow. The shared screen is scaled to fit with its aspect ratio kept.
+ * Enlarged, the frame is at least 80% of the viewport wide and tall: the picture takes
+ * 80vh minus the 36 px label and the 12 px of gilt border (Req 53.4).
+ */
+.portrait-frame__video--screen {
+  object-fit: contain;
+  background: var(--hm-midnight-deep);
+}
+
+.portrait-frame--screen.portrait-frame--enlarged {
+  width: max(80vw, 300px);
+}
+
+.portrait-frame--screen.portrait-frame--enlarged .portrait-frame__picture {
+  width: 100%;
+  height: max(calc(80vh - 48px), 216px);
+}
+
+/* "Waiting for {Name}'s screen" over the video while frames are not arriving (Req 53.3). */
+.portrait-frame__waiting {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: var(--hm-midnight-deep);
+  color: var(--hm-bone);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.portrait-frame--enlarged .portrait-frame__waiting {
+  font-size: 20px;
+}
+
+/*
+ * Screen share control (Req 52.1, 52.11, 52.13): the screen-share icon and its state text.
+ * While sharing, a wax-red dot on a bone ring sits on the icon's top-right corner. Neither
+ * candle orange nor ghostly cyan: the control carries neither meaning.
+ */
+.share-control__icon {
+  position: relative;
+  flex: 0 0 auto;
+}
+.share-control__dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid var(--hm-bone);
+  border-radius: 50%;
+  background: var(--hm-wax-red);
+}
+.share-control__text {
+  max-width: 16em;
+  white-space: normal;
+  text-align: left;
+}
+.share-control:disabled {
+  cursor: not-allowed;
+}
+
+/* ---- Chat Attachments (Req 54.1, 54.10): text chips on parchment, never inline ---- */
+/* No candle orange or ghostly cyan: neither meaning applies to a file chip. */
+.chat-form__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.chat-form__actions .wax-seal-button {
+  margin-top: 0;
+}
+.chat-form__attach {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+.chat-form__attach-icon {
+  display: block;
+  width: 32px;
+  height: 32px;
+  background-size: 32px 32px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.attachment-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.attachment-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 2px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  font-size: 14px;
+  box-shadow: inset 1px 1px 0 var(--hm-oak-brown);
+}
+.attachment-chip__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--hm-void-black);
+  text-decoration: underline;
+}
+.attachment-chip__link:focus-visible {
+  outline: 3px solid var(--hm-void-black);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--hm-bone-white);
+}
+.attachment-chip__name {
+  overflow: hidden;
+  max-width: 14em;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.attachment-chip__size,
+.attachment-chip__state {
+  font-size: 14px;
+}
+.attachment-chip__progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+.attachment-chip__bar {
+  width: 64px;
+  height: 10px;
+  border: 1px solid var(--hm-dark-wood);
+  background: var(--hm-bone-white);
+  accent-color: var(--hm-dark-wood);
+}
+.attachment-chip__error {
+  flex-basis: 100%;
+  color: var(--hm-blood-red);
+  font-size: 14px;
+}
+.attachment-chip__remove {
+  padding: 2px 8px;
+  font-size: 14px;
+}
+
+/*
+ * Quick interactions (Req 44.7, 45.1, 45.7, 46.2, 47.1): 16x16 glyphs shown at 2x, the door
+ * Knock action above the World chrome, the reaction picker, and the Ring_Letter buttons.
+ * Plain haunted materials only: no candle orange or ghostly cyan, since neither meaning
+ * applies to these controls.
+ */
+.glyph-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  background-size: 32px 32px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.door-knock {
+  position: absolute;
+  bottom: 76px;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  transform: translateX(-50%);
+}
+
+.door-knock__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.reaction-picker {
+  position: relative;
+}
+
+/*
+ * The transformed controls bar is its own stacking context below the door Knock action
+ * (z-index 1); while the picker menu is open, lift the bar so the menu is not covered.
+ */
+.media-controls:has(.reaction-picker__menu) {
+  z-index: 2;
+}
+
+.reaction-picker__menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border: 3px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  box-shadow: inset 1px 1px 0 var(--hm-oak-brown);
+  transform: translateX(-50%);
+}
+
+.reaction-picker__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+html[data-mode='basic'] .reaction-picker__option,
+html[data-mode='basic'] .door-knock__button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+html[data-mode='basic'] .door-knock {
+  bottom: 120px;
+}
+
+/* Ring_Letter (Req 46.2): the text, then the "Go" seal and the dismiss button. */
+.notice-letter--ring {
+  cursor: default;
+}
+
+.notice-letter__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.notice-letter__actions .wax-seal-button {
+  padding: 4px 18px;
+}
+
+.notice-letter__actions .haunted-button {
+  padding: 2px 10px;
+  font-size: 14px;
+}

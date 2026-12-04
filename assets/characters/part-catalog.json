@@ -1,0 +1,396 @@
+{
+  "version": 1,
+  "frameSize": 32,
+  "directions": [
+    "up",
+    "down",
+    "left",
+    "right"
+  ],
+  "animations": {
+    "idle": {
+      "frames": 2,
+      "fps": 2,
+      "loop": true
+    },
+    "walk": {
+      "frames": 4,
+      "fps": 8,
+      "loop": true
+    }
+  },
+  "framePath": "{path}/{direction}-{animation}-{frame}.png",
+  "bodyPartPath": "{path}/{body}",
+  "layerOrder": [
+    "aura-under",
+    "body",
+    "outfit",
+    "accessory",
+    "headwear",
+    "aura-over"
+  ],
+  "bodies": [
+    {
+      "id": "bedsheet",
+      "name": "Bedsheet Ghost",
+      "path": "characters/bodies/bedsheet",
+      "pathSegment": "bedsheet",
+      "floating": true
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton",
+      "path": "characters/bodies/skeleton",
+      "pathSegment": "skeleton",
+      "floating": false
+    },
+    {
+      "id": "zombie",
+      "name": "Zombie",
+      "path": "characters/bodies/zombie",
+      "pathSegment": "zombie",
+      "floating": false
+    },
+    {
+      "id": "vampire",
+      "name": "Vampire",
+      "path": "characters/bodies/vampire",
+      "pathSegment": "vampire",
+      "floating": false
+    },
+    {
+      "id": "witch",
+      "name": "Witch",
+      "path": "characters/bodies/witch",
+      "pathSegment": "witch",
+      "floating": false
+    },
+    {
+      "id": "plagueDoctor",
+      "name": "Plague Doctor",
+      "path": "characters/bodies/plague-doctor",
+      "pathSegment": "plague-doctor",
+      "floating": false
+    },
+    {
+      "id": "porcelainDoll",
+      "name": "Cursed Porcelain Doll",
+      "path": "characters/bodies/porcelain-doll",
+      "pathSegment": "porcelain-doll",
+      "floating": false
+    },
+    {
+      "id": "headlessGentleman",
+      "name": "Headless Gentleman",
+      "path": "characters/bodies/headless-gentleman",
+      "pathSegment": "headless-gentleman",
+      "floating": false
+    }
+  ],
+  "outfits": [
+    {
+      "id": "button-shirt",
+      "name": "Button Shirt & Tie",
+      "path": "characters/outfits/button-shirt",
+      "tintable": true
+    },
+    {
+      "id": "hoodie",
+      "name": "Hoodie",
+      "path": "characters/outfits/hoodie",
+      "tintable": true
+    },
+    {
+      "id": "bat-sweater",
+      "name": "Bat Sweater",
+      "path": "characters/outfits/bat-sweater",
+      "tintable": true
+    },
+    {
+      "id": "blazer",
+      "name": "Blazer",
+      "path": "characters/outfits/blazer",
+      "tintable": true
+    },
+    {
+      "id": "cape",
+      "name": "Vampire Cape",
+      "path": "characters/outfits/cape",
+      "tintable": true
+    },
+    {
+      "id": "robe",
+      "name": "Wizard Robe",
+      "path": "characters/outfits/robe",
+      "tintable": true
+    }
+  ],
+  "headwear": [
+    {
+      "id": "witch-hat",
+      "name": "Witch Hat",
+      "path": "characters/headwear/witch-hat",
+      "tintable": false
+    },
+    {
+      "id": "pumpkin-beanie",
+      "name": "Pumpkin Beanie",
+      "path": "characters/headwear/pumpkin-beanie",
+      "tintable": false
+    },
+    {
+      "id": "cat-ears",
+      "name": "Cat Ears",
+      "path": "characters/headwear/cat-ears",
+      "tintable": false
+    },
+    {
+      "id": "top-hat",
+      "name": "Top Hat",
+      "path": "characters/headwear/top-hat",
+      "tintable": false
+    },
+    {
+      "id": "devil-horns",
+      "name": "Devil Horns",
+      "path": "characters/headwear/devil-horns",
+      "tintable": false
+    },
+    {
+      "id": "headphones",
+      "name": "Headphones",
+      "path": "characters/headwear/headphones",
+      "tintable": false
+    }
+  ],
+  "accessories": [
+    {
+      "id": "coffee-mug",
+      "name": "Coffee Mug",
+      "path": "characters/accessories/coffee-mug",
+      "tintable": false
+    },
+    {
+      "id": "briefcase",
+      "name": "Briefcase",
+      "path": "characters/accessories/briefcase",
+      "tintable": false
+    },
+    {
+      "id": "lanyard",
+      "name": "ID Lanyard",
+      "path": "characters/accessories/lanyard",
+      "tintable": false
+    },
+    {
+      "id": "candy-bucket",
+      "name": "Candy Bucket",
+      "path": "characters/accessories/candy-bucket",
+      "tintable": false
+    },
+    {
+      "id": "scarf",
+      "name": "Knit Scarf",
+      "path": "characters/accessories/scarf",
+      "tintable": false
+    },
+    {
+      "id": "glasses",
+      "name": "Round Glasses",
+      "path": "characters/accessories/glasses",
+      "tintable": false
+    }
+  ],
+  "tint": {
+    "layers": [
+      "outfit"
+    ],
+    "method": "ramp-swap",
+    "neutralRamp": [
+      "#444a5a",
+      "#7b8396",
+      "#c6ccd8"
+    ]
+  },
+  "tints": [
+    {
+      "id": "chrome",
+      "name": "Office Grey",
+      "hex": "#c6ccd8",
+      "ramp": [
+        "#444a5a",
+        "#7b8396",
+        "#c6ccd8"
+      ]
+    },
+    {
+      "id": "heather-purple",
+      "name": "Heather",
+      "hex": "#8a5aa8",
+      "ramp": [
+        "#33204d",
+        "#5e3a80",
+        "#8a5aa8"
+      ]
+    },
+    {
+      "id": "lichen-green",
+      "name": "Lichen",
+      "hex": "#92c255",
+      "ramp": [
+        "#2f5a3a",
+        "#5a9a3e",
+        "#92c255"
+      ]
+    },
+    {
+      "id": "pumpkin-light",
+      "name": "Pumpkin",
+      "hex": "#f78c3c",
+      "ramp": [
+        "#a8400f",
+        "#e2621b",
+        "#f78c3c"
+      ]
+    },
+    {
+      "id": "teal-carpet-light",
+      "name": "Teal",
+      "hex": "#3a8f8c",
+      "ramp": [
+        "#1a4a55",
+        "#256f7a",
+        "#3a8f8c"
+      ]
+    },
+    {
+      "id": "magenta",
+      "name": "Plum",
+      "hex": "#b44aab",
+      "ramp": [
+        "#4b1e52",
+        "#7b2f83",
+        "#b44aab"
+      ]
+    },
+    {
+      "id": "dusk-blue",
+      "name": "Midnight",
+      "hex": "#3a5591",
+      "ramp": [
+        "#161c3a",
+        "#263463",
+        "#3a5591"
+      ]
+    },
+    {
+      "id": "birch-light",
+      "name": "Khaki",
+      "hex": "#ddb47a",
+      "ramp": [
+        "#a8744a",
+        "#c99760",
+        "#ddb47a"
+      ]
+    }
+  ],
+  "effectSheet": {
+    "layout": "horizontal-strip",
+    "origin": "avatar-frame",
+    "note": "Frame i sits at x = i * frameWidth. Looping sheets play at fps; one-shot sheets show frame min(frames - 1, floor(progress * frames))."
+  },
+  "auras": [
+    {
+      "id": "none",
+      "path": "effects/auras/none.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 1,
+      "layer": "over",
+      "loop": true,
+      "fps": 0
+    },
+    {
+      "id": "wisps",
+      "path": "effects/auras/wisps.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 8,
+      "layer": "over",
+      "loop": true,
+      "fps": 8
+    },
+    {
+      "id": "embers",
+      "path": "effects/auras/embers.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 8,
+      "layer": "over",
+      "loop": true,
+      "fps": 8
+    },
+    {
+      "id": "coldMist",
+      "path": "effects/auras/cold-mist.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 8,
+      "layer": "over",
+      "loop": true,
+      "fps": 8
+    },
+    {
+      "id": "greenGlow",
+      "path": "effects/auras/green-glow.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 8,
+      "layer": "under",
+      "loop": true,
+      "fps": 8
+    },
+    {
+      "id": "bats",
+      "path": "effects/auras/bats.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 8,
+      "layer": "over",
+      "loop": true,
+      "fps": 8
+    }
+  ],
+  "effects": [
+    {
+      "id": "rise-from-grave",
+      "path": "effects/rise-from-grave.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 8,
+      "layer": "over",
+      "loop": false,
+      "durationMs": 1200
+    },
+    {
+      "id": "fade-in",
+      "path": "effects/fade-in.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 8,
+      "layer": "over",
+      "loop": false,
+      "durationMs": 800
+    },
+    {
+      "id": "dissolve-into-mist",
+      "path": "effects/dissolve-into-mist.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 8,
+      "layer": "over",
+      "loop": false,
+      "durationMs": 1000
+    }
+  ]
+}
