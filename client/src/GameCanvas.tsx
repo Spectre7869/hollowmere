@@ -29,6 +29,7 @@ import {
   SettingsControl,
   SettingsGroup,
   SOUND_GROUP_TITLE,
+  GhostBuddyRow,
   TutorialResetRow,
   VideoResetRow,
   ViewSettingRow,
@@ -274,6 +275,7 @@ function WorldScreen({
             display={
               <>
                 <ViewSettingRow />
+                <GhostBuddyRow />
                 <VideoResetRow />
               </>
             }

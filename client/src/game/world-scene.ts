@@ -45,7 +45,8 @@ import { AtmosphereLayer, BATS_STRIP, BATS_TEXTURE_KEY } from './atmosphere';
 import { LOCAL_AVATAR_HIGHLIGHT } from './meaning-colors';
 import { localHighlightPixels } from './local-highlight';
 import { CANDLE_FLAME, CANDLE_FLAME_TEXTURE_KEY, flameFrame } from './speaker-flame';
-import { clientSettings, viewSetting } from '../settings';
+import { clientSettings, ghostBuddy, viewSetting } from '../settings';
+import { buddyPosition, buddyUnlocked, buddyVisible } from './ghost-buddy';
 import { candyHunt } from '../candy/candy-hunt';
 import { FORTUNE_IMAGE_PATH, FORTUNE_OBJECT_ID, FORTUNE_TEXTURE_KEY, withFortune } from './fortune';
 import { CANDY_IMAGE_PATH, CANDY_SCALE, CANDY_TEXTURE_KEY, CandyView } from './candy-view';
@@ -244,6 +245,8 @@ export class WorldScene extends Phaser.Scene {
   /** Look sheets and strips; null without Avatar art, when Avatars use the placeholder. */
   private sheets: AvatarSheets | null = null;
   private candies: CandyView | null = null;
+  /** The ghost buddy behind the local Avatar (Req 61.5). */
+  private buddy: Phaser.GameObjects.Image | null = null;
   private effectViews: AvatarEffectViewFactory = createPlaceholderEffectView;
 
   constructor(
@@ -357,6 +360,7 @@ export class WorldScene extends Phaser.Scene {
     this.updateFlames(now);
     this.updateQuickIcons(now);
     this.candies?.update(now, clientSettings.getSnapshot().lightsOnMode);
+    this.updateBuddy(now);
     this.privateOverlay?.update(this.localAreaId, clientSettings.getSnapshot().lightsOnMode, now);
     this.updateCamera();
     this.atmosphere?.update(now, this.cameraView, clientSettings.getSnapshot().lightsOnMode);
@@ -396,6 +400,34 @@ export class WorldScene extends Phaser.Scene {
       this.textures.exists(texture)
         ? this.add.image(0, 0, texture, frame).setOrigin(0, 0).setDepth(depth)
         : null;
+  }
+
+  /**
+   * Floats the ghost buddy one Tile behind the local Avatar once every candy is found and
+   * the setting is On (Req 61.5, 61.6). Local only: nothing is sent to the server.
+   */
+  private updateBuddy(now: number): void {
+    const local = this.localAvatarId === null ? undefined : this.avatars.get(this.localAvatarId);
+    const movement = this.movement;
+    if (
+      local === undefined ||
+      movement === null ||
+      !buddyVisible(buddyUnlocked(candyHunt.getSnapshot()), ghostBuddy.getSnapshot())
+    ) {
+      this.buddy?.setVisible(false);
+      return;
+    }
+    const texture = reactionTextureKey('ghost');
+    if (this.buddy === null) {
+      if (!this.textures.exists(texture)) return;
+      this.buddy = this.add
+        .image(0, 0, texture)
+        .setOrigin(0, 0)
+        .setDepth(drawDepth('avatars') + 0.5);
+    }
+    const lightsOn = clientSettings.getSnapshot().lightsOnMode;
+    const p = buddyPosition(local.x, local.y, movement.facingDirection, now, lightsOn);
+    this.buddy.setPosition(p.x, p.y).setVisible(true);
   }
 
   /** Draws the client-side crystal ball on its table Tile (Req 61.1). */

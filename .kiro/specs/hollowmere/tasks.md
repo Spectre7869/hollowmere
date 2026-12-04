@@ -1380,7 +1380,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the key rules and the card
     - _Requirements: 61.3, 61.4, 47.2, 60.4_
 
-  - [ ] 30.3 Ghost buddy
+  - [x] 30.3 Ghost buddy
     - In `settings.ts`, add the `hollowmere.ghostBuddy` store and a "Ghost buddy: On / Off" switch in the Display group; add `game/ghost-buddy.ts` (pure: when it shows and where) and draw it in `world-scene.ts`
     - Write tests for the rules, the store, and the switch
     - _Requirements: 61.5, 61.6, 59.3_
