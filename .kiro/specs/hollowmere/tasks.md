@@ -1390,7 +1390,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write a server route test and client tests for the fetch, the text, and the markup
     - _Requirements: 61.7, 61.8, 1.1_
 
-- [ ] 31. Onboarding and floating joystick (Kiro Web)
+- [x] 31. Onboarding and floating joystick (Kiro Web)
 
   - Task 31 comes after task 30 and adds no assets: the light bulb is a text glyph, and the cards reuse the haunted chrome styles. Its sub-tasks run in order
 
@@ -1410,7 +1410,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Update the arrival layout tests
     - _Requirements: 62.5, 27.1, 57.9_
 
-  - [ ] 31.4 In-app browser hint
+  - [x] 31.4 In-app browser hint
     - In `mirror-state.ts`, add the one-line hint when the camera or microphone permission is denied
     - Update `mirror-state.test.ts`
     - _Requirements: 62.6, 4.7_

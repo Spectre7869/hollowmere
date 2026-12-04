@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   canToggle,
+  IN_APP_BROWSER_HINT,
   defaultDeviceId,
   initialMirrorState,
   isOn,
@@ -192,5 +193,26 @@ describe('mirrorReducer', () => {
       cameraOn: false,
       microphoneOn: true,
     });
+  });
+});
+
+describe('in-app browser hint (Req 62.6)', () => {
+  it('adds the hint once when the camera or microphone is denied, keeping "You can still join."', () => {
+    const one = run([{ type: 'permission', kind: 'camera', permission: 'denied' }]);
+    expect(texts(one).filter((t) => t === IN_APP_BROWSER_HINT)).toHaveLength(1);
+    expect(texts(one)).toContain('Camera unavailable: permission was denied. You can still join.');
+    const both = run([
+      { type: 'permission', kind: 'camera', permission: 'denied' },
+      { type: 'permission', kind: 'microphone', permission: 'denied' },
+    ]);
+    expect(texts(both).filter((t) => t === IN_APP_BROWSER_HINT)).toHaveLength(1);
+    expect(texts(both).filter((t) => t.endsWith('You can still join.'))).toHaveLength(2);
+    expect(IN_APP_BROWSER_HINT).toBe(
+      'Opened inside another app? Open this link in Safari or Chrome to use your camera and microphone.',
+    );
+  });
+
+  it('shows no hint while nothing is denied', () => {
+    expect(texts(run([]))).not.toContain(IN_APP_BROWSER_HINT);
   });
 });
