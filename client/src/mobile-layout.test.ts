@@ -98,3 +98,34 @@ describe('chrome height and safe area (Req 60.1)', () => {
     expect(narrow).toMatch(/right: calc\(8px \+ env\(safe-area-inset-right, 0px\)\)/);
   });
 });
+
+describe('game feel on touch (Req 60.2)', () => {
+  const rule = (head: string) => {
+    const at = styles.indexOf(`${head} {`);
+    return at < 0 ? '' : styles.slice(at, styles.indexOf('}', at) + 1);
+  };
+
+  it('turns off selection, callouts, tap flashes, and double-tap zoom on the body and World', () => {
+    const block = rule('body,\n.world-screen');
+    for (const decl of [
+      'user-select: none',
+      '-webkit-user-select: none',
+      '-webkit-touch-callout: none',
+      '-webkit-tap-highlight-color: transparent',
+      'touch-action: manipulation',
+    ]) {
+      expect(block).toContain(decl);
+    }
+  });
+
+  it('gives every gesture on the canvas to the World', () => {
+    expect(rule('.game-canvas')).toContain('touch-action: none');
+    expect(rule('.game-canvas canvas')).toContain('touch-action: none');
+  });
+
+  it('keeps text inputs and chat message text selectable', () => {
+    const block = rule("input,\ntextarea,\n[contenteditable='true'],\n.chat-message__body");
+    expect(block).toContain('user-select: text');
+    expect(block).toContain('-webkit-user-select: text');
+  });
+});

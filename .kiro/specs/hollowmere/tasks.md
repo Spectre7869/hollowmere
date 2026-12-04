@@ -1315,7 +1315,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write stylesheet and `index.html` tests in `mobile-layout.test.ts`
     - _Requirements: 60.1_
 
-  - [ ] 29.2 Game feel on touch
+  - [x] 29.2 Game feel on touch
     - In `styles.css`, set `user-select`, `-webkit-user-select`, `-webkit-touch-callout`, `-webkit-tap-highlight-color`, and `touch-action: manipulation` on the body and the World chrome, `touch-action: none` on the canvas, and keep inputs, text areas, and chat message text selectable
     - Write stylesheet tests in `mobile-layout.test.ts`
     - _Requirements: 60.2_

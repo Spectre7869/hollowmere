@@ -57,6 +57,30 @@ body,
 .game-canvas {
   width: 100%;
   height: 100%;
+  touch-action: none;
+}
+
+/*
+ * Game feel on touch (Req 60.2): no text selection, iOS callout, or tap flash while
+ * playing, and no double-tap zoom delay. The World canvas takes every gesture itself.
+ */
+body,
+.world-screen {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* What people type and read stays selectable (Req 60.2). */
+input,
+textarea,
+[contenteditable='true'],
+.chat-message__body {
+  -webkit-touch-callout: default;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .game-canvas canvas {
