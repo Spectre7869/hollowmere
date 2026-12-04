@@ -1,5 +1,5 @@
 /**
- * Wave, Knock, Ring, and World reaction handlers (Req 44 to 47). Each handler parses the
+ * Wave, Knock, Ring, Trick or Treat, and World reaction handlers (Req 44 to 47, 59.7). Each handler parses the
  * payload, checks `world.interact` on the sender's cached Role (every Role holds it,
  * Req 44.7, 45.10, 46.11, 47.11), validates the target, counts the per-target (or per-Area)
  * and global rate buckets (Req 56.1), and only then delivers.
@@ -24,6 +24,9 @@ import {
   REACTION_SHOWN_MESSAGE,
   RING_MESSAGE,
   RING_RECEIVED_MESSAGE,
+  TRICK_OR_TREAT_CHOICES,
+  TRICK_OR_TREAT_MESSAGE,
+  TRICK_OR_TREAT_RECEIVED_MESSAGE,
   WAVE_MESSAGE,
   WAVE_RECEIVED_MESSAGE,
   WAVE_SHOWN_MESSAGE,
@@ -34,6 +37,7 @@ import {
   type RateLimitName,
   type ReactionShown,
   type RingReceived,
+  type TrickOrTreatReceived,
   type WaveReceived,
   type WaveShown,
 } from '@hollowmere/shared';
@@ -105,7 +109,7 @@ export function createQuickActions(deps: QuickActionDeps): WorldActionFactory {
       rateLimited(ctx, sessionId, action, userId, global);
 
     /**
-     * Wave and Ring target checks (Req 44.3, 44.4, 46.3): the target Presence, or null after
+     * Wave, Ring, and Trick or Treat target checks (Req 44.3, 44.4, 46.3, 59.7): the target Presence, or null after
      * the `invalid` or `dnd` reply.
      */
     const target = (
@@ -113,14 +117,16 @@ export function createQuickActions(deps: QuickActionDeps): WorldActionFactory {
       action: string,
       from: PresenceSchema,
       targetId: string,
+      /** The payload field that named the target, for the denial. */
+      field = 'targetId',
     ): PresenceSchema | null => {
       const presence = targetId === from.userId ? undefined : ctx.presenceOf(targetId);
       if (presence === undefined || presence.mapId !== from.mapId) {
-        denied(ctx, sessionId, action, 'invalid', TARGET_INVALID_MESSAGE, { field: 'targetId' });
+        denied(ctx, sessionId, action, 'invalid', TARGET_INVALID_MESSAGE, { field });
         return null;
       }
       if (presence.status === 'dnd') {
-        denied(ctx, sessionId, action, 'dnd', TARGET_DND_MESSAGE, { field: 'targetId' });
+        denied(ctx, sessionId, action, 'dnd', TARGET_DND_MESSAGE, { field });
         return null;
       }
       return presence;
@@ -148,6 +154,30 @@ export function createQuickActions(deps: QuickActionDeps): WorldActionFactory {
         // The sender, the target, and everyone the sender could talk to (Req 44.2).
         const audience = new Set([userId, to.userId, ...nearby(userId)]);
         for (const id of audience) ctx.sendToUser(id, WAVE_SHOWN_MESSAGE, shown);
+      },
+
+      // Trick or Treat (Req 59.7) mirrors Wave: the same checks and denials, its own buckets.
+      [TRICK_OR_TREAT_MESSAGE]: (sessionId, message) => {
+        const parsed = parseOrDeny(ctx, sessionId, TRICK_OR_TREAT_MESSAGE, message, {
+          to: idField,
+          choice: oneOfField(TRICK_OR_TREAT_CHOICES),
+        });
+        if (parsed === null) return;
+        const from = sender(sessionId, TRICK_OR_TREAT_MESSAGE);
+        if (from === null) return;
+        const to = target(sessionId, TRICK_OR_TREAT_MESSAGE, from.presence, parsed.to, 'to');
+        if (to === null) return;
+        const userId = from.actor.userId;
+        if (
+          overLimit(sessionId, TRICK_OR_TREAT_MESSAGE, userId, 'trickTarget', 'trickAll', to.userId)
+        ) {
+          return;
+        }
+        const received: TrickOrTreatReceived = {
+          fromName: from.presence.name,
+          choice: parsed.choice,
+        };
+        ctx.sendToUser(to.userId, TRICK_OR_TREAT_RECEIVED_MESSAGE, received);
       },
 
       [KNOCK_MESSAGE]: (sessionId, message) => {

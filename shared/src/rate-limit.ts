@@ -42,6 +42,9 @@ export const RATE_LIMITS = {
   knockAll: { max: 6, windowMs: 60_000 },
   ringTarget: { max: 1, windowMs: 30_000 },
   ringAll: { max: 6, windowMs: 60_000 },
+  /** Trick or Treat counts like a Wave (Req 59.7). */
+  trickTarget: { max: 1, windowMs: 10_000 },
+  trickAll: { max: 10, windowMs: 60_000 },
   reaction: { max: 6, windowMs: 3_000 },
   chatReaction: { max: 10, windowMs: 5_000 },
   channelCreate: { max: 3, windowMs: 600_000 },

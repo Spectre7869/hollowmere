@@ -74,6 +74,9 @@ import {
   REACTION_SHOWN_MESSAGE,
   RING_MESSAGE,
   RING_RECEIVED_MESSAGE,
+  TRICK_OR_TREAT_MESSAGE,
+  TRICK_OR_TREAT_RECEIVED_MESSAGE,
+  type TrickOrTreatChoice,
   WAVE_MESSAGE,
   WAVE_RECEIVED_MESSAGE,
   WAVE_SHOWN_MESSAGE,
@@ -112,6 +115,8 @@ import {
   parseKnockResult,
   parseReactionShown,
   parseRingReceived,
+  isTrickOrTreatChoice,
+  parseTrickOrTreatReceived,
   parseWaveReceived,
   parseWaveShown,
 } from './quick-actions-wire';
@@ -390,6 +395,7 @@ export class SpaceConnection {
       bus.on('knock:send', ({ areaId }) => this.sendKnock(areaId)),
       bus.on('ring:send', ({ targetId }) => this.sendRing(targetId)),
       bus.on('reaction:send', ({ icon }) => this.sendReaction(icon)),
+      bus.on('trickortreat:send', ({ to, choice }) => this.sendTrickOrTreat(to, choice)),
       bus.on('world:ready', () => this.replay()),
     );
     this.routeWhiteboard(room);
@@ -456,6 +462,7 @@ export class SpaceConnection {
       forward(KNOCK_RESULT_MESSAGE, parseKnockResult),
       forward(RING_RECEIVED_MESSAGE, parseRingReceived),
       forward(REACTION_SHOWN_MESSAGE, parseReactionShown),
+      forward(TRICK_OR_TREAT_RECEIVED_MESSAGE, parseTrickOrTreatReceived),
     ];
   }
 
@@ -475,6 +482,12 @@ export class SpaceConnection {
   sendRing(targetId: string): void {
     if (typeof targetId !== 'string' || targetId === '') return;
     this.sendQuick(RING_MESSAGE, { targetId });
+  }
+
+  /** Answers a Knock with a treat or a trick for the knocker `to` (Req 59.6). */
+  sendTrickOrTreat(to: string, choice: TrickOrTreatChoice): void {
+    if (typeof to !== 'string' || to === '' || !isTrickOrTreatChoice(choice)) return;
+    this.sendQuick(TRICK_OR_TREAT_MESSAGE, { to, choice });
   }
 
   /** Sends a World reaction (Req 47.3); an icon outside the six is dropped. */

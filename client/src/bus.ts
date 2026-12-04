@@ -13,6 +13,8 @@ import type {
   KnockHeard,
   KnockResult,
   ReactionIcon,
+  TrickOrTreatChoice,
+  TrickOrTreatReceived,
   ReactionShown,
   RingReceived,
   WaveReceived,
@@ -183,6 +185,12 @@ export interface ClientEvents {
    * as for the keyboard.
    */
   'movement:key': { key: JoystickKey; pressed: boolean };
+  /** A User inside a knocked room answers the knocker `to` (Req 59.6). */
+  'trickortreat:send': { to: string; choice: TrickOrTreatChoice };
+  /** The local User's Knock was answered with a treat or a trick (Req 59.7, 59.8). */
+  'trickortreat:received': TrickOrTreatReceived;
+  /** Play the dissolve-into-mist effect on the local Avatar, which then reappears (Req 59.8). */
+  'avatar:mist': Record<string, never>;
   /** The postcard button asks the World_Renderer for a snapshot of the canvas (Req 59.5). */
   'postcard:capture': Record<string, never>;
   /** The World_Renderer's snapshot of the World canvas on screen (Req 59.5). */

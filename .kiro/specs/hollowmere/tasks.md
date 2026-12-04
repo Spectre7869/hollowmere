@@ -1284,7 +1284,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Keep every existing control and test; add tests for the group order and the Help button
     - _Requirements: 58.12, 27.1, 28.1_
 
-- [ ] 28. Kiroween mini-games (Kiro Web)
+- [x] 28. Kiroween mini-games (Kiro Web)
 
   - Task 28 comes after task 27 and adds no assets: it reuses the generated jack-o'-lantern tile, the camera icon, the existing sounds, and the haunted chrome styles, so `npm run assets` is not needed. Its sub-tasks run in order because they share `GameCanvas.tsx`, `world-scene.ts`, and `styles.css`
 
@@ -1300,7 +1300,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the layout and drawing, the share check, and the markup
     - _Requirements: 59.5_
 
-  - [ ] 28.3 Trick or Treat
+  - [x] 28.3 Trick or Treat
     - In `shared/src/protocol.ts` and `rate-limit.ts`, add `trickortreat`, `trickortreat:received`, and the `trickTarget` and `trickAll` buckets; in `server/src/world-actions/quick-actions.ts`, add the handler next to Wave
     - On the client: the `trickortreat` letter kind with Treat and Trick buttons for `knock:heard`, the wire parse and send in `space-connection.ts`, `trick-or-treat.ts` for the knocker's letter, reaction, and mist, the sounds in `audio-runtime.ts`, the bonus candy, and the local mist in `world-scene.ts`
     - Write tests next to each change, including the server handler mirroring the Wave tests

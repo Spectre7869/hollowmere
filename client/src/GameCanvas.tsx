@@ -40,6 +40,9 @@ import { AreaBannerHost } from './ui/AreaBanner';
 import { Tutorial } from './ui/Tutorial';
 import { CandyChip, CandyHuntHost } from './ui/CandyHunt';
 import { PostcardButton } from './ui/Postcard';
+import { attachTrickOrTreat } from './trick-or-treat';
+import { candyHunt } from './candy/candy-hunt';
+import { clientSettings } from './settings';
 import { canShowMembersControl } from './admin/role-menu';
 import { roleStore, useRole } from './net/role-store';
 import { MembersButton, MembersHost } from './ui/MembersPanel';
@@ -131,6 +134,11 @@ function WorldScreen({
       peopleDirectory.setAreas(map.value.areas);
       setWorldMap(map.value);
     });
+    // Answers to the local User's Knock (Req 59.8, 59.9).
+    const offTrickOrTreat = attachTrickOrTreat(bus, {
+      addBonusCandy: () => candyHunt.addBonus(),
+      lightsOn: () => clientSettings.getSnapshot().lightsOnMode,
+    });
     // Number keys 1–6 send World reactions while no text field has focus (Req 47.2).
     const offReactionKeys = attachReactionKeys(bus, document);
     // Chat_Panel state and notification letters; listening before the connection starts.
@@ -186,6 +194,7 @@ function WorldScreen({
       offLocalName();
       offConnection();
       offReactionKeys();
+      offTrickOrTreat();
       setWorldMap(null);
       connection?.stop();
       mediaController?.stop();

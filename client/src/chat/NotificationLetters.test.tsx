@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { AppNotification } from '@hollowmere/shared';
 import {
   KNOCK_LETTER_LABEL,
+  TREAT_LABEL,
+  TRICK_LABEL,
   maxLetters,
   NotificationLettersView,
   RING_DISMISS_LABEL,
@@ -91,5 +93,25 @@ describe('Knock letter (Req 58.10)', () => {
     expect(html.match(/class="wax-seal-button"/g)).toHaveLength(1);
     expect(html).toContain(`data-action="knock">${KNOCK_LETTER_LABEL}</button>`);
     expect(html).toContain(`data-action="dismiss">${RING_DISMISS_LABEL}</button>`);
+  });
+});
+
+describe('Knock letter inside the room (Req 59.6)', () => {
+  it('shows the knock with Treat and Trick buttons', () => {
+    const html = render([
+      {
+        id: 'knock-heard:1',
+        kind: 'trickortreat',
+        text: 'Bo is knocking on The Library',
+        action: { type: 'trickortreat', to: 'bo' },
+        lifetimeMs: 15_000,
+        createdAt: 0,
+        shownAt: 0,
+      },
+    ]);
+    expect(html).toContain('<span>Bo is knocking on The Library</span>');
+    expect(html).toContain(`data-action="treat">${TREAT_LABEL}</button>`);
+    expect(html).toContain(`data-action="trick">${TRICK_LABEL}</button>`);
+    expect(html.match(/<button/g)).toHaveLength(2);
   });
 });

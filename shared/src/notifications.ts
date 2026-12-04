@@ -30,7 +30,7 @@ export const RING_LETTER_LIFETIME_MS = 30000;
 
 export interface AppNotification {
   id: string;
-  kind: 'generic' | 'dm' | 'ring' | 'knock';
+  kind: 'generic' | 'dm' | 'ring' | 'knock' | 'trickortreat';
   text: string;
   /** DM letters only. */
   senderId?: string;
@@ -38,9 +38,14 @@ export interface AppNotification {
   unread?: number;
   /**
    * Ring letters: the "Go" button walks to `userId`. Knock letters (Req 58.10): the
-   * "Knock" button knocks on the Private_Area `areaId`.
+   * "Knock" button knocks on the Private_Area `areaId`. Trick or Treat letters (Req 59.6):
+   * "Treat" and "Trick" answer the knocker `to`.
    */
-  action?: { type: 'go'; userId: string } | { type: 'knock'; areaId: string };
+  action?:
+    | { type: 'go'; userId: string }
+    | { type: 'knock'; areaId: string }
+    /** Trick or Treat letters (Req 59.6): the buttons answer the knocker `to`. */
+    | { type: 'trickortreat'; to: string };
   /** How long it stays visible; defaults to `NOTIFICATION_LIFETIME_MS`. */
   lifetimeMs?: number;
   createdAt: number;

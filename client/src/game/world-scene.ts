@@ -143,6 +143,8 @@ interface ActiveEffect {
   kind: AvatarEffect;
   startedAt: number;
   view: AvatarEffectView;
+  /** A Trick or Treat mist on an Avatar that stays: it reappears when the effect ends. */
+  keep?: boolean;
 }
 
 /** Depth of the name tag and status dot layer: above above-avatar, effects, and the marker. */
@@ -467,6 +469,8 @@ export class WorldScene extends Phaser.Scene {
       }),
       // Timed from local receipt, not the server's `at`, so clock skew cannot shift them.
       bus.on('wave:shown', ({ userId }) => this.waves?.show(userId, performance.now())),
+      // A trick on the local User's Knock (Req 59.8); never sent in Lights_On_Mode.
+      bus.on('avatar:mist', () => this.mistLocal()),
       // Ghost Postcard (Req 59.5): the World canvas as drawn on screen, after the next frame.
       bus.on('postcard:capture', () =>
         this.game.renderer.snapshot((image) => {
@@ -601,15 +605,28 @@ export class WorldScene extends Phaser.Scene {
     if (effect !== null) this.startEffect(avatar, effect);
   }
 
-  private startEffect(avatar: RenderedAvatar, kind: AvatarEffect): void {
+  private startEffect(avatar: RenderedAvatar, kind: AvatarEffect): ActiveEffect {
     avatar.effect?.view.destroy();
     const view = this.effectViews(this, avatar.view, kind);
-    avatar.effect = { kind, startedAt: performance.now(), view };
+    const effect: ActiveEffect = { kind, startedAt: performance.now(), view };
+    avatar.effect = effect;
     // Draw the first frame now, so the Avatar never shows fully for a frame first.
     view.update(effectFrame(kind, 0), avatar.x, avatar.y);
     if (kind !== 'dissolve-into-mist') {
       this.redraw(avatar, SPAWN_POSE.facing, SPAWN_POSE.animation, 0, performance.now());
     }
+    return effect;
+  }
+
+  /**
+   * Plays dissolve-into-mist on the local Avatar for a trick (Req 59.8). The Avatar stays: it
+   * reappears when the effect ends. Nothing plays while another effect is running.
+   */
+  private mistLocal(): void {
+    if (clientSettings.getSnapshot().lightsOnMode) return;
+    const local = this.localAvatarId === null ? undefined : this.avatars.get(this.localAvatarId);
+    if (local === undefined || local.effect !== null) return;
+    this.startEffect(local, 'dissolve-into-mist').keep = true;
   }
 
   /** Advances every playing effect; a finished dissolve removes its Avatar. */
@@ -624,7 +641,10 @@ export class WorldScene extends Phaser.Scene {
       if (!frame.done) continue;
       effect.view.destroy();
       avatar.effect = null;
-      if (dissolving) {
+      if (dissolving && effect.keep === true) {
+        // The trick is over: the Avatar and its name tag show again (Req 59.8).
+        avatar.label.container.setAlpha(1);
+      } else if (dissolving) {
         this.dissolving.delete(avatar);
         destroyAvatar(avatar);
       }

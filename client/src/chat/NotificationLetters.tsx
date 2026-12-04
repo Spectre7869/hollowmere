@@ -1,5 +1,9 @@
 import { useEffect, useSyncExternalStore, type KeyboardEvent } from 'react';
-import { NOTIFICATION_MAX_VISIBLE, type AppNotification } from '@hollowmere/shared';
+import {
+  NOTIFICATION_MAX_VISIBLE,
+  type AppNotification,
+  type TrickOrTreatChoice,
+} from '@hollowmere/shared';
 import { getTouchOnly } from '../mode';
 import { useImageUrl } from '../ui/assets-context';
 import type { ChatCenterSnapshot } from './chat-center';
@@ -22,6 +26,66 @@ export const RING_GO_LABEL = 'Go';
 export const RING_DISMISS_LABEL = 'Dismiss';
 /** The Knock letter's primary button (Req 58.10). */
 export const KNOCK_LETTER_LABEL = 'Knock';
+/** The two answers on a Knock letter inside the room (Req 59.6). */
+export const TREAT_LABEL = 'Treat';
+export const TRICK_LABEL = 'Trick';
+
+/**
+ * The Knock letter inside the knocked room (Req 45.3, 59.6): the knock text and two
+ * buttons, Treat and Trick, that answer the knocker. Escape on either dismisses it.
+ */
+function TrickOrTreatLetter({
+  n,
+  seal,
+  onAnswer,
+  onKeyDown,
+}: {
+  n: AppNotification;
+  seal: string | undefined;
+  onAnswer(id: string, choice: TrickOrTreatChoice): void;
+  onKeyDown(e: KeyboardEvent<HTMLButtonElement>): void;
+}) {
+  return (
+    <li className="notice-letter__item">
+      <div
+        className="notice-letter notice-letter--ring"
+        role="group"
+        aria-label={n.text}
+        data-notification-id={n.id}
+        data-kind={n.kind}
+      >
+        <span
+          aria-hidden="true"
+          className="notice-letter__seal"
+          style={seal === undefined ? undefined : { backgroundImage: seal }}
+        />
+        <span className="notice-letter__text">
+          <span>{n.text}</span>
+          <span className="notice-letter__actions">
+            <button
+              type="button"
+              className="haunted-button"
+              data-action="treat"
+              onClick={() => onAnswer(n.id, 'treat')}
+              onKeyDown={onKeyDown}
+            >
+              {TREAT_LABEL}
+            </button>
+            <button
+              type="button"
+              className="haunted-button"
+              data-action="trick"
+              onClick={() => onAnswer(n.id, 'trick')}
+              onKeyDown={onKeyDown}
+            >
+              {TRICK_LABEL}
+            </button>
+          </span>
+        </span>
+      </div>
+    </li>
+  );
+}
 
 /**
  * A Ring_Letter (Req 46.2): the invitation text, a "Go" wax seal (the letter's one primary
@@ -92,11 +156,13 @@ function Letter({
   onActivate,
   onDismiss,
   onGo,
+  onAnswer,
 }: {
   n: AppNotification;
   onActivate(id: string): void;
   onDismiss(id: string): void;
   onGo(id: string): void;
+  onAnswer(id: string, choice: TrickOrTreatChoice): void;
 }) {
   const letter = useImageUrl('ui/letter.png');
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -105,6 +171,9 @@ function Letter({
     e.stopPropagation();
     onDismiss(n.id);
   };
+  if (n.kind === 'trickortreat') {
+    return <TrickOrTreatLetter n={n} seal={letter} onAnswer={onAnswer} onKeyDown={onKeyDown} />;
+  }
   if (n.kind === 'ring') {
     return (
       <RingLetter n={n} seal={letter} onGo={onGo} onDismiss={onDismiss} onKeyDown={onKeyDown} />
@@ -175,6 +244,7 @@ export function NotificationLettersView({
   onActivate,
   onDismiss,
   onGo = () => undefined,
+  onAnswer = () => undefined,
   max = NOTIFICATION_MAX_VISIBLE,
 }: {
   visible: readonly AppNotification[];
@@ -184,11 +254,20 @@ export function NotificationLettersView({
   onDismiss(id: string): void;
   /** "Go" on a Ring_Letter (Req 46.6). */
   onGo?(id: string): void;
+  /** "Treat" or "Trick" on a Knock letter inside the room (Req 59.6). */
+  onAnswer?(id: string, choice: TrickOrTreatChoice): void;
 }) {
   return (
     <ul className="notice-letters" aria-label="Notifications" aria-live="polite">
       {visible.slice(0, max).map((n) => (
-        <Letter key={n.id} n={n} onActivate={onActivate} onDismiss={onDismiss} onGo={onGo} />
+        <Letter
+          key={n.id}
+          n={n}
+          onActivate={onActivate}
+          onDismiss={onDismiss}
+          onGo={onGo}
+          onAnswer={onAnswer}
+        />
       ))}
     </ul>
   );
@@ -203,6 +282,7 @@ export function NotificationLetters({
     activateNotification(id: string): void;
     dismissNotification(id: string): void;
     goNotification(id: string): void;
+    trickOrTreatNotification(id: string, choice: TrickOrTreatChoice): void;
   };
 }) {
   const snapshot = useSyncExternalStore(center.subscribe, center.getSnapshot, center.getSnapshot);
@@ -222,6 +302,7 @@ export function NotificationLetters({
       onActivate={(id) => center.activateNotification(id)}
       onDismiss={(id) => center.dismissNotification(id)}
       onGo={(id) => center.goNotification(id)}
+      onAnswer={(id, choice) => center.trickOrTreatNotification(id, choice)}
       max={maxLetters(getTouchOnly())}
     />
   );

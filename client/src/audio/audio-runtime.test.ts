@@ -66,6 +66,23 @@ async function setup(lightsOn = false) {
   return { settings, engine, started, emitAll };
 }
 
+describe('Trick or Treat sounds (Req 59.8, 59.9)', () => {
+  it('plays wax-seal for a treat and knock for a trick, only while UI sounds are on', async () => {
+    const { settings, engine, started } = await setup();
+    const bus = createEventBus<ClientEvents>();
+    wireUiSounds(bus, (id) => engine.playUi(id));
+    engine.noteGesture();
+    bus.emit('trickortreat:received', { fromName: 'Bo', choice: 'treat' });
+    expect(started).toEqual([]);
+    settings.update({ ui: true });
+    await flush();
+    bus.emit('trickortreat:received', { fromName: 'Bo', choice: 'treat' });
+    bus.emit('trickortreat:received', { fromName: 'Bo', choice: 'trick' });
+    expect(started.map((s) => s.id)).toEqual(['wax-seal', 'knock']);
+    engine.dispose();
+  });
+});
+
 describe('quick-interaction sounds (Req 44.8, 45.3, 45.8, 46.11, 28.7)', () => {
   it('maps Wave, Knock, and Ring letters to chat-ping, knock, and ring', () => {
     expect(QUICK_ACTION_SOUNDS).toEqual({

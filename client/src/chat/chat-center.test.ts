@@ -7,6 +7,7 @@ import {
   ChatCenter,
   KNOCK_UNHEARD_MESSAGE,
   type ChatTimers,
+  TRICK_OR_TREAT_LETTER_MS,
 } from './chat-center';
 import { dmKey } from './chat-state';
 
@@ -232,9 +233,30 @@ describe('ChatCenter quick-interaction letters (Req 44.1, 45.3, 45.4, 46.2, 46.5
     bus.emit('knock:result', { areaId: 'Focus Room', delivered: 2 });
     expect(shown(center)).toEqual([
       ['generic', 'Ada waved at you'],
-      ['generic', 'Bo is knocking on The Library'],
+      ['trickortreat', 'Bo is knocking on The Library'],
       ['generic', 'You knocked on Focus Room.'],
     ]);
+  });
+
+  it('answers the knocker from the Knock letter with Treat or Trick (Req 59.6)', () => {
+    const { bus, center } = setup();
+    const answers: unknown[] = [];
+    bus.on('trickortreat:send', (e) => answers.push(e));
+    bus.emit('knock:heard', { userId: 'bo', name: 'Bo', areaId: 'The Library', at: 1 });
+    const letter = center.getSnapshot().notifications.visible[0]!;
+    expect(letter).toMatchObject({
+      kind: 'trickortreat',
+      action: { type: 'trickortreat', to: 'bo' },
+      lifetimeMs: TRICK_OR_TREAT_LETTER_MS,
+    });
+    expect(TRICK_OR_TREAT_LETTER_MS).toBe(15_000);
+    center.trickOrTreatNotification(letter.id, 'trick');
+    expect(answers).toEqual([{ to: 'bo', choice: 'trick' }]);
+    expect(center.getSnapshot().notifications.visible).toEqual([]);
+    // Any other letter is left alone.
+    bus.emit('wave:received', { fromId: 'ada', fromName: 'Ada' });
+    center.trickOrTreatNotification(center.getSnapshot().notifications.visible[0]!.id, 'treat');
+    expect(answers).toHaveLength(1);
   });
 
   it('says nobody heard a knock that reached no one', () => {

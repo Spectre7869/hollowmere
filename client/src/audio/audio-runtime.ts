@@ -48,6 +48,10 @@ export function wireUiSounds(
     }),
     bus.on('interact:open', () => play('panel-open')),
     bus.on('interact:close', () => play('panel-close')),
+    // Trick or Treat answers to the knocker (Req 59.8): a treat seals, a trick knocks back.
+    bus.on('trickortreat:received', ({ choice }) =>
+      play(choice === 'treat' ? 'wax-seal' : 'knock'),
+    ),
     // Wave, Knock, and Ring letters (Req 44.8, 45.3, 46.11).
     ...(Object.keys(QUICK_ACTION_SOUNDS) as Array<keyof typeof QUICK_ACTION_SOUNDS>).map((type) =>
       bus.on(type, () => play(QUICK_ACTION_SOUNDS[type])),
