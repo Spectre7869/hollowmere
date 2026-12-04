@@ -96,7 +96,7 @@ describe('chrome height and safe area (Req 60.1)', () => {
     expect(rule(".joystick[data-position='left']")).toMatch(/env\(safe-area-inset-left, 0px\)/);
     expect(rule(".joystick[data-position='right']")).toMatch(/env\(safe-area-inset-right, 0px\)/);
     const narrow = mediaBlock('(max-width: 767px)');
-    expect(narrow).toMatch(/left: calc\(8px \+ env\(safe-area-inset-left, 0px\)\)/);
+    expect(narrow).toMatch(/left: calc\([^;]*env\(safe-area-inset-left, 0px\)\)/);
     expect(narrow).toMatch(/right: calc\(8px \+ env\(safe-area-inset-right, 0px\)\)/);
   });
 });
@@ -159,5 +159,34 @@ describe('no gap above the toolbar on touch-only devices (Req 60.8)', () => {
     expect(rule).toMatch(/bottom: var\(--toolbar-top\);/);
     // The Menu sheet sits directly on the toolbar.
     expect(/\.menu-sheet \{[^}]*\}/.exec(styles)?.[0]).toMatch(/bottom: 100%;/);
+  });
+});
+
+describe('Space name box and candy chip (Req 60.9)', () => {
+  it('starts the toolbar to the right of the Space name box on laptops', () => {
+    const toolbar = /\.media-controls \{[^}]*\}/.exec(styles)?.[0] ?? '';
+    expect(toolbar).toMatch(/left: calc\(var\(--space-box-right, 0px\) \+ 8px/);
+    expect(toolbar).toMatch(/pointer-events: none/);
+    expect(styles).toMatch(/\.media-controls > \* \{\s*pointer-events: auto;/);
+    expect(mediaBlock('(max-width: 767px)')).toMatch(/left: calc\(var\(--space-box-right, 0px\)/);
+  });
+
+  it('shows only the chip at the top-left on touch-only devices, above the top stack', () => {
+    const at = (head: string) => {
+      const i = styles.indexOf(`${head} {`);
+      return i < 0 ? '' : styles.slice(i, styles.indexOf('}', i) + 1);
+    };
+    const box = at("html[data-touch-only='true'] .world-space-name");
+    expect(box).toMatch(/top: calc\(8px \+ env\(safe-area-inset-top, 0px\)\)/);
+    expect(box).toMatch(/bottom: auto/);
+    expect(box).toMatch(/display: flex/);
+    expect(at("html[data-touch-only='true'] .world-space-name__text")).toMatch(/display: none/);
+    expect(at("html[data-touch-only='true'] .world-top")).toMatch(
+      /top: calc\(44px \+ env\(safe-area-inset-top, 0px\)\)/,
+    );
+    // Shown in basic mode too: this rule comes after the basic-mode rule that hid the box.
+    expect(styles.lastIndexOf("html[data-touch-only='true'] .world-space-name {")).toBeGreaterThan(
+      styles.indexOf("html[data-mode='basic'] .world-space-name {"),
+    );
   });
 });

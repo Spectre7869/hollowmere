@@ -1350,8 +1350,8 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write stylesheet tests
     - _Requirements: 60.8_
 
-  - [ ] 29.9 Candy chip placement
-    - On touch-only devices, show only the chip at the top-left inside the safe area and start `.world-top` below it; on other devices, measure the Space name box and start the toolbar to its right
+  - [x] 29.9 Candy chip placement
+    - Move the Space name label to `ui/SpaceNameLabel.tsx`; on touch-only devices, show only the chip at the top-left inside the safe area and start `.world-top` below it; on other devices, publish the box edge as `--space-box-right` and start the toolbar to its right
     - Write tests for the measurement and the stylesheet rules
     - _Requirements: 60.9_
 
