@@ -1335,7 +1335,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Update the Joystick, settings, Settings panel, and layout tests
     - _Requirements: 60.5_
 
-  - [ ] 29.6 Zoom Near / Medium / Far
+  - [x] 29.6 Zoom Near / Medium / Far
     - In `camera.ts`, add Medium (1.5) to `viewZoom` and make Medium the touch-only default in `defaultView`; add Medium to the View row
     - Update `camera.test.ts` for the non-integer zoom, and the settings and Settings panel tests
     - _Requirements: 60.6, 6.16_

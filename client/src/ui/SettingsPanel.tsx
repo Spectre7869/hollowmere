@@ -112,10 +112,11 @@ export function SettingsChoice<T extends string>({
 export const VIEW_LABEL = 'View';
 const VIEW_OPTIONS: readonly SettingsOption<ViewSetting>[] = [
   { value: 'near', label: 'Near' },
+  { value: 'medium', label: 'Medium' },
   { value: 'far', label: 'Far' },
 ];
 
-/** "View: Near / Far" (Req 58.6): Far shows more of the World at 1x. Applies at once. */
+/** "View: Near / Medium / Far" (Req 60.6): further views show more of the World. */
 export function ViewSettingRow({
   store = viewSetting,
 }: {

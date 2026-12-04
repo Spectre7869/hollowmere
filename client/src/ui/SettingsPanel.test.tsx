@@ -93,15 +93,14 @@ describe('Joystick settings (Req 58.1)', () => {
   });
 });
 
-describe('View setting row (Req 58.6)', () => {
-  it('offers Near and Far with the current View checked', () => {
-    const html = renderToStaticMarkup(
-      <ViewSettingRow store={createViewSetting(null, true, 390)} />,
-    );
+describe('View setting row (Req 58.6, 60.6)', () => {
+  it('offers Near, Medium, and Far with the current View checked', () => {
+    const html = renderToStaticMarkup(<ViewSettingRow store={createViewSetting(null, true)} />);
     expect(html).toContain(VIEW_LABEL);
     expect(html).toContain('role="radiogroup"');
     expect(html).toMatch(/data-value="near" aria-checked="false">Near</);
-    expect(html).toMatch(/data-value="far" aria-checked="true">Far</);
+    expect(html).toMatch(/data-value="medium" aria-checked="true">Medium</);
+    expect(html).toMatch(/data-value="far" aria-checked="false">Far</);
   });
 });
 
@@ -112,7 +111,7 @@ describe('grouped Settings panel (Req 58.12)', () => {
       <SettingsPanel
         onClose={() => {}}
         store={new SettingsStore()}
-        display={<ViewSettingRow store={createViewSetting(null, false, 1280)} />}
+        display={<ViewSettingRow store={createViewSetting(null, false)} />}
       >
         {touchOnly && (
           <SettingsGroup title={MOVEMENT_GROUP_TITLE}>
