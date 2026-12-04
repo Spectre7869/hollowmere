@@ -160,59 +160,66 @@ export interface SeanceMirrorViewProps {
   onJoin(): void;
 }
 
+/** The step label in the Seance_Mirror header (Req 62.4). */
+export const MIRROR_STEP = '2 of 2';
+
 /** The Seance_Mirror screen for a given state; all behavior lives in the callbacks. */
 export function SeanceMirrorView(props: SeanceMirrorViewProps) {
   const { state } = props;
   const messages = mirrorMessages(state);
   return (
     <div className="arrival-screen" data-screen="mirror">
-      <HauntedPanel title="The Seance Mirror" titleId="mirror-title" wide>
-        <div className="mirror">
-          <MirrorPreview stream={props.preview} />
-          <div className="mirror__controls">
-            <p className="haunted-panel__body mirror__intro">
-              Check your camera, microphone, and speakers, {props.displayName}.
-            </p>
+      <HauntedPanel title="The Seance Mirror" titleId="mirror-title" wide step={MIRROR_STEP}>
+        {/* The body scrolls; the footer with Join always stays in view (Req 62.4). */}
+        <div className="arrival-card">
+          <div className="mirror arrival-card__body">
+            <MirrorPreview stream={props.preview} />
+            <div className="mirror__controls">
+              <p className="haunted-panel__body mirror__intro">
+                Check your camera, microphone, and speakers, {props.displayName}.
+              </p>
 
-            <div className="mirror-device">
-              <DeviceSelect kind="camera" state={state} onSelect={props.onSelect} />
-              <DeviceToggle kind="camera" state={state} onToggle={props.onToggle} />
-            </div>
+              <div className="mirror-device">
+                <DeviceSelect kind="camera" state={state} onSelect={props.onSelect} />
+                <DeviceToggle kind="camera" state={state} onToggle={props.onToggle} />
+              </div>
 
-            <div className="mirror-device">
-              <DeviceSelect kind="microphone" state={state} onSelect={props.onSelect} />
-              <DeviceToggle kind="microphone" state={state} onToggle={props.onToggle} />
-              <MicMeter
-                subscribe={props.subscribeLevel}
-                getLevel={props.getLevel}
-                active={isOn(state, 'microphone')}
-              />
-            </div>
+              <div className="mirror-device">
+                <DeviceSelect kind="microphone" state={state} onSelect={props.onSelect} />
+                <DeviceToggle kind="microphone" state={state} onToggle={props.onToggle} />
+                <MicMeter
+                  subscribe={props.subscribeLevel}
+                  getLevel={props.getLevel}
+                  active={isOn(state, 'microphone')}
+                />
+              </div>
 
-            <div className="mirror-device">
-              <DeviceSelect kind="speaker" state={state} onSelect={props.onSelect} />
-              <button
-                type="button"
-                className="haunted-button"
-                disabled={!props.toneSupported || props.tonePlaying}
-                onClick={props.onTestTone}
-              >
-                {props.tonePlaying ? 'Playing…' : 'Test speaker'}
-              </button>
-            </div>
-
-            <ul className="mirror__messages" role="status" aria-live="polite">
-              {messages.map((m) => (
-                <li
-                  key={`${m.kind}-${m.text}`}
-                  className={m.tone === 'error' ? 'haunted-form__error' : 'mirror__info'}
-                  data-kind={m.kind}
+              <div className="mirror-device">
+                <DeviceSelect kind="speaker" state={state} onSelect={props.onSelect} />
+                <button
+                  type="button"
+                  className="haunted-button"
+                  disabled={!props.toneSupported || props.tonePlaying}
+                  onClick={props.onTestTone}
                 >
-                  {m.text}
-                </li>
-              ))}
-            </ul>
+                  {props.tonePlaying ? 'Playing…' : 'Test speaker'}
+                </button>
+              </div>
 
+              <ul className="mirror__messages" role="status" aria-live="polite">
+                {messages.map((m) => (
+                  <li
+                    key={`${m.kind}-${m.text}`}
+                    className={m.tone === 'error' ? 'haunted-form__error' : 'mirror__info'}
+                    data-kind={m.kind}
+                  >
+                    {m.text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div className="arrival-card__footer">
             {/* Join is always enabled, whatever the devices say (Req 4.7, 4.9). */}
             <WaxSealButton onClick={props.onJoin}>Join</WaxSealButton>
           </div>

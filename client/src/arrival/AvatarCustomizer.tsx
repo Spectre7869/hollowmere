@@ -53,6 +53,9 @@ const AURA_NAMES: Readonly<Record<string, string>> = {
 };
 
 /** The six selectors in Avatar_Config order (Req 3.1, 3.2). */
+/** The step label in the Summoning header (Req 62.4). */
+export const SUMMONING_STEP = '1 of 2';
+
 export function selectorSpecs(avatar: AvatarAssets): SelectorSpec[] {
   const c = avatar.catalog;
   return [
@@ -104,86 +107,90 @@ export function AvatarCustomizerView({
   };
   return (
     <div className="arrival-screen" data-screen="customizer">
-      <HauntedPanel title="Summoning" titleId="customizer-title" wide>
-        <form className="customizer" onSubmit={submit} aria-busy={state.saving}>
-          <div className="customizer__preview">
-            <div className="customizer__pedestal">
-              <AvatarPreview
-                config={state.config}
-                assets={avatar}
-                scale={PREVIEW_SCALE}
-                label={`Preview: ${body?.name ?? state.config.body}`}
-              />
+      <HauntedPanel title="Summoning" titleId="customizer-title" wide step={SUMMONING_STEP}>
+        {/* The body scrolls; the footer with Continue always stays in view (Req 62.4). */}
+        <form className="arrival-card" onSubmit={submit} aria-busy={state.saving}>
+          <div className="customizer arrival-card__body">
+            <div className="customizer__preview">
+              <div className="customizer__pedestal">
+                <AvatarPreview
+                  config={state.config}
+                  assets={avatar}
+                  scale={PREVIEW_SCALE}
+                  label={`Preview: ${body?.name ?? state.config.body}`}
+                />
+              </div>
+              <button type="button" className="haunted-button" onClick={onRandomize}>
+                Randomize
+              </button>
             </div>
-            <button type="button" className="haunted-button" onClick={onRandomize}>
-              Randomize
-            </button>
+
+            <div className="customizer__controls">
+              <div className="haunted-form">
+                <label className="haunted-form__label" htmlFor={nameId}>
+                  Your name
+                </label>
+                <input
+                  id={nameId}
+                  className="haunted-form__input"
+                  value={state.name}
+                  maxLength={64}
+                  autoComplete="nickname"
+                  aria-invalid={!nameOk}
+                  aria-describedby={nameOk ? undefined : ruleId}
+                  onChange={(e) => onName(e.target.value)}
+                />
+                {!nameOk && (
+                  <p id={ruleId} className="haunted-form__error" data-testid="name-rule">
+                    {NAME_RULE_TEXT}
+                  </p>
+                )}
+              </div>
+
+              {selectorSpecs(avatar).map((spec) => {
+                const selected = state.config[spec.part];
+                const selectedName = spec.options.find((o) => o.id === selected)?.name ?? selected;
+                return (
+                  <fieldset key={spec.part} className="selector" data-part={spec.part}>
+                    <legend className="selector__legend">
+                      {spec.label}: <span className="selector__current">{selectedName}</span>
+                    </legend>
+                    <div className="selector__options">
+                      {spec.options.map((option) => (
+                        <label key={option.id} className="selector__option" title={option.name}>
+                          <input
+                            type="radio"
+                            className="selector__radio"
+                            name={`${id}-${spec.part}`}
+                            value={option.id}
+                            checked={option.id === selected}
+                            onChange={() => onSelect(spec.part, option.id)}
+                          />
+                          <span className="selector__thumb">
+                            {spec.thumbLayers.length === 0 ? (
+                              <span
+                                className="selector__swatch"
+                                style={{ background: `var(--hm-${option.id})` }}
+                              />
+                            ) : (
+                              <AvatarThumb
+                                config={{ ...state.config, [spec.part]: option.id }}
+                                layers={spec.thumbLayers}
+                                assets={avatar}
+                                scale={THUMB_SCALE}
+                              />
+                            )}
+                          </span>
+                          <span className="visually-hidden">{option.name}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                );
+              })}
+            </div>
           </div>
-
-          <div className="customizer__controls">
-            <div className="haunted-form">
-              <label className="haunted-form__label" htmlFor={nameId}>
-                Your name
-              </label>
-              <input
-                id={nameId}
-                className="haunted-form__input"
-                value={state.name}
-                maxLength={64}
-                autoComplete="nickname"
-                aria-invalid={!nameOk}
-                aria-describedby={nameOk ? undefined : ruleId}
-                onChange={(e) => onName(e.target.value)}
-              />
-              {!nameOk && (
-                <p id={ruleId} className="haunted-form__error" data-testid="name-rule">
-                  {NAME_RULE_TEXT}
-                </p>
-              )}
-            </div>
-
-            {selectorSpecs(avatar).map((spec) => {
-              const selected = state.config[spec.part];
-              const selectedName = spec.options.find((o) => o.id === selected)?.name ?? selected;
-              return (
-                <fieldset key={spec.part} className="selector" data-part={spec.part}>
-                  <legend className="selector__legend">
-                    {spec.label}: <span className="selector__current">{selectedName}</span>
-                  </legend>
-                  <div className="selector__options">
-                    {spec.options.map((option) => (
-                      <label key={option.id} className="selector__option" title={option.name}>
-                        <input
-                          type="radio"
-                          className="selector__radio"
-                          name={`${id}-${spec.part}`}
-                          value={option.id}
-                          checked={option.id === selected}
-                          onChange={() => onSelect(spec.part, option.id)}
-                        />
-                        <span className="selector__thumb">
-                          {spec.thumbLayers.length === 0 ? (
-                            <span
-                              className="selector__swatch"
-                              style={{ background: `var(--hm-${option.id})` }}
-                            />
-                          ) : (
-                            <AvatarThumb
-                              config={{ ...state.config, [spec.part]: option.id }}
-                              layers={spec.thumbLayers}
-                              assets={avatar}
-                              scale={THUMB_SCALE}
-                            />
-                          )}
-                        </span>
-                        <span className="visually-hidden">{option.name}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-              );
-            })}
-
+          <div className="arrival-card__footer">
             {state.error !== null && (
               <p className="haunted-form__error" role="alert" data-testid="save-error">
                 {state.error}

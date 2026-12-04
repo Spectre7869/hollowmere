@@ -446,12 +446,44 @@ textarea,
   width: min(920px, 100%);
 }
 
+/*
+ * Arrival cards (Req 62.4): the body scrolls above a footer that holds the action button
+ * and always stays fully in view, above the safe area.
+ */
+.arrival-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100vh - 220px);
+  max-height: calc(100dvh - 220px);
+}
+
+.arrival-card__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.arrival-card__footer {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 0 calc(4px + env(safe-area-inset-bottom, 0px));
+  border-top: 2px solid var(--hm-parchment-shadow);
+  background: var(--hm-parchment);
+}
+
+.panel-header__step {
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .customizer {
   display: flex;
   gap: 24px;
-  max-height: calc(100vh - 200px);
-  max-height: calc(100dvh - 200px);
-  overflow-y: auto;
 }
 
 .customizer__preview {
@@ -482,11 +514,6 @@ textarea,
   flex-direction: column;
   gap: 14px;
   min-width: 0;
-}
-
-.customizer__controls .wax-seal-button {
-  align-self: flex-start;
-  margin-top: 4px;
 }
 
 .selector {
@@ -576,9 +603,6 @@ textarea,
 .mirror {
   display: flex;
   gap: 28px;
-  max-height: calc(100vh - 128px);
-  max-height: calc(100dvh - 128px);
-  overflow-y: auto;
 }
 
 /* An ornate oval mirror: gilt frame, dark-wood rings, and a gilt crest on top. */
@@ -713,11 +737,6 @@ textarea,
 .mirror__info {
   color: var(--hm-void-black);
   font-size: 14px;
-}
-
-.mirror__controls .wax-seal-button {
-  align-self: flex-start;
-  margin-top: 4px;
 }
 
 @media (max-width: 720px) {

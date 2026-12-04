@@ -14,6 +14,7 @@ export function HauntedPanel({
   wide = false,
   onClose,
   closeRef,
+  step,
   children,
 }: {
   title: string;
@@ -23,6 +24,8 @@ export function HauntedPanel({
   /** With it, the title sits in a header row with a "✕" close button (Req 60.4). */
   onClose?: () => void;
   closeRef?: Ref<HTMLButtonElement>;
+  /** A small step label ("1 of 2") at the right of the title (Req 62.4). */
+  step?: string;
   children: ReactNode;
 }) {
   const tl = useImageUrl('ui/corner-iron-tl.png');
@@ -43,7 +46,14 @@ export function HauntedPanel({
           style={images[c] === undefined ? undefined : { backgroundImage: images[c] }}
         />
       ))}
-      {onClose === undefined ? (
+      {onClose === undefined && step !== undefined ? (
+        <div className="panel-header">
+          <h1 id={titleId} className="haunted-panel__title">
+            {title}
+          </h1>
+          <span className="panel-header__step">{step}</span>
+        </div>
+      ) : onClose === undefined ? (
         <h1 id={titleId} className="haunted-panel__title">
           {title}
         </h1>

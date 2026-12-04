@@ -1400,7 +1400,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Update the Joystick, settings, Settings panel, tutorial, and layout tests, and test `tap-move.ts`
     - _Requirements: 62.1, 62.2, 62.3, 57.3, 33.4_
 
-  - [ ] 31.2 Arrival cards with a fixed footer
+  - [x] 31.2 Arrival cards with a fixed footer
     - In `AvatarCustomizer.tsx` and `SeanceMirror.tsx`, split each card into a scrolling body and a footer with the action button; add the step label to `HauntedPanel`; add the styles
     - Write tests for the footer, the step labels, and the styles
     - _Requirements: 62.4, 3.1, 4.1_
