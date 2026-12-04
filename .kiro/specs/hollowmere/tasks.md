@@ -1340,7 +1340,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Update `camera.test.ts` for the non-integer zoom, and the settings and Settings panel tests
     - _Requirements: 60.6, 6.16_
 
-  - [ ] 29.7 Movable video
+  - [x] 29.7 Movable video
     - Add `ui/video-position.ts` (pure: the 6 px drag threshold, clamping, and the `hollowmere.videoPosition` store) and `ui/MovablePortraitBar.tsx` (drags the Portrait_Bar, swallows the click after a drag, re-clamps on resize); add "Reset video position" to the Display group
     - Write tests for the drag rules, the clamping, the store, and the reset button
     - _Requirements: 60.7, 15.3_

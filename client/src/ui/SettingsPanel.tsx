@@ -16,6 +16,7 @@ import {
 import { HauntedPanel } from './HauntedPanel';
 import { useDismiss } from './use-dismiss';
 import { tutorial, type TutorialStore } from './tutorial-state';
+import { videoPosition, type VideoPositionStore } from './video-position';
 import { useImageUrl } from './assets-context';
 
 export const SETTINGS_PANEL_TITLE = 'Settings';
@@ -212,6 +213,19 @@ export function MovementSettingsGroup({ touchOnly = getTouchOnly() }: { touchOnl
     <SettingsGroup title={MOVEMENT_GROUP_TITLE}>
       <JoystickSettingRows touchOnly />
     </SettingsGroup>
+  );
+}
+
+export const RESET_VIDEO_LABEL = 'Reset video position';
+
+/** "Reset video position" (Req 60.7): the Portrait_Bar goes back to the top center. */
+export function VideoResetRow({ store = videoPosition }: { store?: VideoPositionStore }) {
+  return (
+    <SettingsRow>
+      <button type="button" className="haunted-button" onClick={() => store.reset()}>
+        {RESET_VIDEO_LABEL}
+      </button>
+    </SettingsRow>
   );
 }
 

@@ -30,8 +30,10 @@ import {
   SettingsGroup,
   SOUND_GROUP_TITLE,
   TutorialResetRow,
+  VideoResetRow,
   ViewSettingRow,
 } from './ui/SettingsPanel';
+import { MovablePortraitBar } from './ui/MovablePortraitBar';
 import { SoundToggles } from './ui/SoundToggles';
 import { StatusSelector } from './ui/StatusSelector';
 import { WhiteboardHost } from './ui/WhiteboardHost';
@@ -247,7 +249,14 @@ function WorldScreen({
         <MediaControls media={controller}>
           <StatusSelector bus={bus} />
           {/* Grouped: Display, Movement (touch-only), Sound, Help (Req 58.12). */}
-          <SettingsControl display={<ViewSettingRow />}>
+          <SettingsControl
+            display={
+              <>
+                <ViewSettingRow />
+                <VideoResetRow />
+              </>
+            }
+          >
             <MovementSettingsGroup />
             <SettingsGroup title={SOUND_GROUP_TITLE}>
               <SoundToggles />
@@ -293,7 +302,10 @@ function WorldScreen({
         portraits={
           controller !== null &&
           people !== null && (
-            <PortraitBar media={controller} people={people} avatar={avatarAssets} />
+            // The bar can be dragged anywhere on screen (Req 60.7).
+            <MovablePortraitBar>
+              <PortraitBar media={controller} people={people} avatar={avatarAssets} />
+            </MovablePortraitBar>
           )
         }
         letters={chat !== null && <NotificationLetters center={chat} />}

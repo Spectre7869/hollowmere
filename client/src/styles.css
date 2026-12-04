@@ -2916,3 +2916,12 @@ html[data-touch-only='true'] .media-controls .media-controls__toggle {
 html[data-touch-only='true'] .media-controls > :not(.media-devices, .settings-panel, .menu-sheet) {
   min-width: 44px;
 }
+
+/*
+ * Movable Portrait_Bar (Req 60.7): the wrapper moves the bar by its saved offset. It takes
+ * the touch gesture itself so a finger drag moves the bar; empty parts never block the World.
+ */
+.portrait-mover {
+  max-width: 100%;
+  touch-action: none;
+}
