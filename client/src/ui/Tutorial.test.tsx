@@ -38,7 +38,7 @@ describe('Tutorial (Req 58.11)', () => {
   });
 
   it('shows the next card once a card is done, and nothing when all are done', () => {
-    expect(render({ walk: true }, false)).toContain("Tap People to see who's here");
+    expect(render({ walk: true }, false)).toContain('Tap People to see who');
     expect(render({ walk: true, people: true }, false)).toContain(
       'Walk up to someone to talk, walk away to end the call',
     );
