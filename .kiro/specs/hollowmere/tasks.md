@@ -1330,7 +1330,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the outside-press rule, the header markup, and each panel's header
     - _Requirements: 60.4_
 
-  - [ ] 29.5 Bigger controls
+  - [x] 29.5 Bigger controls
     - In `settings.ts`, add the `hollowmere.joystickSize` store; add "Joystick size: Small / Medium / Large" to the Movement group; size the Joystick through `--joystick-size` and use it in every rule that clears the Joystick; make touch toolbar buttons at least 44x44
     - Update the Joystick, settings, Settings panel, and layout tests
     - _Requirements: 60.5_

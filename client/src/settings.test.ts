@@ -3,6 +3,9 @@ import {
   ChoiceSettingStore,
   clientSettings,
   createJoystickPosition,
+  createJoystickSize,
+  JOYSTICK_SIZE_PX,
+  JOYSTICK_SIZE_STORAGE_KEY,
   DEFAULT_JOYSTICK_POSITION,
   JOYSTICK_POSITION_STORAGE_KEY,
   createViewSetting,
@@ -212,5 +215,16 @@ describe('Joystick position (Req 58.1)', () => {
     });
     store.set('left');
     expect(data[JOYSTICK_POSITION_STORAGE_KEY]).toBe('left');
+  });
+});
+
+describe('Joystick size (Req 60.5)', () => {
+  it('defaults to Medium and maps the sizes to 96, 120, and 144 px', () => {
+    expect(JOYSTICK_SIZE_STORAGE_KEY).toBe('hollowmere.joystickSize');
+    expect(createJoystickSize(null).getSnapshot()).toBe('medium');
+    expect(createJoystickSize({ getItem: () => 'small', setItem: () => {} }).getSnapshot()).toBe(
+      'small',
+    );
+    expect(JOYSTICK_SIZE_PX).toEqual({ small: 96, medium: 120, large: 144 });
   });
 });

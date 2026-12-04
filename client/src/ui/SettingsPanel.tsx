@@ -4,9 +4,11 @@ import type { ViewSetting } from '../game/camera';
 import {
   clientSettings,
   joystickPosition,
+  joystickSize,
   viewSetting,
   type ChoiceSettingStore,
   type JoystickPosition,
+  type JoystickSize,
   movementSetting,
   type MovementSettingStore,
   type SettingsStore,
@@ -124,6 +126,12 @@ export function ViewSettingRow({
 
 export const JOYSTICK_LABEL = 'Joystick';
 export const JOYSTICK_POSITION_LABEL = 'Joystick position';
+export const JOYSTICK_SIZE_LABEL = 'Joystick size';
+const JOYSTICK_SIZE_OPTIONS: readonly SettingsOption<JoystickSize>[] = [
+  { value: 'small', label: 'Small' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'large', label: 'Large' },
+];
 const JOYSTICK_POSITION_OPTIONS: readonly SettingsOption<JoystickPosition>[] = [
   { value: 'left', label: 'Left' },
   { value: 'middle', label: 'Middle' },
@@ -138,10 +146,12 @@ const JOYSTICK_POSITION_OPTIONS: readonly SettingsOption<JoystickPosition>[] = [
 export function JoystickSettingRows({
   store = movementSetting,
   position = joystickPosition,
+  size = joystickSize,
   touchOnly = getTouchOnly(),
 }: {
   store?: MovementSettingStore;
   position?: ChoiceSettingStore<JoystickPosition>;
+  size?: ChoiceSettingStore<JoystickSize>;
   touchOnly?: boolean;
 }) {
   const value = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
@@ -168,6 +178,7 @@ export function JoystickSettingRows({
         options={JOYSTICK_POSITION_OPTIONS}
         store={position}
       />
+      <SettingsChoice label={JOYSTICK_SIZE_LABEL} options={JOYSTICK_SIZE_OPTIONS} store={size} />
     </>
   );
 }

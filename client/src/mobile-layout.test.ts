@@ -62,8 +62,10 @@ describe('landscape panels (Req 57.10, 58.3)', () => {
     expect(rule).toContain(
       ":root:has(.joystick[data-position='right']) .world-screen .settings-panel",
     );
-    // 64 px above the bottom edge plus the 96 px Joystick, plus a gap.
-    expect(rule).toMatch(/bottom: calc\(168px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+    // 64 px above the bottom edge plus the Joystick's size, plus a gap.
+    expect(rule).toMatch(
+      /bottom: calc\(72px \+ var\(--joystick-size\) \+ env\(safe-area-inset-bottom, 0px\)\)/,
+    );
   });
 });
 
@@ -127,5 +129,13 @@ describe('game feel on touch (Req 60.2)', () => {
     const block = rule("input,\ntextarea,\n[contenteditable='true'],\n.chat-message__body");
     expect(block).toContain('user-select: text');
     expect(block).toContain('-webkit-user-select: text');
+  });
+});
+
+describe('touch toolbar buttons (Req 60.5)', () => {
+  it('are at least 44x44 on touch-only devices', () => {
+    expect(styles).toMatch(
+      /html\[data-touch-only='true'\] \.media-controls \.media-controls__toggle \{[^}]*min-width: 44px;[^}]*min-height: 44px;/,
+    );
   });
 });

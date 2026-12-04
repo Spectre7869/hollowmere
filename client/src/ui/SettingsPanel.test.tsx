@@ -13,6 +13,7 @@ import {
   DISPLAY_GROUP_TITLE,
   HELP_GROUP_TITLE,
   JOYSTICK_POSITION_LABEL,
+  JOYSTICK_SIZE_LABEL,
   JoystickSettingRows,
   LightsOnSwitch,
   MOVEMENT_GROUP_TITLE,
@@ -171,5 +172,21 @@ describe('grouped Settings panel (Req 58.12)', () => {
     expect(renderToStaticMarkup(<TutorialResetRow store={store} />)).toContain(
       `>${SHOW_TUTORIAL_LABEL}</button>`,
     );
+  });
+});
+
+describe('Joystick size row (Req 60.5)', () => {
+  it('offers Small, Medium, and Large in the Movement rows, Medium by default', () => {
+    const html = renderToStaticMarkup(
+      <JoystickSettingRows
+        store={new MovementSettingStore(null)}
+        position={createJoystickPosition(null)}
+        touchOnly
+      />,
+    );
+    expect(html).toContain(JOYSTICK_SIZE_LABEL);
+    expect(html).toMatch(/data-value="small" aria-checked="false">Small</);
+    expect(html).toMatch(/data-value="medium" aria-checked="true">Medium</);
+    expect(html).toMatch(/data-value="large" aria-checked="false">Large</);
   });
 });

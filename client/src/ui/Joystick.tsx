@@ -3,9 +3,11 @@ import type { ClientEvents, EventBus } from '../bus';
 import { getTouchOnly } from '../mode';
 import {
   joystickPosition,
+  joystickSize,
   movementSetting,
   type ChoiceSettingStore,
   type JoystickPosition,
+  type JoystickSize,
   type MovementSettingStore,
 } from '../settings';
 import { useImageUrl } from './assets-context';
@@ -31,12 +33,15 @@ export function Joystick({
   bus,
   store = movementSetting,
   position: positionStore = joystickPosition,
+  size: sizeStore = joystickSize,
   touchOnly = getTouchOnly(),
 }: {
   bus: EventBus<ClientEvents>;
   store?: MovementSettingStore;
   /** Left, Middle, or Right above the toolbar (Req 58.2). */
   position?: ChoiceSettingStore<JoystickPosition>;
+  /** Small, Medium, or Large (Req 60.5); the stylesheet maps it to 96, 120, or 144 px. */
+  size?: ChoiceSettingStore<JoystickSize>;
   touchOnly?: boolean;
 }) {
   const setting = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
@@ -44,6 +49,11 @@ export function Joystick({
     positionStore.subscribe,
     positionStore.getSnapshot,
     positionStore.getSnapshot,
+  );
+  const size = useSyncExternalStore(
+    sizeStore.subscribe,
+    sizeStore.getSnapshot,
+    sizeStore.getSnapshot,
   );
   const visible = joystickVisible(touchOnly, setting);
   const driver = useRef<JoystickDriver | null>(null);
@@ -96,6 +106,7 @@ export function Joystick({
       data-testid="joystick"
       aria-hidden="true"
       data-position={position}
+      data-size={size}
       data-active={active}
       onPointerDown={(e) => {
         if (pointer.current !== null) return;

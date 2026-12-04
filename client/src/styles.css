@@ -2468,19 +2468,33 @@ html[data-mode='basic'] .door-knock {
 }
 
 /*
- * On-screen Joystick (Req 57.1, 58.2): touch-only devices, 96x96, above the toolbar row and
+ * On-screen Joystick (Req 57.1, 58.2, 60.5): touch-only devices, 96, 120 (the default), or
+ * 144 px square by the Joystick size setting, above the toolbar row and
  * the safe area, at the left edge, centered, or at the right edge (the default). A
  * parchment base with a dark-wood border and the iron corner ornaments of the haunted
  * panels, and a round iron knob. Faint until touched, so it hides less of the World. It
  * takes the drag itself, so the World never scrolls under it.
  */
+:root {
+  --joystick-size: 120px;
+}
+
+/* Every rule that clears the Joystick uses its size (Req 60.5). */
+:root:has(.joystick[data-size='small']) {
+  --joystick-size: 96px;
+}
+
+:root:has(.joystick[data-size='large']) {
+  --joystick-size: 144px;
+}
+
 .joystick {
   position: absolute;
   bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   z-index: 1;
   box-sizing: border-box;
-  width: 96px;
-  height: 96px;
+  width: var(--joystick-size);
+  height: var(--joystick-size);
   border: 3px solid var(--hm-dark-wood);
   background: rgb(var(--hm-parchment-shadow-rgb) / 85%);
   box-shadow:
@@ -2501,7 +2515,7 @@ html[data-mode='basic'] .door-knock {
 }
 
 .joystick[data-position='middle'] {
-  left: calc(50% - 48px);
+  left: calc(50% - var(--joystick-size) / 2);
 }
 
 .joystick[data-position='right'] {
@@ -2514,8 +2528,8 @@ html[data-mode='basic'] .door-knock {
   top: 50%;
   left: 50%;
   box-sizing: border-box;
-  width: 40px;
-  height: 40px;
+  width: calc(var(--joystick-size) * 0.42);
+  height: calc(var(--joystick-size) * 0.42);
   border: 1px solid var(--hm-iron-dark);
   border-radius: 50%;
   background: var(--hm-iron-grey);
@@ -2619,7 +2633,7 @@ html[data-mode='basic'] .door-knock {
   :root:has(.joystick[data-position='left']) .world-screen .members-panel,
   :root:has(.joystick[data-position='right']) .world-screen .chat-panel,
   :root:has(.joystick[data-position='right']) .world-screen .settings-panel {
-    bottom: calc(168px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(72px + var(--joystick-size) + env(safe-area-inset-bottom, 0px));
   }
 
   :root .world-screen .settings-panel .haunted-panel {
@@ -2737,7 +2751,7 @@ html[data-lights-on='true'] .area-banner {
 }
 
 :root:has(.joystick) .tutorial-card {
-  bottom: calc(172px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(76px + var(--joystick-size) + env(safe-area-inset-bottom, 0px));
 }
 
 .tutorial-card__text {
@@ -2890,4 +2904,15 @@ html[data-touch-only='true'] .media-controls .status-selector:not(:has(.status-s
   font-family: var(--font-display);
   font-size: 24px;
   font-weight: 400;
+}
+
+/* Touch toolbar buttons are at least 44x44 (Req 60.5); the phone toolbar has room for them. */
+html[data-touch-only='true'] .media-controls .media-controls__toggle {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+html[data-touch-only='true'] .media-controls > :not(.media-devices, .settings-panel, .menu-sheet) {
+  min-width: 44px;
 }
