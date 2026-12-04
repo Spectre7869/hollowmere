@@ -6,10 +6,21 @@ import {
   MovementSettingStore,
   SettingsStore,
 } from '../settings';
+import { SoundSettingsStore } from '../audio/sound-settings';
+import { SoundToggles } from './SoundToggles';
+import { TutorialStore } from './tutorial-state';
 import {
+  DISPLAY_GROUP_TITLE,
+  HELP_GROUP_TITLE,
   JOYSTICK_POSITION_LABEL,
   JoystickSettingRows,
   LightsOnSwitch,
+  MOVEMENT_GROUP_TITLE,
+  MovementSettingsGroup,
+  SettingsGroup,
+  SHOW_TUTORIAL_LABEL,
+  SOUND_GROUP_TITLE,
+  TutorialResetRow,
   SettingsPanel,
   VIEW_LABEL,
   ViewSettingRow,
@@ -90,5 +101,75 @@ describe('View setting row (Req 58.6)', () => {
     expect(html).toContain('role="radiogroup"');
     expect(html).toMatch(/data-value="near" aria-checked="false">Near</);
     expect(html).toMatch(/data-value="far" aria-checked="true">Far</);
+  });
+});
+
+describe('grouped Settings panel (Req 58.12)', () => {
+  const position = createJoystickPosition(null);
+  const panel = (touchOnly: boolean) =>
+    renderToStaticMarkup(
+      <SettingsPanel
+        onClose={() => {}}
+        store={new SettingsStore()}
+        display={<ViewSettingRow store={createViewSetting(null, false, 1280)} />}
+      >
+        {touchOnly && (
+          <SettingsGroup title={MOVEMENT_GROUP_TITLE}>
+            <JoystickSettingRows
+              store={new MovementSettingStore(null)}
+              position={position}
+              touchOnly
+            />
+          </SettingsGroup>
+        )}
+        <SettingsGroup title={SOUND_GROUP_TITLE}>
+          <SoundToggles store={new SoundSettingsStore(null)} />
+        </SettingsGroup>
+        <SettingsGroup title={HELP_GROUP_TITLE}>
+          <TutorialResetRow store={new TutorialStore(null)} />
+        </SettingsGroup>
+      </SettingsPanel>,
+    );
+  const headings = (html: string) =>
+    [...html.matchAll(/<h2[^>]*class="settings-group__title">([^<]*)<\/h2>/g)].map((m) => m[1]);
+
+  it('groups the controls under Display, Movement, Sound, and Help, in order', () => {
+    const html = panel(true);
+    expect(headings(html)).toEqual(['Display', 'Movement', 'Sound', 'Help']);
+    const at = (text: string) => html.indexOf(text);
+    expect(at('Lights On Mode')).toBeLessThan(at('>View<'));
+    expect(at('>View<')).toBeLessThan(at('Movement</h2>'));
+    expect(at('Joystick: On')).toBeGreaterThan(at('Movement</h2>'));
+    expect(at('Joystick position')).toBeLessThan(at('Sound</h2>'));
+    expect(at('Ambient sound')).toBeGreaterThan(at('Sound</h2>'));
+    expect(at('UI sounds')).toBeLessThan(at('Help</h2>'));
+    expect(at(SHOW_TUTORIAL_LABEL)).toBeGreaterThan(at('Help</h2>'));
+  });
+
+  it('has no Movement group on mouse and keyboard devices', () => {
+    expect(headings(panel(false))).toEqual(['Display', 'Sound', 'Help']);
+    expect(renderToStaticMarkup(<MovementSettingsGroup touchOnly={false} />)).toBe('');
+    expect(renderToStaticMarkup(<MovementSettingsGroup touchOnly />)).toContain('Movement</h2>');
+  });
+
+  it('labels each group list with its heading', () => {
+    const html = renderToStaticMarkup(
+      <SettingsGroup title={DISPLAY_GROUP_TITLE}>
+        <li>row</li>
+      </SettingsGroup>,
+    );
+    const id = /<h2 id="([^"]+)"/.exec(html)?.[1];
+    expect(id).toBeDefined();
+    expect(html).toContain(`aria-labelledby="${id}"`);
+  });
+
+  it('"Show tutorial again" brings the cards back', () => {
+    const store = new TutorialStore(null);
+    store.complete('walk');
+    store.reset();
+    expect(store.getSnapshot()).toEqual({ walk: false, people: false, talk: false });
+    expect(renderToStaticMarkup(<TutorialResetRow store={store} />)).toContain(
+      `>${SHOW_TUTORIAL_LABEL}</button>`,
+    );
   });
 });

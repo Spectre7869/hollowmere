@@ -23,7 +23,15 @@ import { ReactionPicker } from './ui/ReactionPicker';
 import { attachReactionKeys } from './ui/reaction-keys';
 import { RoomCallError } from './ui/RoomCallError';
 import { Joystick } from './ui/Joystick';
-import { JoystickSettingRows, SettingsControl, ViewSettingRow } from './ui/SettingsPanel';
+import {
+  HELP_GROUP_TITLE,
+  MovementSettingsGroup,
+  SettingsControl,
+  SettingsGroup,
+  SOUND_GROUP_TITLE,
+  TutorialResetRow,
+  ViewSettingRow,
+} from './ui/SettingsPanel';
 import { SoundToggles } from './ui/SoundToggles';
 import { StatusSelector } from './ui/StatusSelector';
 import { WhiteboardHost } from './ui/WhiteboardHost';
@@ -218,10 +226,15 @@ function WorldScreen({
       {controller !== null && (
         <MediaControls media={controller}>
           <StatusSelector bus={bus} />
-          <SettingsControl>
-            <ViewSettingRow />
-            <JoystickSettingRows />
-            <SoundToggles />
+          {/* Grouped: Display, Movement (touch-only), Sound, Help (Req 58.12). */}
+          <SettingsControl display={<ViewSettingRow />}>
+            <MovementSettingsGroup />
+            <SettingsGroup title={SOUND_GROUP_TITLE}>
+              <SoundToggles />
+            </SettingsGroup>
+            <SettingsGroup title={HELP_GROUP_TITLE}>
+              <TutorialResetRow />
+            </SettingsGroup>
           </SettingsControl>
           {/* The reaction picker stays in basic mode (Req 33.1, 47.1). */}
           <ReactionPicker bus={bus} />

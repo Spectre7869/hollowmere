@@ -12,6 +12,7 @@ import {
   type SettingsStore,
 } from '../settings';
 import { HauntedPanel } from './HauntedPanel';
+import { tutorial, type TutorialStore } from './tutorial-state';
 import { useImageUrl } from './assets-context';
 
 export const SETTINGS_PANEL_TITLE = 'Settings';
@@ -170,6 +171,48 @@ export function JoystickSettingRows({
   );
 }
 
+export const DISPLAY_GROUP_TITLE = 'Display';
+export const MOVEMENT_GROUP_TITLE = 'Movement';
+export const SOUND_GROUP_TITLE = 'Sound';
+export const HELP_GROUP_TITLE = 'Help';
+export const SHOW_TUTORIAL_LABEL = 'Show tutorial again';
+
+/** A group of settings rows under a small heading (Req 58.12). */
+export function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
+  const titleId = useId();
+  return (
+    <li className="settings-group" data-group={title}>
+      <h2 id={titleId} className="settings-group__title">
+        {title}
+      </h2>
+      <ul className="settings-panel__list" aria-labelledby={titleId}>
+        {children}
+      </ul>
+    </li>
+  );
+}
+
+/** The Movement group (Req 58.12): the Joystick rows, on touch-only devices only. */
+export function MovementSettingsGroup({ touchOnly = getTouchOnly() }: { touchOnly?: boolean }) {
+  if (!touchOnly) return null;
+  return (
+    <SettingsGroup title={MOVEMENT_GROUP_TITLE}>
+      <JoystickSettingRows touchOnly />
+    </SettingsGroup>
+  );
+}
+
+/** "Show tutorial again" (Req 58.12): clears the tutorial's done state. */
+export function TutorialResetRow({ store = tutorial }: { store?: TutorialStore }) {
+  return (
+    <SettingsRow>
+      <button type="button" className="haunted-button" onClick={() => store.reset()}>
+        {SHOW_TUTORIAL_LABEL}
+      </button>
+    </SettingsRow>
+  );
+}
+
 /**
  * The settings panel: a list of rows, starting with Lights On Mode. Add a setting by
  * passing more `SettingsRow`s as `children`. Escape closes the panel.
@@ -177,11 +220,14 @@ export function JoystickSettingRows({
 export function SettingsPanel({
   onClose,
   store = clientSettings,
+  display,
   children,
 }: {
   onClose(): void;
   store?: SettingsStore;
-  /** More `SettingsRow`s, shown after Lights On Mode. */
+  /** More Display rows, shown after Lights On Mode (Req 58.12). */
+  display?: ReactNode;
+  /** More `SettingsRow`s or `SettingsGroup`s, shown after the Display group. */
   children?: ReactNode;
 }) {
   const firstRef = useRef<HTMLButtonElement>(null);
@@ -199,9 +245,12 @@ export function SettingsPanel({
     >
       <HauntedPanel title={SETTINGS_PANEL_TITLE} titleId="settings-panel-title">
         <ul className="settings-panel__list">
-          <SettingsRow>
-            <LightsOnSwitch store={store} switchRef={firstRef} />
-          </SettingsRow>
+          <SettingsGroup title={DISPLAY_GROUP_TITLE}>
+            <SettingsRow>
+              <LightsOnSwitch store={store} switchRef={firstRef} />
+            </SettingsRow>
+            {display}
+          </SettingsGroup>
           {children}
         </ul>
         <button type="button" className="haunted-button" onClick={onClose}>
@@ -216,7 +265,14 @@ export function SettingsPanel({
  * The toolbar's Settings button and the panel it opens (one click to open, one to toggle).
  * Closing returns focus to the button. It never touches media or the room.
  */
-export function SettingsControl({ children }: { children?: ReactNode }) {
+export function SettingsControl({
+  display,
+  children,
+}: {
+  /** More Display rows for the panel (Req 58.12). */
+  display?: ReactNode;
+  children?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const icon = useImageUrl('icons/settings.png');
@@ -243,7 +299,11 @@ export function SettingsControl({ children }: { children?: ReactNode }) {
         />
         <span className="media-controls__state">Settings</span>
       </button>
-      {open && <SettingsPanel onClose={close}>{children}</SettingsPanel>}
+      {open && (
+        <SettingsPanel onClose={close} display={display}>
+          {children}
+        </SettingsPanel>
+      )}
     </>
   );
 }

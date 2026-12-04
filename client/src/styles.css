@@ -1712,6 +1712,9 @@ body,
 
 .settings-panel .haunted-panel {
   width: 100%;
+  /* The grouped panel can be taller than a phone screen; it scrolls inside itself. */
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
 }
 
 .settings-panel__list {
@@ -1722,6 +1725,19 @@ body,
 
 .settings-panel__row {
   margin-bottom: 8px;
+}
+
+/* Settings groups (Req 58.12): a small heading over each group of rows. */
+.settings-group {
+  margin-bottom: 4px;
+}
+
+.settings-group__title {
+  margin: 0 0 6px;
+  color: var(--hm-rot-wood-dark);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 400;
 }
 
 .settings-switch {

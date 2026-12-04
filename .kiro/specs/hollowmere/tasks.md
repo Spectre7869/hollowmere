@@ -1215,7 +1215,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Add or run a server integration test that walks one Space through: a Guest joins, the Owner promotes the Guest to Member, the Member claims a desk and arrives there on the next join, shares a screen to a neighbor, waves, reacts, posts in a channel with a thread reply and a Reaction, is kicked, rejoins, is banned, and is denied at the next join; assert every step with the memory stores and fake gateway
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 27. Kiroween polish (Kiro Web)
+- [x] 27. Kiroween polish (Kiro Web)
 
   - Task 27 comes after task 26 and keeps every earlier number unchanged. It adds no assets: it reuses the existing icons, the haunted chrome styles, and the Hollowmere_Palette, so `npm run assets` is not needed. Its sub-tasks run one at a time because most of them edit `styles.css`, `GameCanvas.tsx`, and `SettingsPanel.tsx`: 27.1, 27.2, 27.3, then the smallest changes first (27.7, 27.6, 27.5, 27.4, 27.8, 27.9, 27.10, 27.11)
 
@@ -1279,7 +1279,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the state and the markup
     - _Requirements: 58.11_
 
-  - [ ] 27.11 Grouped Settings panel
+  - [x] 27.11 Grouped Settings panel
     - In `SettingsPanel.tsx`, add `SettingsGroup` (a small heading and its rows) and group the controls: Display, Movement (touch-only), Sound, Help with "Show tutorial again"
     - Keep every existing control and test; add tests for the group order and the Help button
     - _Requirements: 58.12, 27.1, 28.1_
