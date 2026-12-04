@@ -2680,3 +2680,47 @@ html[data-lights-on='true'] .area-banner {
     animation: none;
   }
 }
+
+/*
+ * First-visit tutorial (Req 58.11): one small parchment card centered above the toolbar.
+ * While the Joystick shows, the card sits above it (64 px plus the 96 px Joystick plus a
+ * gap), so it never covers the Joystick at any position.
+ */
+.tutorial-card {
+  position: absolute;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: min(340px, calc(100% - 32px));
+  padding: 8px 10px 8px 14px;
+  border: 3px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  box-shadow: inset 1px 1px 0 var(--hm-oak-brown);
+  transform: translateX(-50%);
+}
+
+:root:has(.joystick) .tutorial-card {
+  bottom: calc(172px + env(safe-area-inset-bottom, 0px));
+}
+
+.tutorial-card__text {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 16px;
+}
+
+.tutorial-card__skip {
+  flex: none;
+  padding: 2px 10px;
+  font-size: 14px;
+}
+
+html[data-mode='basic'] .tutorial-card__skip {
+  min-width: 44px;
+  min-height: 44px;
+}

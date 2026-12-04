@@ -1274,7 +1274,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Update `follow.test.ts` and add tests for the letter
     - _Requirements: 58.9, 58.10, 22.8, 22.11, 45.2_
 
-  - [ ] 27.10 First-visit tutorial
+  - [x] 27.10 First-visit tutorial
     - Add `ui/tutorial-state.ts` (pure: the 3 cards, their done rules, and the `hollowmere.tutorial` store) and `ui/Tutorial.tsx` (one card above the toolbar, raised above the Joystick when it is shown, with Skip); mount it in `GameCanvas.tsx` with the People_Panel state and the media snapshot
     - Write tests for the state and the markup
     - _Requirements: 58.11_

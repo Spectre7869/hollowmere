@@ -29,6 +29,7 @@ import { StatusSelector } from './ui/StatusSelector';
 import { WhiteboardHost } from './ui/WhiteboardHost';
 import { WorldTop } from './ui/WorldTop';
 import { AreaBannerHost } from './ui/AreaBanner';
+import { Tutorial } from './ui/Tutorial';
 import { canShowMembersControl } from './admin/role-menu';
 import { roleStore, useRole } from './net/role-store';
 import { MembersButton, MembersHost } from './ui/MembersPanel';
@@ -264,6 +265,8 @@ function WorldScreen({
         banner={<AreaBannerHost bus={bus} map={worldMap} />}
       />
       <DoorKnock bus={bus} map={worldMap} />
+      {/* First-visit tutorial cards above the toolbar (Req 58.11). */}
+      <Tutorial bus={bus} peopleOpen={peopleOpen} media={controller} />
       <LinkPanelHost bus={bus} />
       <WhiteboardHost bus={bus} />
       <SpaceNameLabel />
