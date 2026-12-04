@@ -12,6 +12,7 @@ import {
   type SettingsStore,
 } from '../settings';
 import { HauntedPanel } from './HauntedPanel';
+import { useDismiss } from './use-dismiss';
 import { tutorial, type TutorialStore } from './tutorial-state';
 import { useImageUrl } from './assets-context';
 
@@ -231,9 +232,12 @@ export function SettingsPanel({
   children?: ReactNode;
 }) {
   const firstRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => firstRef.current?.focus(), []);
+  useDismiss(rootRef, onClose);
   return (
     <div
+      ref={rootRef}
       className="settings-panel"
       role="dialog"
       aria-labelledby="settings-panel-title"
@@ -243,7 +247,7 @@ export function SettingsPanel({
         onClose();
       }}
     >
-      <HauntedPanel title={SETTINGS_PANEL_TITLE} titleId="settings-panel-title">
+      <HauntedPanel title={SETTINGS_PANEL_TITLE} titleId="settings-panel-title" onClose={onClose}>
         <ul className="settings-panel__list">
           <SettingsGroup title={DISPLAY_GROUP_TITLE}>
             <SettingsRow>
@@ -253,9 +257,6 @@ export function SettingsPanel({
           </SettingsGroup>
           {children}
         </ul>
-        <button type="button" className="haunted-button" onClick={onClose}>
-          Close
-        </button>
       </HauntedPanel>
     </div>
   );

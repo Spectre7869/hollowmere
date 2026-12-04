@@ -1168,14 +1168,6 @@ textarea,
   padding: 20px 18px 16px;
 }
 
-.chat-panel__close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  padding: 2px 10px;
-  font-size: 14px;
-}
-
 .chat-tabs {
   display: flex;
   gap: 4px;
@@ -1647,14 +1639,6 @@ textarea,
   padding: 20px 18px 16px;
 }
 
-.people-panel__close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  padding: 2px 10px;
-  font-size: 14px;
-}
-
 .people-panel__info {
   margin: 8px 0 0;
   font-size: 14px;
@@ -1849,8 +1833,6 @@ html[data-mode='basic'] .media-controls {
 }
 
 html[data-mode='basic'] .media-controls .haunted-button:not(.media-controls__toggle),
-html[data-mode='basic'] .chat-panel__close,
-html[data-mode='basic'] .people-panel__close,
 html[data-mode='basic'] .chat-tab,
 html[data-mode='basic'] .chat-peer {
   min-width: 44px;
@@ -1922,14 +1904,6 @@ html[data-lights-on='true'] .mic-meter__fill {
   min-height: 0;
   padding: 20px 18px 16px;
   overflow-y: auto;
-}
-
-.members-panel__close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  padding: 2px 10px;
-  font-size: 14px;
 }
 
 .members-panel__info {
@@ -2874,4 +2848,46 @@ html[data-touch-only='true'] .media-controls .status-selector:not(:has(.status-s
   min-height: 80px;
   padding: 8px 4px;
   font-size: 16px;
+}
+
+/*
+ * Panel header (Req 60.4): the title, then a 44x44 "✕" close button at the top right. The
+ * row sticks to the top of a scrolling panel, on the panel's own parchment.
+ */
+.panel-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  background: var(--hm-parchment);
+}
+
+.panel-header > h1,
+.panel-header > h2 {
+  min-width: 0;
+  margin: 0;
+}
+
+.panel-header__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.media-devices__title {
+  color: var(--hm-rot-wood-dark);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
 }

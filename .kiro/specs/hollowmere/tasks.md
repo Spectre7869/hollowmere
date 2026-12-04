@@ -1325,7 +1325,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the tile list, the markup, and the stylesheet rules
     - _Requirements: 60.3, 52.1, 36.1_
 
-  - [ ] 29.4 Proper close
+  - [x] 29.4 Proper close
     - Add `ui/PanelHeader.tsx` (the title and the 44x44 "✕" button) and `ui/use-dismiss.ts` (Escape and outside presses, with the touch-only option and the opener exemption); use them in `HauntedPanel` and in the Settings, People, Chat, Members, Devices, Postcard, and Menu panels; make the header sticky
     - Write tests for the outside-press rule, the header markup, and each panel's header
     - _Requirements: 60.4_

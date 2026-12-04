@@ -14,6 +14,7 @@ import type { PeopleDirectorySnapshot } from '../net/people-directory';
 import { useImageUrl } from './assets-context';
 import { KnockButton } from './DoorKnock';
 import { HauntedPanel } from './HauntedPanel';
+import { useDismiss } from './use-dismiss';
 import { peopleRows, type PersonRow } from './people-panel-state';
 import { StatusIcon } from './StatusSelector';
 
@@ -160,9 +161,12 @@ export function PeoplePanelView(props: PeoplePanelViewProps) {
   const { rows, avatar, locatingId, followingId, onClose } = props;
   const titleId = `${useId()}-title`;
   const closeRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     closeRef.current?.focus();
   }, []);
+  // A finger tap outside closes it; a mouse click on the World to walk does not (Req 60.4).
+  useDismiss(rootRef, onClose, { touchOnly: true });
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Escape') return;
     // Handled here, so the World's Escape (cancel Locate) does not also fire.
@@ -171,16 +175,8 @@ export function PeoplePanelView(props: PeoplePanelViewProps) {
     onClose();
   };
   return (
-    <div className="people-panel" onKeyDown={onKeyDown}>
-      <HauntedPanel title="People" titleId={titleId}>
-        <button
-          ref={closeRef}
-          type="button"
-          className="haunted-button people-panel__close"
-          onClick={onClose}
-        >
-          Close
-        </button>
+    <div ref={rootRef} className="people-panel" onKeyDown={onKeyDown}>
+      <HauntedPanel title="People" titleId={titleId} onClose={onClose} closeRef={closeRef}>
         {rows.length <= 1 && <p className="people-panel__info">{NO_PEOPLE_TEXT}</p>}
         <ul className="people-list" aria-label="People in the Space">
           {rows.map((row) => (

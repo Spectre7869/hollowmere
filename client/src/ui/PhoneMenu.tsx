@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { getTouchOnly } from '../mode';
 import { useImageUrl } from './assets-context';
+import { PanelHeader } from './PanelHeader';
+import { useDismiss } from './use-dismiss';
 import {
   availableItems,
   MENU_LABEL,
@@ -24,15 +26,33 @@ function TileIcon({ path }: { path: string }) {
 export function PhoneMenuSheetView({
   tiles,
   onPick,
+  onClose,
 }: {
   tiles: readonly MenuTile[];
   onPick(item: MenuItem): void;
+  onClose(): void;
 }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  useDismiss(rootRef, onClose);
   return (
-    <div className="menu-sheet" role="dialog" aria-labelledby="phone-menu-title">
-      <h2 id="phone-menu-title" className="menu-sheet__title">
-        {MENU_LABEL}
-      </h2>
+    <div
+      ref={rootRef}
+      className="menu-sheet"
+      role="dialog"
+      aria-labelledby="phone-menu-title"
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return;
+        e.stopPropagation();
+        onClose();
+      }}
+    >
+      <PanelHeader
+        title={MENU_LABEL}
+        titleId="phone-menu-title"
+        level={2}
+        titleClassName="menu-sheet__title"
+        onClose={onClose}
+      />
       <ul className="menu-sheet__tiles">
         {tiles.map((tile) => (
           <li key={tile.item}>
@@ -87,7 +107,16 @@ export function PhoneMenu({ touchOnly = getTouchOnly() }: { touchOnly?: boolean 
         </span>
         <span className="media-controls__state">{MENU_LABEL}</span>
       </button>
-      {tiles !== null && <PhoneMenuSheetView tiles={tiles} onPick={pick} />}
+      {tiles !== null && (
+        <PhoneMenuSheetView
+          tiles={tiles}
+          onPick={pick}
+          onClose={() => {
+            setTiles(null);
+            button.current?.focus();
+          }}
+        />
+      )}
     </>
   );
 }

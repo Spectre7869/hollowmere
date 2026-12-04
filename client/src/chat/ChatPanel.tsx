@@ -13,6 +13,7 @@ import { AvatarThumb } from '../avatar/AvatarCanvas';
 import { lookFromPresence } from '../game/avatar-sprites';
 import type { RemotePeopleSnapshot } from '../net/remote-people';
 import { HauntedPanel } from '../ui/HauntedPanel';
+import { useDismiss } from '../ui/use-dismiss';
 import { WaxSealButton } from '../ui/WaxSealButton';
 import { useImageUrl } from '../ui/assets-context';
 import { useHasPermission } from '../net/role-store';
@@ -327,6 +328,9 @@ export function ChatPanelView({
   const errorId = `${id}-error`;
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  // A finger tap outside closes it; a mouse click on the World to walk does not (Req 60.4).
+  useDismiss(rootRef, onClose, { touchOnly: true });
   const key = currentKey(chat);
   const messages = key === null ? [] : (chat.messages[key] ?? []);
   const history = key === null ? undefined : chat.history[key];
@@ -361,11 +365,8 @@ export function ChatPanelView({
   };
 
   return (
-    <div className="chat-panel" onKeyDown={onKeyDown}>
-      <HauntedPanel title="Chat" titleId={titleId}>
-        <button type="button" className="haunted-button chat-panel__close" onClick={onClose}>
-          Close
-        </button>
+    <div ref={rootRef} className="chat-panel" onKeyDown={onKeyDown}>
+      <HauntedPanel title="Chat" titleId={titleId} onClose={onClose}>
         <div className="chat-tabs" role="tablist" aria-labelledby={titleId}>
           {CHAT_TABS.map((tab) => (
             <button

@@ -87,3 +87,12 @@ describe('PeoplePanelView (Req 22.1, 22.2)', () => {
     expect(html).toContain('aria-label="Stop following Ada"');
   });
 });
+
+describe('People panel header (Req 60.4)', () => {
+  it('has a "✕" close button in its header instead of a Close button', () => {
+    const html = renderToStaticMarkup(<PeoplePanelView {...props()} />);
+    expect(html).toContain('class="panel-header"');
+    expect(html).toContain('aria-label="Close People"');
+    expect(html).not.toContain('>Close</button>');
+  });
+});

@@ -3,6 +3,7 @@ import type { ClientEvents, EventBus } from '../bus';
 import { getTouchOnly } from '../mode';
 import { useImageUrl } from './assets-context';
 import { HauntedPanel } from './HauntedPanel';
+import { useDismiss } from './use-dismiss';
 import {
   canSharePostcard,
   drawPostcard,
@@ -29,8 +30,11 @@ export function PostcardPanelView({
   onShare(): void;
   onClose(): void;
 }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  useDismiss(rootRef, onClose);
   return (
     <div
+      ref={rootRef}
       className="settings-panel postcard-panel"
       role="dialog"
       aria-labelledby="postcard-panel-title"
@@ -40,7 +44,7 @@ export function PostcardPanelView({
         onClose();
       }}
     >
-      <HauntedPanel title={POSTCARD_PANEL_TITLE} titleId="postcard-panel-title">
+      <HauntedPanel title={POSTCARD_PANEL_TITLE} titleId="postcard-panel-title" onClose={onClose}>
         <img className="postcard-panel__preview" src={url} alt={`Postcard: ${POSTCARD_CAPTION}`} />
         <div className="postcard-panel__actions">
           <a className="haunted-button" href={url} download={POSTCARD_FILE_NAME}>
@@ -51,9 +55,6 @@ export function PostcardPanelView({
               Share
             </button>
           )}
-          <button type="button" className="haunted-button" onClick={onClose}>
-            Close
-          </button>
         </div>
       </HauntedPanel>
     </div>
@@ -141,6 +142,7 @@ export function PostcardButton({ bus, name }: { bus: EventBus<ClientEvents>; nam
         className="haunted-button media-controls__toggle postcard-button"
         data-menu-item="postcard"
         aria-haspopup="dialog"
+        aria-expanded={made !== null}
         aria-label={POSTCARD_BUTTON_LABEL}
         title={POSTCARD_BUTTON_LABEL}
         aria-busy={busy}
