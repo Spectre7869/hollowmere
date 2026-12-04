@@ -21,7 +21,11 @@ export const MAX_MAP_DIMENSION = 512;
 export const LAYER_NAMES = ['floor', 'walls', 'objects', 'aboveAvatar', 'effects'] as const;
 export type LayerName = (typeof LAYER_NAMES)[number];
 
-export const MAP_OBJECT_TYPES = ['bookshelf', 'chalkboard'] as const;
+/**
+ * `fortune` is the crystal ball (Req 61.1); the client places one in the Séance Conference
+ * Room when the Map_File has none.
+ */
+export const MAP_OBJECT_TYPES = ['bookshelf', 'chalkboard', 'fortune'] as const;
 export type MapObjectType = (typeof MAP_OBJECT_TYPES)[number];
 
 export const AREA_TYPES = ['private', 'spawn', 'public'] as const;

@@ -47,6 +47,7 @@ import { localHighlightPixels } from './local-highlight';
 import { CANDLE_FLAME, CANDLE_FLAME_TEXTURE_KEY, flameFrame } from './speaker-flame';
 import { clientSettings, viewSetting } from '../settings';
 import { candyHunt } from '../candy/candy-hunt';
+import { FORTUNE_IMAGE_PATH, FORTUNE_OBJECT_ID, FORTUNE_TEXTURE_KEY, withFortune } from './fortune';
 import { CANDY_IMAGE_PATH, CANDY_SCALE, CANDY_TEXTURE_KEY, CandyView } from './candy-view';
 import {
   interpolateRemote,
@@ -215,6 +216,8 @@ export class WorldScene extends Phaser.Scene {
   private interaction: InteractionOverlay | null = null;
   /** The object `interactionView` chose on the last update; what X opens. */
   private chosenObject: MapObject | null = null;
+  /** The Map's Interactive_Objects plus the client-side crystal ball (Req 61.1). */
+  private interactives: MapObject[] = [];
   /** Tile and facing the choice was computed for, so it is recomputed only on change. */
   private interactionKey = '';
   /** The object whose panel is open, or null (Req 23.7: at most one). */
@@ -257,6 +260,7 @@ export class WorldScene extends Phaser.Scene {
     this.world = data.world;
     this.map = data.world.map;
     this.mapSize = mapPixelSize(this.map);
+    this.interactives = withFortune(this.map);
   }
 
   preload(): void {
@@ -276,6 +280,7 @@ export class WorldScene extends Phaser.Scene {
     }
     images[WAVE_TEXTURE_KEY] = WAVE_ICON_PATH;
     images[CANDY_TEXTURE_KEY] = CANDY_IMAGE_PATH;
+    images[FORTUNE_TEXTURE_KEY] = FORTUNE_IMAGE_PATH;
     for (const icon of REACTION_ICONS) images[reactionTextureKey(icon)] = reactionIconPath(icon);
     queueImages(this.load, this.assets, images);
     queueStrip(this.load, this.assets, CANDLE_FLAME_TEXTURE_KEY, CANDLE_FLAME);
@@ -320,9 +325,10 @@ export class WorldScene extends Phaser.Scene {
     this.reactions = new ReactionSprites(this.iconFactory(QUICK_ICON_DEPTH));
     this.knocks = new KnockIndicatorView(this.map, this.iconFactory(KNOCK_DEPTH));
     this.bindCandies();
+    this.drawFortuneBall();
     this.interaction = new InteractionOverlay(
       this,
-      this.map.objects,
+      this.interactives,
       this.mapSize.width,
       { glow: INTERACT_GLOW_DEPTH, hint: INTERACT_HINT_DEPTH },
       this.cameras.main.zoom,
@@ -390,6 +396,16 @@ export class WorldScene extends Phaser.Scene {
       this.textures.exists(texture)
         ? this.add.image(0, 0, texture, frame).setOrigin(0, 0).setDepth(depth)
         : null;
+  }
+
+  /** Draws the client-side crystal ball on its table Tile (Req 61.1). */
+  private drawFortuneBall(): void {
+    const ball = this.interactives.find((o) => o.id === FORTUNE_OBJECT_ID);
+    if (ball === undefined || !this.textures.exists(FORTUNE_TEXTURE_KEY)) return;
+    this.add
+      .image(ball.col * TILE_SIZE, ball.row * TILE_SIZE, FORTUNE_TEXTURE_KEY)
+      .setOrigin(0, 0)
+      .setDepth(drawDepth('objects') + 0.5);
   }
 
   /** Draws the Candy Hunt candies not yet found and follows the Hunt (Req 59.2). */
@@ -864,8 +880,8 @@ export class WorldScene extends Phaser.Scene {
     const key = `${tile.col},${tile.row},${facing}`;
     if (key === this.interactionKey) return;
     this.interactionKey = key;
-    const view = interactionView(tile, facing, this.map.objects);
-    this.chosenObject = this.map.objects.find((o) => o.id === view.hintObjectId) ?? null;
+    const view = interactionView(tile, facing, this.interactives);
+    this.chosenObject = this.interactives.find((o) => o.id === view.hintObjectId) ?? null;
     this.interaction.show(view);
   }
 

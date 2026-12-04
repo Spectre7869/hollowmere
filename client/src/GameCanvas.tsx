@@ -45,6 +45,7 @@ import { SpaceNameLabel } from './ui/SpaceNameLabel';
 import { PostcardButton } from './ui/Postcard';
 import { PhoneMenu } from './ui/PhoneMenu';
 import { attachTrickOrTreat } from './trick-or-treat';
+import { attachFortunes } from './game/fortune';
 import { candyHunt } from './candy/candy-hunt';
 import { clientSettings } from './settings';
 import { canShowMembersControl } from './admin/role-menu';
@@ -122,6 +123,8 @@ function WorldScreen({
       peopleDirectory.setAreas(map.value.areas);
       setWorldMap(map.value);
     });
+    // The crystal ball's fortunes (Req 61.2).
+    const offFortunes = attachFortunes(bus);
     // Answers to the local User's Knock (Req 59.8, 59.9).
     const offTrickOrTreat = attachTrickOrTreat(bus, {
       addBonusCandy: () => candyHunt.addBonus(),
@@ -183,6 +186,7 @@ function WorldScreen({
       offConnection();
       offReactionKeys();
       offTrickOrTreat();
+      offFortunes();
       setWorldMap(null);
       connection?.stop();
       mediaController?.stop();
