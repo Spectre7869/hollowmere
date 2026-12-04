@@ -907,3 +907,37 @@ describe('GET /api/spaces/:spaceId/members and /settings', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('GET /api/spaces/:code/count (Req 61.7)', () => {
+  async function inviteCodeOf(h: Harness, spaceId: string): Promise<string> {
+    return (await h.spaceStore.findSpace(spaceId))!.inviteCode;
+  }
+
+  it('returns only the number of connected Avatars, with no session needed', async () => {
+    const h = await setup();
+    const spaceId = await hostSpace(h);
+    const code = await inviteCodeOf(h, spaceId);
+    const empty = await call(h, `/api/spaces/${code}/count`, { method: 'GET', origin: null });
+    expect(empty.status).toBe(200);
+    expect(empty.data).toEqual({ online: 0 });
+    h.online.add(spaceId, 'u1');
+    h.online.add(spaceId, 'u2');
+    h.online.add(spaceId, 'u2');
+    h.online.add('other-space', 'u3');
+    const res = await call(h, `/api/spaces/${code}/count`, { method: 'GET', origin: null });
+    expect(res.status).toBe(200);
+    expect(res.data).toEqual({ online: 2 });
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.sessionCookie).toBeUndefined();
+  });
+
+  it('answers 404 like a failed join for unknown and malformed codes, and for a Space id', async () => {
+    const h = await setup();
+    const spaceId = await hostSpace(h);
+    for (const code of [generateSpaceId(), 'not-a-space', spaceId]) {
+      const res = await call(h, `/api/spaces/${code}/count`, { method: 'GET', origin: null });
+      expect(res.status, code).toBe(404);
+      expect(res.data).toEqual({ error: { field: 'spaceId', message: SPACE_NOT_FOUND_MESSAGE } });
+    }
+  });
+});

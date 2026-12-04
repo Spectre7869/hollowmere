@@ -118,3 +118,30 @@ describe('ArrivalLayout (Req 57.9)', () => {
     expect(screen).toMatch(/overflow-y: auto/);
   });
 });
+
+describe('arrival headcount line (Req 61.8)', () => {
+  it('shows the line above the Lights On strip', () => {
+    const html = renderToStaticMarkup(
+      <ArrivalLayout settings headcount="3 spirits are haunting the office right now">
+        <div className="arrival-screen">screen</div>
+      </ArrivalLayout>,
+    );
+    const line = html.indexOf('3 spirits are haunting the office right now');
+    expect(line).toBeGreaterThan(html.indexOf('screen</div>'));
+    expect(line).toBeLessThan(html.indexOf('arrival-settings'));
+    expect(html).toContain('class="arrival-headcount"');
+  });
+
+  it('shows nothing without a headcount or on the World screen', () => {
+    expect(renderToStaticMarkup(<ArrivalLayout settings>screen</ArrivalLayout>)).not.toContain(
+      'arrival-headcount',
+    );
+    expect(
+      renderToStaticMarkup(
+        <ArrivalLayout settings={false} headcount="2 spirits are haunting the office right now">
+          world
+        </ArrivalLayout>,
+      ),
+    ).not.toContain('arrival-headcount');
+  });
+});

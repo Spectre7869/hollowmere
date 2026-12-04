@@ -1809,6 +1809,15 @@ textarea,
   min-height: 0;
 }
 
+/* The arrival headcount (Req 61.8): one line above the Lights On strip. */
+.arrival-headcount {
+  flex: none;
+  margin: 0 8px 6px;
+  color: var(--hm-bone);
+  font-size: 14px;
+  text-align: center;
+}
+
 .arrival-settings {
   position: relative;
   flex: none;

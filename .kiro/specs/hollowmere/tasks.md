@@ -1365,7 +1365,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Update `postcard-layout.test.ts` across image sizes
     - _Requirements: 60.11_
 
-- [ ] 30. Kiroween extras (Kiro Web)
+- [x] 30. Kiroween extras (Kiro Web)
 
   - Task 30 comes after task 29 and adds no assets: it reuses the generated cauldron object tile, the Ghost reaction icon, and the haunted chrome styles, so `npm run assets` is not needed
 
@@ -1385,7 +1385,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the rules, the store, and the switch
     - _Requirements: 61.5, 61.6, 59.3_
 
-  - [ ] 30.4 Arrival headcount
+  - [x] 30.4 Arrival headcount
     - In `server/src/api-routes.ts`, add `GET /api/spaces/:code/count` with the online registry; on the client, add `arrival/headcount-api.ts` and the headcount line in `ArrivalLayout`
     - Write a server route test and client tests for the fetch, the text, and the markup
     - _Requirements: 61.7, 61.8, 1.1_
