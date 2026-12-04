@@ -217,7 +217,8 @@ function materialize(
 const expectedLifetime = (n: AppNotification) =>
   n.kind === 'ring' ? RING_LETTER_LIFETIME_MS : NOTIFICATION_LIFETIME_MS;
 
-const ringerOf = (n: AppNotification) => (n.kind === 'ring' ? n.action?.userId : undefined);
+const ringerOf = (n: AppNotification) =>
+  n.kind === 'ring' && n.action?.type === 'go' ? n.action.userId : undefined;
 
 describe('Ring letters in the notification reducer', () => {
   // Feature: hollowmere, Property 66: Ring letters in the notification reducer

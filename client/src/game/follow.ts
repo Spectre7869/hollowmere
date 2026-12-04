@@ -8,7 +8,14 @@
  * The goal is the walkable Tile within that distance of the target that has the shortest
  * Pathfinder route from the local Avatar.
  */
-import { findPath, isWalkable, type GameMap, type Tile } from '@hollowmere/shared';
+import {
+  doorTiles,
+  findPath,
+  inBounds,
+  isWalkable,
+  type GameMap,
+  type Tile,
+} from '@hollowmere/shared';
 import { tileDistance } from './locate';
 
 /** Follow holds in place at this distance, in Tiles, or closer (Req 22.9). */
@@ -43,6 +50,11 @@ export interface FollowInput {
   target: Tile | null;
   /** True while the followed User is inside a Private_Area. */
   targetInPrivateArea: boolean;
+  /**
+   * The Private_Area the followed User is in (its name), when known. With it, Follow ends
+   * by walking to that Area's door instead of stopping where it is (Req 58.10).
+   */
+  targetAreaId?: string;
   /** True while the controller has a route or a step in progress. */
   moving: boolean;
   now: number;
@@ -57,6 +69,12 @@ export type FollowOutcome =
   | { type: 'hold'; state: FollowState }
   /** Walk this route; `goal` is its last Tile. A new route replaces the old one. */
   | { type: 'route'; state: FollowState; goal: Tile; route: Tile[] }
+  /**
+   * The target is in the Private_Area `areaId`: end Follow and walk this route to its
+   * nearest reachable Door_Tile `goal` (an empty route when already there), then offer a
+   * Knock (Req 58.10).
+   */
+  | { type: 'door'; areaId: string; goal: Tile; route: Tile[] }
   /** End Follow and stop on the current Tile; `message` says why (empty when the User chose). */
   | { type: 'stopped'; reason: FollowStopReason; message: string };
 
@@ -112,10 +130,72 @@ export function chooseFollowGoal(
 
 const sameTile = (a: Tile, b: Tile): boolean => a.col === b.col && a.row === b.row;
 
+const NEIGHBORS: readonly Tile[] = [
+  { col: 0, row: -1 },
+  { col: 1, row: 0 },
+  { col: 0, row: 1 },
+  { col: -1, row: 0 },
+];
+
+/**
+ * The reachable Tile nearest `target` in straight-line distance, with its route from
+ * `from` (Req 58.9). Ties go to the shorter route, since the flood fill visits Tiles in
+ * route-length order. `from` itself counts, with an empty route, so there is always an
+ * answer.
+ */
+export function chooseNearestReachable(
+  map: GameMap,
+  from: Tile,
+  target: Tile,
+): { goal: Tile; route: Tile[] } {
+  const key = (t: Tile) => t.row * map.width + t.col;
+  const seen = new Set<number>([key(from)]);
+  let best = from;
+  let bestDist = tileDistance(from, target);
+  const queue: Tile[] = [from];
+  for (let i = 0; i < queue.length; i++) {
+    const at = queue[i]!;
+    for (const d of NEIGHBORS) {
+      const next = { col: at.col + d.col, row: at.row + d.row };
+      if (!inBounds(map, next) || seen.has(key(next)) || !isWalkable(map, next)) continue;
+      seen.add(key(next));
+      queue.push(next);
+      const dist = tileDistance(next, target);
+      if (dist < bestDist) {
+        best = next;
+        bestDist = dist;
+      }
+    }
+  }
+  if (sameTile(best, from)) return { goal: from, route: [] };
+  return { goal: best, route: findPath(map, from, best) ?? [] };
+}
+
+/**
+ * The Door_Tile of the Private_Area `areaId` with the shortest route from `from`, or null
+ * when the Area is unknown or none of its doors can be reached (Req 58.10).
+ */
+export function chooseDoorGoal(
+  map: GameMap,
+  from: Tile,
+  areaId: string,
+): { goal: Tile; route: Tile[] } | null {
+  const area = map.areas.find((a) => a.type === 'private' && a.name === areaId);
+  if (area === undefined) return null;
+  let best: { goal: Tile; route: Tile[] } | null = null;
+  for (const door of doorTiles(map, area)) {
+    const route = sameTile(door, from) ? [] : findPath(map, from, door);
+    if (route === null) continue;
+    if (best === null || route.length < best.route.length) best = { goal: door, route };
+  }
+  return best;
+}
+
 /**
  * Advances Follow by one frame. Stop conditions are checked on every call, in order:
- * cancel, target left, target in a Private_Area, then (when more than 2 Tiles away) no
- * reachable goal. A route is computed on the first call, whenever the target's Tile
+ * cancel, target left, then target in a Private_Area (which walks to its door when the
+ * Area is known, Req 58.10). When no Tile within 2 can be reached, Follow walks to the
+ * reachable Tile nearest the target instead of stopping (Req 58.9). A route is computed on the first call, whenever the target's Tile
  * changed, and when the Avatar went idle while still far away (for example after a
  * reconcile), at most once per `FOLLOW_MIN_INTERVAL_MS`, so a target move produces a new
  * route within 200 ms.
@@ -128,7 +208,14 @@ export function updateFollow(state: FollowState, input: FollowInput, name: strin
   });
   if (input.cancel === true) return stop('cancelled');
   if (input.target === null) return stop('target-left');
-  if (input.targetInPrivateArea) return stop('private-area');
+  if (input.targetInPrivateArea) {
+    const door =
+      input.targetAreaId === undefined || input.targetAreaId === ''
+        ? null
+        : chooseDoorGoal(input.map, input.local, input.targetAreaId);
+    if (door === null) return stop('private-area');
+    return { type: 'door', areaId: input.targetAreaId!, goal: door.goal, route: door.route };
+  }
 
   if (tileDistance(input.local, input.target) <= FOLLOW_HOLD_TILES) {
     return state.routed
@@ -143,17 +230,23 @@ export function updateFollow(state: FollowState, input: FollowInput, name: strin
     return { type: 'unchanged', state };
   }
 
-  const choice = chooseFollowGoal(input.map, input.local, input.target);
-  if (choice === null) return stop('no-route');
+  const computed = {
+    targetId: state.targetId,
+    computedFor: { col: input.target.col, row: input.target.row },
+    computedAt: input.now,
+  };
+  // No Tile within 2 can be reached: get as close as the Map allows instead (Req 58.9).
+  const choice =
+    chooseFollowGoal(input.map, input.local, input.target) ??
+    chooseNearestReachable(input.map, input.local, input.target);
+  if (choice.route.length === 0) {
+    // Already as close as possible: hold, and route again once the target moves.
+    return { type: 'hold', state: { ...computed, routed: false } };
+  }
   return {
     type: 'route',
     goal: choice.goal,
     route: choice.route,
-    state: {
-      targetId: state.targetId,
-      computedFor: { col: input.target.col, row: input.target.row },
-      computedAt: input.now,
-      routed: true,
-    },
+    state: { ...computed, routed: true },
   };
 }

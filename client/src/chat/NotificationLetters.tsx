@@ -20,6 +20,8 @@ export function maxLetters(touchOnly: boolean): number {
 /** The Ring_Letter's buttons (Req 46.2). */
 export const RING_GO_LABEL = 'Go';
 export const RING_DISMISS_LABEL = 'Dismiss';
+/** The Knock letter's primary button (Req 58.10). */
+export const KNOCK_LETTER_LABEL = 'Knock';
 
 /**
  * A Ring_Letter (Req 46.2): the invitation text, a "Go" wax seal (the letter's one primary
@@ -28,12 +30,17 @@ export const RING_DISMISS_LABEL = 'Dismiss';
 function RingLetter({
   n,
   seal,
+  label = RING_GO_LABEL,
+  action = 'go',
   onGo,
   onDismiss,
   onKeyDown,
 }: {
   n: AppNotification;
   seal: string | undefined;
+  /** The primary button: "Go" on a Ring_Letter, "Knock" on a Knock letter (Req 58.10). */
+  label?: string;
+  action?: 'go' | 'knock';
   onGo(id: string): void;
   onDismiss(id: string): void;
   onKeyDown(e: KeyboardEvent<HTMLButtonElement>): void;
@@ -58,11 +65,11 @@ function RingLetter({
             <button
               type="button"
               className="wax-seal-button"
-              data-action="go"
+              data-action={action}
               onClick={() => onGo(n.id)}
               onKeyDown={onKeyDown}
             >
-              {RING_GO_LABEL}
+              {label}
             </button>
             <button
               type="button"
@@ -101,6 +108,20 @@ function Letter({
   if (n.kind === 'ring') {
     return (
       <RingLetter n={n} seal={letter} onGo={onGo} onDismiss={onDismiss} onKeyDown={onKeyDown} />
+    );
+  }
+  // A Knock letter has the same shape, with "Knock" as its one primary button (Req 58.10).
+  if (n.kind === 'knock') {
+    return (
+      <RingLetter
+        n={n}
+        seal={letter}
+        label={KNOCK_LETTER_LABEL}
+        action="knock"
+        onGo={onGo}
+        onDismiss={onDismiss}
+        onKeyDown={onKeyDown}
+      />
     );
   }
   // A letter kind this client does not know is not drawn.

@@ -1268,7 +1268,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the state and the markup
     - _Requirements: 58.8, 27.1_
 
-  - [ ] 27.9 Follow to the nearest Tile and to the door
+  - [x] 27.9 Follow to the nearest Tile and to the door
     - In `follow.ts`, walk to the reachable Tile nearest the target when no Tile within 2 can be reached, and for a target in a Private_Area return a `door` outcome with the nearest reachable Door_Tile
     - In `shared/src/notifications.ts`, add the `knock` letter kind with a `knock` action; in `chat-center.ts`, push it on `follow:door` and send `knock:send` from its Knock button; in `NotificationLetters.tsx`, draw it like the Ring_Letter; in `world-scene.ts`, walk to the door and emit `follow:door`
     - Update `follow.test.ts` and add tests for the letter

@@ -893,6 +893,7 @@ export class WorldScene extends Phaser.Scene {
         target:
           remote === undefined ? null : { col: Math.round(remote.x), row: Math.round(remote.y) },
         targetInPrivateArea: (this.remoteAreas.get(state.targetId) ?? '') !== '',
+        targetAreaId: this.remoteAreas.get(state.targetId) ?? '',
         moving: movement.hasRoute || movement.isStepping,
         now,
         cancel: this.followCancel,
@@ -906,6 +907,16 @@ export class WorldScene extends Phaser.Scene {
     } else if (outcome.type === 'hold') {
       this.follow = outcome.state;
       movement.cancelRoute(now);
+    } else if (outcome.type === 'door') {
+      // The target is in a private room: walk to its door and offer a Knock (Req 58.10).
+      this.follow = null;
+      if (outcome.route.length === 0) movement.cancelRoute(now);
+      else movement.click(outcome.goal, now);
+      bus.emit('follow:door', {
+        name: this.names.get(state.targetId) ?? 'that User',
+        areaId: outcome.areaId,
+      });
+      bus.emit('follow:state', { userId: null });
     } else if (outcome.type === 'stopped') {
       this.follow = null;
       movement.cancelRoute(now);

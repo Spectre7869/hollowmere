@@ -125,6 +125,11 @@ export interface ClientEvents {
   'follow:stop': Record<string, never>;
   /** Follow started or ended; `userId` is the followed User, or null when none. */
   'follow:state': { userId: string | null };
+  /**
+   * Follow ended because the followed User `name` is in the Private_Area `areaId`, and the
+   * local Avatar is walking to its door (Req 58.10). The chat center shows a Knock letter.
+   */
+  'follow:door': { name: string; areaId: string };
   /** A message for the World notice (Req 22.7). */
   'world:notice': { message: string };
   /** The local User picked a Status in the Status selector; sent as a `status` message (Req 21.2). */

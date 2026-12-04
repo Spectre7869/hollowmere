@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { GameMap } from '@hollowmere/shared';
 import {
+  chooseDoorGoal,
   chooseFollowGoal,
+  chooseNearestReachable,
   FOLLOW_MIN_INTERVAL_MS,
   FOLLOW_REROUTE_MS,
   followStopMessage,
@@ -137,11 +139,6 @@ describe('updateFollow', () => {
     ['cancelled', { cancel: true }, 'Follow cancelled.'],
     ['target-left', { target: null }, 'Follow stopped: Bo left the Space.'],
     ['private-area', { targetInPrivateArea: true }, 'Follow stopped: Bo entered a private room.'],
-    [
-      'no-route',
-      { map: mapWith([6, 7]) },
-      'Follow stopped: there is no route to a Tile next to Bo.',
-    ],
   ] as const)('stops with reason %s', (reason, over, message) => {
     const o = updateFollow(startFollow('b'), input(over), 'Bo');
     expect(o).toEqual({ type: 'stopped', reason, message });
@@ -224,5 +221,86 @@ describe('Follow with the Movement_Controller', () => {
     walk(mc2, 100, STEP_MS * 3);
     expect(mc2.currentTile).toEqual(tile(1));
     expect(mc2.isStepping).toBe(false);
+  });
+});
+
+describe('Follow to the nearest reachable Tile (Req 58.9)', () => {
+  // Wall columns 6 and 7 cut the target at column 8 off from the local Avatar.
+  const walled = mapWith([6, 7]);
+
+  it('walks to the reachable Tile nearest the target instead of stopping', () => {
+    const o = route(updateFollow(startFollow('b'), input({ map: walled }), 'Bo'));
+    expect(o.goal).toEqual(tile(5));
+    expect(o.route.at(-1)).toEqual(tile(5));
+    expect(o.state.routed).toBe(true);
+  });
+
+  it('holds, still Following, once it is as close as the Map allows', () => {
+    const o = updateFollow(
+      { ...startFollow('b'), routed: true, computedFor: tile(8) },
+      input({ map: walled, local: tile(5) }),
+      'Bo',
+    );
+    expect(o.type).toBe('hold');
+    if (o.type === 'hold') {
+      expect(o.state.routed).toBe(false);
+      expect(o.state.computedFor).toEqual(tile(8));
+    }
+  });
+
+  it('finds the nearest reachable Tile, preferring the shorter route on ties', () => {
+    expect(chooseNearestReachable(walled, tile(0), tile(8)).goal).toEqual(tile(5));
+    // Already there: an empty route.
+    expect(chooseNearestReachable(walled, tile(5), tile(8))).toEqual({ goal: tile(5), route: [] });
+    // Open map: the target Tile itself.
+    expect(chooseNearestReachable(map, tile(0), tile(8)).goal).toEqual(tile(8));
+  });
+});
+
+describe('Follow to a Private_Area door (Req 58.10)', () => {
+  const withRoom = (walls: number[] = []): GameMap => ({
+    ...mapWith(walls),
+    areas: [{ name: 'Focus Room', type: 'private', col: 9, row: 0, w: 3, h: 5 }],
+  });
+
+  it('ends Follow with a walk to the nearest reachable Door_Tile', () => {
+    const o = updateFollow(
+      startFollow('b'),
+      input({
+        map: withRoom(),
+        target: tile(10),
+        targetInPrivateArea: true,
+        targetAreaId: 'Focus Room',
+      }),
+      'Bo',
+    );
+    expect(o.type).toBe('door');
+    if (o.type === 'door') {
+      expect(o.areaId).toBe('Focus Room');
+      expect(o.goal).toEqual(tile(8));
+      expect(o.route.at(-1)).toEqual(tile(8));
+    }
+  });
+
+  it('gives an empty route when already on the door', () => {
+    expect(chooseDoorGoal(withRoom(), tile(8), 'Focus Room')).toEqual({
+      goal: tile(8),
+      route: [],
+    });
+  });
+
+  it('stops as before when no door can be reached or the Area is unknown', () => {
+    const blocked = updateFollow(
+      startFollow('b'),
+      input({
+        map: withRoom([6, 7]),
+        target: tile(10),
+        targetInPrivateArea: true,
+        targetAreaId: 'Focus Room',
+      }),
+      'Bo',
+    );
+    expect(blocked).toMatchObject({ type: 'stopped', reason: 'private-area' });
+    expect(chooseDoorGoal(withRoom(), tile(0), 'Nowhere')).toBeNull();
   });
 });

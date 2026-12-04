@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { AppNotification } from '@hollowmere/shared';
 import {
+  KNOCK_LETTER_LABEL,
   maxLetters,
   NotificationLettersView,
   RING_DISMISS_LABEL,
@@ -71,5 +72,24 @@ describe('letter limit on touch-only devices (Req 58.5)', () => {
     expect(touch).toContain('Letter b');
     expect(touch).not.toContain('Letter c');
     expect(render(letters).match(/notice-letter__item/g)).toHaveLength(3);
+  });
+});
+
+describe('Knock letter (Req 58.10)', () => {
+  it('shows the offer with one Knock seal and a dismiss control', () => {
+    const html = render([
+      {
+        id: 'knock-offer:1',
+        kind: 'knock',
+        text: 'Bo is in The Library. Knock?',
+        action: { type: 'knock', areaId: 'The Library' },
+        createdAt: 0,
+        shownAt: 0,
+      },
+    ]);
+    expect(html).toContain('<span>Bo is in The Library. Knock?</span>');
+    expect(html.match(/class="wax-seal-button"/g)).toHaveLength(1);
+    expect(html).toContain(`data-action="knock">${KNOCK_LETTER_LABEL}</button>`);
+    expect(html).toContain(`data-action="dismiss">${RING_DISMISS_LABEL}</button>`);
   });
 });

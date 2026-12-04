@@ -274,6 +274,22 @@ describe('ChatCenter quick-interaction letters (Req 44.1, 45.3, 45.4, 46.2, 46.5
     expect(shown(center)).toEqual([]);
   });
 
+  it('offers a Knock when Follow stops at a private room, and sends it (Req 58.10)', () => {
+    const { bus, center } = setup();
+    const knocks: string[] = [];
+    bus.on('knock:send', ({ areaId }) => knocks.push(areaId));
+    bus.emit('follow:door', { name: 'Bo', areaId: 'The Library' });
+    const letter = center.getSnapshot().notifications.visible[0]!;
+    expect(letter).toMatchObject({
+      kind: 'knock',
+      text: 'Bo is in The Library. Knock?',
+      action: { type: 'knock', areaId: 'The Library' },
+    });
+    center.goNotification(letter.id);
+    expect(knocks).toEqual(['The Library']);
+    expect(center.getSnapshot().notifications.visible).toEqual([]);
+  });
+
   it('emits ring:go for the ringer and dismisses the letter on Go', () => {
     const { bus, center } = setup();
     const goes: string[] = [];

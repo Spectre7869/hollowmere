@@ -19,6 +19,7 @@
  */
 import {
   INITIAL_NOTIFICATIONS,
+  knockOfferText,
   nextNotificationDeadline,
   reduceNotifications,
   type AppNotification,
@@ -161,6 +162,15 @@ export class ChatCenter {
       bus.on('action:denied', (e) => this.pushNotice(e.message)),
       // Quick interactions (Req 44.1, 45.3, 45.4, 46.2).
       bus.on('wave:received', (e) => this.pushNotice(waveLetterText(e.fromName))),
+      // Follow stopped at a private room's door: offer a Knock (Req 58.10).
+      bus.on('follow:door', (e) =>
+        this.pushNotification({
+          id: `knock-offer:${++this.nextNoticeId}`,
+          kind: 'knock',
+          text: knockOfferText(e.name, e.areaId),
+          action: { type: 'knock', areaId: e.areaId },
+        }),
+      ),
       bus.on('knock:heard', (e) => this.pushNotice(knockLetterText(e.name, e.areaId))),
       bus.on('knock:result', (e) => this.pushNotice(knockResultText(e.areaId, e.delivered))),
       bus.on('ring:received', (e) =>
@@ -332,11 +342,19 @@ export class ChatCenter {
 
   /**
    * "Go" on a Ring_Letter (Req 46.6): dismisses the letter, then emits `ring:go` for the
-   * ringer so the Movement_Controller walks there. Any other letter is left alone.
+   * ringer so the Movement_Controller walks there. "Knock" on a Knock letter dismisses it
+   * and emits `knock:send` (Req 58.10). Any other letter is left alone.
    */
   goNotification(id: string): void {
     const { visible, queued } = this.snapshot.notifications;
     const n = [...visible, ...queued].find((v) => v.id === id);
+    // A Knock letter's button sends the existing Knock (Req 45.2, 58.10).
+    if (n?.kind === 'knock' && n.action?.type === 'knock') {
+      const areaId = n.action.areaId;
+      this.dismissNotification(id);
+      this.options.bus.emit('knock:send', { areaId });
+      return;
+    }
     if (n?.kind !== 'ring' || n.action?.type !== 'go') return;
     const userId = n.action.userId;
     this.dismissNotification(id);

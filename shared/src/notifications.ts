@@ -30,14 +30,17 @@ export const RING_LETTER_LIFETIME_MS = 30000;
 
 export interface AppNotification {
   id: string;
-  kind: 'generic' | 'dm' | 'ring';
+  kind: 'generic' | 'dm' | 'ring' | 'knock';
   text: string;
   /** DM letters only. */
   senderId?: string;
   senderName?: string;
   unread?: number;
-  /** Ring letters only: the "Go" button walks to `userId`. */
-  action?: { type: 'go'; userId: string };
+  /**
+   * Ring letters: the "Go" button walks to `userId`. Knock letters (Req 58.10): the
+   * "Knock" button knocks on the Private_Area `areaId`.
+   */
+  action?: { type: 'go'; userId: string } | { type: 'knock'; areaId: string };
   /** How long it stays visible; defaults to `NOTIFICATION_LIFETIME_MS`. */
   lifetimeMs?: number;
   createdAt: number;
@@ -72,6 +75,11 @@ export function dmLetterId(senderId: string, now: number): string {
 /** The text of a DM letter: the sender's name and the unread count (Req 20.6). */
 export function dmLetterText(senderName: string, unread: number): string {
   return `${senderName}: ${unread} unread direct ${unread === 1 ? 'message' : 'messages'}`;
+}
+
+/** The text of the letter shown when Follow stops at a Private_Area's door (Req 58.10). */
+export function knockOfferText(name: string, areaName: string): string {
+  return `${name} is in ${areaName}. Knock?`;
 }
 
 /** The id of the Ring_Letter created for `fromId` at `now`. */
@@ -114,7 +122,7 @@ const isLetterFrom = (senderId: string) => (n: AppNotification) =>
   n.kind === 'dm' && n.senderId === senderId;
 
 const isRingFrom = (fromId: string) => (n: AppNotification) =>
-  n.kind === 'ring' && n.action?.userId === fromId;
+  n.kind === 'ring' && n.action?.type === 'go' && n.action.userId === fromId;
 
 export function reduceNotifications(
   s: NotificationQueueState,
