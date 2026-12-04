@@ -70,7 +70,7 @@ describe('meaning colors', () => {
    * CSS cannot import the module, so the stylesheet's uses are limited to the known rules:
    * the Active_Speaker frame glow (candle orange), environment scenery in the lantern
    * loader (candle colors), and system or interactive state in cyan (the whiteboard syncing
-   * notice and the "on" state of the settings switch).
+   * notice and the "on" state of the settings switch and of the Lights On icon button).
    */
   it('uses the meaning color variables in styles.css only in the allowed rules', () => {
     const allowed = [
@@ -78,6 +78,7 @@ describe('meaning colors', () => {
       /^\.portrait-frame--speaking$/,
       /^\.whiteboard-panel__syncing$/,
       /^\.settings-switch__button\[aria-checked='true'\]$/,
+      /^\.lights-on-icon\[aria-pressed='true'\]$/,
     ];
     const lines = readFileSync(join(SRC, 'styles.css'), 'utf8').split(/\r?\n/);
     const uses =

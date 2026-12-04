@@ -46,6 +46,7 @@ import { SpaceNameLabel } from './ui/SpaceNameLabel';
 import { PostcardButton } from './ui/Postcard';
 import { PhoneMenu } from './ui/PhoneMenu';
 import { ShortcutsCard } from './ui/ShortcutsCard';
+import { WispHost } from './ui/WispPanel';
 import { shortcutFor, type ShortcutAction } from './ui/shortcuts';
 import { attachTrickOrTreat } from './trick-or-treat';
 import { attachFortunes } from './game/fortune';
@@ -265,8 +266,8 @@ function WorldScreen({
     <div className="world-screen">
       <div ref={host} className="game-canvas" data-testid="game-canvas" />
       <div ref={audioHost} className="media-audio" aria-hidden="true" />
-      {/* Touch-only devices: the on-screen Joystick above the toolbar (Req 57.1, 58.2). */}
-      <Joystick bus={bus} />
+      {/* Touch-only devices in Joystick mode: the floating Joystick (Req 62.1). */}
+      <Joystick bus={bus} surface={host} />
       {controller !== null && (
         <MediaControls media={controller}>
           <StatusSelector bus={bus} />
@@ -341,6 +342,14 @@ function WorldScreen({
       <Tutorial bus={bus} peopleOpen={peopleOpen} media={controller} />
       <LinkPanelHost bus={bus} />
       {shortcutsOpen && <ShortcutsCard onClose={() => setShortcutsOpen(false)} />}
+      {/* Wisp's dialogue at the front desk (Req 63.3, 63.4). */}
+      <WispHost
+        bus={bus}
+        name={localName}
+        onOpenPeople={() => {
+          if (!peopleOpen) togglePeople();
+        }}
+      />
       <WhiteboardHost bus={bus} />
       <SpaceNameLabel />
     </div>

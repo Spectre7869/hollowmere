@@ -2,7 +2,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { err, type AvatarConfig } from '@hollowmere/shared';
 import { offlineAvatarAssets } from '../avatar/test-catalog';
-import { AvatarCustomizer, AvatarCustomizerView, NAME_RULE_TEXT } from './AvatarCustomizer';
+import {
+  AvatarCustomizer,
+  AvatarCustomizerView,
+  NAME_RULE_TEXT,
+  SUMMONING_STEP,
+} from './AvatarCustomizer';
+import styles from '../styles.css?raw';
 import {
   customizerReducer,
   initialCustomizerState,
@@ -139,5 +145,29 @@ describe('AvatarCustomizer', () => {
     const html = renderView(state);
     expect(sealDisabled(html)).toBe(true);
     expect(html).toContain('Saving…');
+  });
+});
+
+describe('Summoning card footer (Req 62.4)', () => {
+  it('keeps Continue in a footer after the scrolling body, with the step label', () => {
+    const html = renderScreen({ displayName: 'Ada', avatarConfig: null });
+    const body = html.indexOf('class="customizer arrival-card__body"');
+    const footer = html.indexOf('class="arrival-card__footer"');
+    expect(body).toBeGreaterThan(0);
+    expect(footer).toBeGreaterThan(body);
+    expect(html.slice(footer)).toMatch(/class="wax-seal-button"[\s\S]*<span>Continue<\/span>/);
+    expect(html.slice(0, footer)).not.toContain('<span>Continue</span>');
+    expect(SUMMONING_STEP).toBe('1 of 2');
+    expect(html).toContain(`<span class="panel-header__step">${SUMMONING_STEP}</span>`);
+  });
+
+  it('scrolls the body while the footer stays in view above the safe area', () => {
+    expect(/\.arrival-card__body \{[^}]*\}/.exec(styles)?.[0]).toMatch(/overflow-y: auto/);
+    const footer = /\.arrival-card__footer \{[^}]*\}/.exec(styles)?.[0] ?? '';
+    expect(footer).toMatch(/flex: none/);
+    expect(footer).toMatch(/env\(safe-area-inset-bottom, 0px\)/);
+    expect(/\.arrival-card \{[^}]*\}/.exec(styles)?.[0]).toMatch(
+      /max-height: calc\(100dvh - 220px\)/,
+    );
   });
 });

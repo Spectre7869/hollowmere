@@ -10,6 +10,7 @@ import {
   type CustomizerDeps,
 } from './ArrivalFlow';
 import styles from '../styles.css?raw';
+import { lightsOnIconLabel } from '../ui/SettingsPanel';
 import { ARRIVAL_MESSAGES } from './ArrivalMessage';
 import type { JoinedSession } from './join-api';
 
@@ -93,34 +94,42 @@ describe('ArrivalScreens', () => {
   });
 });
 
-describe('ArrivalLayout (Req 57.9)', () => {
-  it('puts the Lights On strip in its own row after the screen, not over it', () => {
+describe('ArrivalLayout (Req 57.9, 62.5)', () => {
+  it('shows a small Lights On light-bulb button that names its state', () => {
     const html = renderToStaticMarkup(
       <ArrivalLayout settings>
         <div className="arrival-screen">screen</div>
       </ArrivalLayout>,
     );
-    const screenEnd = html.indexOf('screen</div></div>');
-    expect(screenEnd).toBeGreaterThan(0);
-    expect(html.indexOf('arrival-settings')).toBeGreaterThan(screenEnd);
-    expect(html).toContain('Lights On Mode');
-  });
-
-  it('shows no strip on the World screen', () => {
-    const html = renderToStaticMarkup(<ArrivalLayout settings={false}>world</ArrivalLayout>);
+    expect(html).toContain('class="haunted-button lights-on-icon"');
+    expect(html).toContain('aria-label="Lights On Mode: Off"');
+    expect(html).toContain('aria-pressed="false"');
     expect(html).not.toContain('arrival-settings');
+    expect(lightsOnIconLabel(true)).toBe('Lights On Mode: On');
   });
 
-  it('lays the strip out in flow, and the screen scrolls instead of running under it', () => {
-    const strip = /\.arrival-settings \{[^}]*\}/.exec(styles)?.[0] ?? '';
-    expect(strip).not.toMatch(/position: (fixed|absolute)/);
+  it('shows no button on the World screen', () => {
+    const html = renderToStaticMarkup(<ArrivalLayout settings={false}>world</ArrivalLayout>);
+    expect(html).not.toContain('lights-on-icon');
+  });
+
+  it('puts the 44x44 button top-right and starts the screen below it, scrolling', () => {
+    const button = /\.lights-on-icon \{[^}]*\}/.exec(styles)?.[0] ?? '';
+    expect(button).toMatch(/position: fixed/);
+    expect(button).toMatch(/top: calc\(8px \+ env\(safe-area-inset-top, 0px\)\)/);
+    expect(button).toMatch(/right: calc\(8px \+ env\(safe-area-inset-right, 0px\)\)/);
+    expect(button).toMatch(/width: 44px/);
+    expect(button).toMatch(/height: 44px/);
+    expect(styles).toMatch(
+      /\.arrival-layout \.arrival-screen \{\s*padding-top: calc\(60px \+ env\(safe-area-inset-top, 0px\)\);/,
+    );
     const screen = /\.arrival-screen \{[^}]*\}/.exec(styles)?.[0] ?? '';
     expect(screen).toMatch(/overflow-y: auto/);
   });
 });
 
 describe('arrival headcount line (Req 61.8)', () => {
-  it('shows the line above the Lights On strip', () => {
+  it('shows the line under the screen', () => {
     const html = renderToStaticMarkup(
       <ArrivalLayout settings headcount="3 spirits are haunting the office right now">
         <div className="arrival-screen">screen</div>
@@ -128,7 +137,6 @@ describe('arrival headcount line (Req 61.8)', () => {
     );
     const line = html.indexOf('3 spirits are haunting the office right now');
     expect(line).toBeGreaterThan(html.indexOf('screen</div>'));
-    expect(line).toBeLessThan(html.indexOf('arrival-settings'));
     expect(html).toContain('class="arrival-headcount"');
   });
 

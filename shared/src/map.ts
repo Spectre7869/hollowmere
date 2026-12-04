@@ -23,9 +23,10 @@ export type LayerName = (typeof LAYER_NAMES)[number];
 
 /**
  * `fortune` is the crystal ball (Req 61.1); the client places one in the Séance Conference
- * Room when the Map_File has none.
+ * Room when the Map_File has none. `wisp` is the front-desk ghost (Req 63.2), placed by the
+ * client in the Lobby.
  */
-export const MAP_OBJECT_TYPES = ['bookshelf', 'chalkboard', 'fortune'] as const;
+export const MAP_OBJECT_TYPES = ['bookshelf', 'chalkboard', 'fortune', 'wisp'] as const;
 export type MapObjectType = (typeof MAP_OBJECT_TYPES)[number];
 
 export const AREA_TYPES = ['private', 'spawn', 'public'] as const;

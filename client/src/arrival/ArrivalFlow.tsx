@@ -13,7 +13,7 @@ import type { MediaSelection } from './mirror-state';
 import { saveProfile, type SaveProfile } from './profile-api';
 import { SeanceMirror } from './SeanceMirror';
 import { loadSpaceAssets } from './space-assets';
-import { LightsOnSwitch } from '../ui/SettingsPanel';
+import { LightsOnIconButton } from '../ui/SettingsPanel';
 
 export interface ArrivalActions {
   retry(): void;
@@ -68,9 +68,10 @@ export function ArrivalScreens({
 }
 
 /**
- * The arrival screen above, then the Lights On strip in its own row below it (Req 27.1,
- * 57.9). The strip is part of the layout, not laid over the screen, so it never covers the
- * Avatar_Customizer's options. The World screen has no strip; Settings holds the switch.
+ * The arrival screen, the headcount line under it (Req 61.8), and the small Lights On
+ * light-bulb button in the page's top-right corner (Req 27.1, 62.5). The arrival screen
+ * starts below the button, so it never covers a card. The World screen has neither;
+ * Settings holds the Lights On switch there.
  */
 export function ArrivalLayout({
   settings,
@@ -90,11 +91,7 @@ export function ArrivalLayout({
           {headcount}
         </p>
       )}
-      {settings && (
-        <div className="arrival-settings">
-          <LightsOnSwitch />
-        </div>
-      )}
+      {settings && <LightsOnIconButton />}
     </div>
   );
 }

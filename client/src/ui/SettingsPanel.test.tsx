@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
   createGhostBuddy,
-  createJoystickPosition,
   createViewSetting,
   MovementSettingStore,
   SettingsStore,
@@ -15,9 +14,9 @@ import {
   GHOST_BUDDY_LABEL,
   GhostBuddyRow,
   HELP_GROUP_TITLE,
-  JOYSTICK_POSITION_LABEL,
   JOYSTICK_SIZE_LABEL,
-  JoystickSettingRows,
+  MOVEMENT_LABEL,
+  MovementSettingRows,
   LightsOnSwitch,
   MOVEMENT_GROUP_TITLE,
   MovementSettingsGroup,
@@ -53,45 +52,30 @@ describe('SettingsPanel (Req 27.1)', () => {
   });
 });
 
-describe('Joystick settings (Req 58.1)', () => {
+describe('Movement settings (Req 62.1)', () => {
   const store = (value: string | null) =>
     new MovementSettingStore({ getItem: () => value, setItem: () => {} });
-  const position = (value: string | null) =>
-    createJoystickPosition({ getItem: () => value, setItem: () => {} });
 
-  it('shows a Joystick On / Off switch and the position choice, Right by default', () => {
-    const html = renderToStaticMarkup(
-      <JoystickSettingRows store={store(null)} position={position(null)} touchOnly />,
-    );
-    expect(html).toMatch(/role="switch"[^>]*aria-checked="true">Joystick: On</);
-    expect(html).toContain(JOYSTICK_POSITION_LABEL);
-    expect(html).toMatch(/data-value="left" aria-checked="false">Left</);
-    expect(html).toMatch(/data-value="middle" aria-checked="false">Middle</);
-    expect(html).toMatch(/data-value="right" aria-checked="true">Right</);
-    expect(html).not.toContain('Tap to move always works.');
+  it('offers Movement: Joystick / Tap to move, Joystick by default, and the size', () => {
+    const html = renderToStaticMarkup(<MovementSettingRows store={store(null)} touchOnly />);
+    expect(html).toContain(`>${MOVEMENT_LABEL}<`);
+    expect(html).toMatch(/data-value="joystick" aria-checked="true">Joystick</);
+    expect(html).toMatch(/data-value="tap" aria-checked="false">Tap to move</);
+    expect(html).toContain(JOYSTICK_SIZE_LABEL);
+    expect(html).not.toContain('Joystick position');
+    expect(html).not.toContain('Joystick: On');
   });
 
-  it('shows Off when tap to move only is saved, and the saved position', () => {
-    const html = renderToStaticMarkup(
-      <JoystickSettingRows store={store('tap')} position={position('left')} touchOnly />,
-    );
-    expect(html).toMatch(/aria-checked="false">Joystick: Off</);
-    expect(html).toMatch(/data-value="left" aria-checked="true"/);
-  });
-
-  it('switches between the Joystick and tap to move only', () => {
-    const s = store(null);
-    s.set('tap');
-    expect(s.getSnapshot()).toBe('tap');
-    s.set('joystick');
-    expect(s.getSnapshot()).toBe('joystick');
+  it('checks Tap to move when it is saved, also from the old Off value', () => {
+    for (const saved of ['tap', 'off']) {
+      const html = renderToStaticMarkup(<MovementSettingRows store={store(saved)} touchOnly />);
+      expect(html).toMatch(/data-value="tap" aria-checked="true"/);
+    }
   });
 
   it('is hidden on mouse and keyboard devices', () => {
     expect(
-      renderToStaticMarkup(
-        <JoystickSettingRows store={store(null)} position={position(null)} touchOnly={false} />,
-      ),
+      renderToStaticMarkup(<MovementSettingRows store={store(null)} touchOnly={false} />),
     ).toBe('');
   });
 });
@@ -108,7 +92,6 @@ describe('View setting row (Req 58.6, 60.6)', () => {
 });
 
 describe('grouped Settings panel (Req 58.12)', () => {
-  const position = createJoystickPosition(null);
   const panel = (touchOnly: boolean) =>
     renderToStaticMarkup(
       <SettingsPanel
@@ -118,11 +101,7 @@ describe('grouped Settings panel (Req 58.12)', () => {
       >
         {touchOnly && (
           <SettingsGroup title={MOVEMENT_GROUP_TITLE}>
-            <JoystickSettingRows
-              store={new MovementSettingStore(null)}
-              position={position}
-              touchOnly
-            />
+            <MovementSettingRows store={new MovementSettingStore(null)} touchOnly />
           </SettingsGroup>
         )}
         <SettingsGroup title={SOUND_GROUP_TITLE}>
@@ -142,8 +121,8 @@ describe('grouped Settings panel (Req 58.12)', () => {
     const at = (text: string) => html.indexOf(text);
     expect(at('Lights On Mode')).toBeLessThan(at('>View<'));
     expect(at('>View<')).toBeLessThan(at('Movement</h2>'));
-    expect(at('Joystick: On')).toBeGreaterThan(at('Movement</h2>'));
-    expect(at('Joystick position')).toBeLessThan(at('Sound</h2>'));
+    expect(at('Tap to move')).toBeGreaterThan(at('Movement</h2>'));
+    expect(at('Joystick size')).toBeLessThan(at('Sound</h2>'));
     expect(at('Ambient sound')).toBeGreaterThan(at('Sound</h2>'));
     expect(at('UI sounds')).toBeLessThan(at('Help</h2>'));
     expect(at(SHOW_TUTORIAL_LABEL)).toBeGreaterThan(at('Help</h2>'));
@@ -180,11 +159,7 @@ describe('grouped Settings panel (Req 58.12)', () => {
 describe('Joystick size row (Req 60.5)', () => {
   it('offers Small, Medium, and Large in the Movement rows, Medium by default', () => {
     const html = renderToStaticMarkup(
-      <JoystickSettingRows
-        store={new MovementSettingStore(null)}
-        position={createJoystickPosition(null)}
-        touchOnly
-      />,
+      <MovementSettingRows store={new MovementSettingStore(null)} touchOnly />,
     );
     expect(html).toContain(JOYSTICK_SIZE_LABEL);
     expect(html).toMatch(/data-value="small" aria-checked="false">Small</);

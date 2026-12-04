@@ -249,6 +249,13 @@ export interface MirrorMessage {
   text: string;
 }
 
+/**
+ * Shown once when the camera or microphone permission is denied (Req 62.6): in-app
+ * browsers (inside chat and social apps) often block both.
+ */
+export const IN_APP_BROWSER_HINT =
+  'Opened inside another app? Open this link in Safari or Chrome to use your camera and microphone.';
+
 /** Messages for denied, pending, missing, failed, and disconnected devices (Req 4.7, 4.9, 4.10). */
 export function mirrorMessages(state: MirrorState): MirrorMessage[] {
   const out: MirrorMessage[] = [];
@@ -279,6 +286,9 @@ export function mirrorMessages(state: MirrorState): MirrorMessage[] {
     } else if (state.permission[kind] === 'pending') {
       out.push({ kind, tone: 'info', text: `Allow ${noun} access in your browser to use it.` });
     }
+  }
+  if (INPUT_KINDS.some((kind) => state.permission[kind] === 'denied')) {
+    out.push({ kind: 'camera', tone: 'info', text: IN_APP_BROWSER_HINT });
   }
   if (state.devicesListed && state.devices.speaker.length === 0) {
     out.push({

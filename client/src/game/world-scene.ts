@@ -3,6 +3,7 @@ import {
   BONE_WHITE,
   LAYER_NAMES,
   LILAC_ASH,
+  PARCHMENT,
   REACTION_ICONS,
   STATUSES,
   TILE_SIZE,
@@ -40,12 +41,23 @@ import {
   type AvatarAnimation,
 } from './movement-controller';
 import { queueImages, queueStrip } from './queue-assets';
-import { getMode } from '../mode';
+import { getMode, getTouchOnly } from '../mode';
 import { AtmosphereLayer, BATS_STRIP, BATS_TEXTURE_KEY } from './atmosphere';
 import { LOCAL_AVATAR_HIGHLIGHT } from './meaning-colors';
 import { localHighlightPixels } from './local-highlight';
 import { CANDLE_FLAME, CANDLE_FLAME_TEXTURE_KEY, flameFrame } from './speaker-flame';
-import { clientSettings, ghostBuddy, viewSetting } from '../settings';
+import { clientSettings, ghostBuddy, movementSetting, viewSetting } from '../settings';
+import { tapWalks } from './tap-move';
+import {
+  WISP_BUBBLE_TEXT,
+  WISP_ID,
+  WISP_LOOK_SERIALIZED,
+  WISP_NAME_PLATE,
+  wispBubbleBob,
+  wispMemory,
+  wispObject,
+  wispTile,
+} from './wisp';
 import { buddyPosition, buddyUnlocked, buddyVisible } from './ghost-buddy';
 import { candyHunt } from '../candy/candy-hunt';
 import { FORTUNE_IMAGE_PATH, FORTUNE_OBJECT_ID, FORTUNE_TEXTURE_KEY, withFortune } from './fortune';
@@ -71,7 +83,7 @@ import {
   type PixelRect,
 } from './avatar-effects';
 import { AvatarLabelView } from './avatar-label-view';
-import { STATUS_DOT_STYLES, statusDotTextureKey } from './avatar-labels';
+import { NAME_TAG_FONT_FAMILY, STATUS_DOT_STYLES, statusDotTextureKey } from './avatar-labels';
 import { PrivateAreaOverlay } from './private-area-overlay';
 import { renderOrder } from './render-order';
 import { isTextInputFocused } from './text-focus';
@@ -217,8 +229,12 @@ export class WorldScene extends Phaser.Scene {
   private interaction: InteractionOverlay | null = null;
   /** The object `interactionView` chose on the last update; what X opens. */
   private chosenObject: MapObject | null = null;
-  /** The Map's Interactive_Objects plus the client-side crystal ball (Req 61.1). */
+  /** The Map's Interactive_Objects plus the client-side crystal ball and Wisp (Req 61.1, 63.2). */
   private interactives: MapObject[] = [];
+  /** Wisp's Tile, or null when the Map has no Lobby (Req 63.1). */
+  private wispAt: Tile | null = null;
+  /** "Psst! Come say hi." above Wisp until the first talk (Req 63.2). */
+  private wispBubble: Phaser.GameObjects.Text | null = null;
   /** Tile and facing the choice was computed for, so it is recomputed only on change. */
   private interactionKey = '';
   /** The object whose panel is open, or null (Req 23.7: at most one). */
@@ -263,7 +279,13 @@ export class WorldScene extends Phaser.Scene {
     this.world = data.world;
     this.map = data.world.map;
     this.mapSize = mapPixelSize(this.map);
-    this.interactives = withFortune(this.map);
+    // Wisp stands by the Lobby's front desk (Req 63.1) and can be talked to (Req 63.2).
+    const tileNames = new Map(data.world.tiles.tiles.map((t) => [t.id, t.name]));
+    this.wispAt = wispTile(this.map, (id) => tileNames.get(id) ?? null);
+    this.interactives = [
+      ...withFortune(this.map),
+      ...(this.wispAt === null ? [] : [wispObject(this.wispAt)]),
+    ];
   }
 
   preload(): void {
@@ -328,6 +350,7 @@ export class WorldScene extends Phaser.Scene {
     this.reactions = new ReactionSprites(this.iconFactory(QUICK_ICON_DEPTH));
     this.knocks = new KnockIndicatorView(this.map, this.iconFactory(KNOCK_DEPTH));
     this.bindCandies();
+    this.addWisp();
     this.drawFortuneBall();
     this.interaction = new InteractionOverlay(
       this,
@@ -361,6 +384,7 @@ export class WorldScene extends Phaser.Scene {
     this.updateQuickIcons(now);
     this.candies?.update(now, clientSettings.getSnapshot().lightsOnMode);
     this.updateBuddy(now);
+    this.updateWisp(now);
     this.privateOverlay?.update(this.localAreaId, clientSettings.getSnapshot().lightsOnMode, now);
     this.updateCamera();
     this.atmosphere?.update(now, this.cameraView, clientSettings.getSnapshot().lightsOnMode);
@@ -428,6 +452,55 @@ export class WorldScene extends Phaser.Scene {
     const lightsOn = clientSettings.getSnapshot().lightsOnMode;
     const p = buddyPosition(local.x, local.y, movement.facingDirection, now, lightsOn);
     this.buddy.setPosition(p.x, p.y).setVisible(true);
+  }
+
+  /**
+   * Adds Wisp as a fixed Avatar on her Tile (Req 63.1): the bedsheet ghost in a teal robe,
+   * idle and facing down, with a gold name plate. She is never in the remote table, so she
+   * never moves, and nothing about her is sent to the server.
+   */
+  private addWisp(): void {
+    const tile = this.wispAt;
+    if (tile === null) return;
+    const wisp = this.addAvatar(WISP_ID, tile.col * TILE_SIZE, tile.row * TILE_SIZE, LILAC_ASH, {
+      userId: WISP_ID,
+      col: tile.col,
+      row: tile.row,
+      direction: 'south',
+      status: 'available',
+      inPrivateAreaId: '',
+      name: WISP_NAME_PLATE,
+      avatarConfig: WISP_LOOK_SERIALIZED,
+      seq: 0,
+    });
+    wisp.label.setPlate(WISP_NAME_PLATE);
+    this.wispBubble = this.add
+      .text(0, 0, WISP_BUBBLE_TEXT, {
+        fontFamily: NAME_TAG_FONT_FAMILY,
+        fontSize: '7px',
+        color: VOID_BLACK,
+        backgroundColor: PARCHMENT,
+        padding: { x: 2, y: 1 },
+      })
+      .setResolution(this.cameras.main.zoom)
+      .setDepth(QUICK_ICON_DEPTH);
+  }
+
+  /** Redraws Wisp's idle pose and floats her bubble until the first talk (Req 63.1, 63.2). */
+  private updateWisp(now: number): void {
+    const wisp = this.avatars.get(WISP_ID);
+    if (wisp === undefined) return;
+    this.redraw(wisp, 'south', 'idle', 0, now);
+    const bubble = this.wispBubble;
+    if (bubble === null) return;
+    const show = !wispMemory.getSnapshot();
+    bubble.setVisible(show);
+    if (!show) return;
+    const lightsOn = clientSettings.getSnapshot().lightsOnMode;
+    bubble.setPosition(
+      Math.round(wisp.x + TILE_SIZE / 2 - bubble.width / 2),
+      wisp.y - 30 + wispBubbleBob(now, lightsOn),
+    );
   }
 
   /** Draws the client-side crystal ball on its table Tile (Req 61.1). */
@@ -864,7 +937,19 @@ export class WorldScene extends Phaser.Scene {
       if (hintZone !== undefined && over.includes(hintZone)) return;
       // Screen → world through the camera, so scroll and zoom are respected.
       const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
-      movement.click(pointerToTile(world.x, world.y), performance.now());
+      const tile = pointerToTile(world.x, world.y);
+      // In Joystick mode a finger on the World drives the floating Joystick (Req 62.1).
+      const walks = tapWalks({
+        touchOnly: getTouchOnly(),
+        mode: movementSetting.getSnapshot(),
+        wasTouch: pointer.wasTouch,
+        tile,
+        objects: this.interactives,
+        avatarTiles: [...this.avatars.values()]
+          .filter((a) => a.id !== this.localAvatarId)
+          .map((a) => pointerToTile(a.x + TILE_SIZE / 2, a.y + TILE_SIZE / 2)),
+      });
+      if (walks) movement.click(tile, performance.now());
     };
     this.input.on(Phaser.Input.Events.POINTER_DOWN, onPointerDown);
 
@@ -1210,6 +1295,7 @@ export class WorldScene extends Phaser.Scene {
         avatar.label.setResolution(zoom);
       }
       this.interaction?.setResolution(zoom);
+      this.wispBubble?.setResolution(zoom);
     }
     const local = this.localAvatarId === null ? undefined : this.avatars.get(this.localAvatarId);
     const center = local

@@ -21,7 +21,7 @@ const mem = (initial: Record<string, string> = {}) => {
 
 describe('tutorial cards (Req 58.11)', () => {
   it('words the walk card for the Joystick, tap to move, or the keyboard', () => {
-    expect(walkCardText(true, true)).toBe('Drag the joystick to walk');
+    expect(walkCardText(true, true)).toBe('Touch and drag anywhere to walk');
     expect(walkCardText(false, true)).toBe('Tap the floor to walk');
     expect(walkCardText(false, false)).toBe('Walk with WASD or arrow keys');
     expect(cardText('people', false, false)).toBe(PEOPLE_CARD_TEXT);

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createEventBus, type ClientEvents, type JoystickKey } from '../bus';
-import { JOYSTICK_DEAD_ZONE, JoystickDriver, joystickKey, knobOffset } from './joystick-state';
+import {
+  floatingBase,
+  JOYSTICK_DEAD_ZONE,
+  JoystickDriver,
+  joystickKey,
+  knobOffset,
+} from './joystick-state';
 
 describe('joystickKey (Req 57.3)', () => {
   it('holds no key inside the 25% dead zone', () => {
@@ -94,5 +100,12 @@ describe('JoystickDriver (Req 57.3, 57.4)', () => {
       { key: 'ArrowDown', pressed: true },
       { key: 'ArrowDown', pressed: false },
     ]);
+  });
+});
+
+describe('floatingBase (Req 62.1)', () => {
+  it('centers the base under the finger', () => {
+    expect(floatingBase(200, 500, 120)).toEqual({ left: 140, top: 440 });
+    expect(floatingBase(50.4, 60.6, 96)).toEqual({ left: 2, top: 13 });
   });
 });
