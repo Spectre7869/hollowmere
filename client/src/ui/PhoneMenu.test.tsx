@@ -14,7 +14,7 @@ describe('PhoneMenu (Req 60.3)', () => {
 
   it('draws one large tile per control', () => {
     const html = renderToStaticMarkup(
-      <PhoneMenuSheetView tiles={MENU_TILES.slice(0, 3)} onPick={() => {}} />,
+      <PhoneMenuSheetView tiles={MENU_TILES.slice(0, 3)} onPick={() => {}} onClose={() => {}} />,
     );
     expect(html).toContain('class="menu-sheet"');
     expect(html.match(/class="haunted-button menu-sheet__tile"/g)).toHaveLength(3);
