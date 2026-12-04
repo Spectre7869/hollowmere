@@ -370,6 +370,30 @@ describe('MediaController calls', () => {
     expect(notices).toEqual([MEDIA_UNAVAILABLE_MESSAGE]);
   });
 
+  it('shows no connection-failed frame while media is unavailable, and again once back (Req 57.12, 57.13)', async () => {
+    const { bus, adapter, controller, at } = setUp();
+    adapter.connectWorks = false;
+    adapter.peers.set('a', peer('a', false));
+    bus.emit('media:peers', { peers: ['a'] });
+    bus.emit('media:token', { token: 'jwt', room: 'space-1' });
+    for (let t = 0; t <= CONNECT_TIMEOUT_MS + RETRY_GIVE_UP_MS; t += 100) {
+      at(t);
+      await flush();
+    }
+    expect(controller.getSnapshot().availability).toBe('unavailable');
+    expect(controller.getSnapshot().peers[0]).toMatchObject({ connected: false, failed: false });
+    expect(portraitFrames(controller.getSnapshot().peers)).toEqual([]);
+    // Media comes back while the call to 'a' still fails: the indicator shows again.
+    adapter.connectWorks = true;
+    bus.emit('media:token', { token: 'jwt-2', room: 'space-1' });
+    for (let t = 20_000; t <= 21_000; t += 100) {
+      at(t);
+      await flush();
+    }
+    expect(controller.getSnapshot().availability).toBe('connected');
+    expect(controller.getSnapshot().peers[0]).toMatchObject({ connected: false, failed: true });
+  });
+
   it('shows the notice when no LiveKit URL is configured', () => {
     const { bus, notices } = setUp(SELECTION, null);
     bus.emit('media:token', { token: 'jwt', room: 'space-1' });

@@ -1215,7 +1215,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Add or run a server integration test that walks one Space through: a Guest joins, the Owner promotes the Guest to Member, the Member claims a desk and arrives there on the next join, shares a screen to a neighbor, waves, reacts, posts in a channel with a thread reply and a Reaction, is kicked, rejoins, is banned, and is denied at the next join; assert every step with the memory stores and fake gateway
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 27. Kiroween polish (Kiro Web)
+- [x] 27. Kiroween polish (Kiro Web)
 
   - Task 27 comes after task 26 and keeps every earlier number unchanged. It adds no assets: it reuses the existing icons, the haunted chrome styles, and the Hollowmere_Palette, so `npm run assets` is not needed. Its sub-tasks run in order (27.1, 27.2, 27.3) because 27.2 and 27.3 edit `styles.css` and the toolbar files that 27.1 touches
 
@@ -1234,7 +1234,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write unit tests for the outside-tap rule, the toolbar labels, and the stylesheet rules
     - _Requirements: 57.7, 57.8, 57.9, 57.10, 33.1_
 
-  - [ ] 27.3 Media-off display
+  - [x] 27.3 Media-off display
     - In `MediaControls.tsx`, show the off icon and "Off" and disable the microphone and camera buttons while the media availability is `unavailable`
     - In `media-controller.ts`, report no failed peers while the availability is `unavailable`, so the Portrait_Bar shows no "Connection failed" card
     - Write unit tests for the buttons and for the snapshot
