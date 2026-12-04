@@ -40,6 +40,7 @@ import { AreaBannerHost } from './ui/AreaBanner';
 import { Tutorial } from './ui/Tutorial';
 import { CandyChip, CandyHuntHost } from './ui/CandyHunt';
 import { PostcardButton } from './ui/Postcard';
+import { PhoneMenu } from './ui/PhoneMenu';
 import { attachTrickOrTreat } from './trick-or-treat';
 import { candyHunt } from './candy/candy-hunt';
 import { clientSettings } from './settings';
@@ -261,6 +262,8 @@ function WorldScreen({
           <PeopleButton open={peopleOpen} onToggle={togglePeople} />
           {showMembers && <MembersButton open={membersOpen} onToggle={toggleMembers} />}
           {chat !== null && <ChatButton chat={chat} />}
+          {/* Touch-only devices: everything else is in the Menu (Req 60.3). */}
+          <PhoneMenu />
         </MediaControls>
       )}
       {chat !== null && people !== null && (

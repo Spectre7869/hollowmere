@@ -2569,7 +2569,7 @@ html[data-mode='basic'] .door-knock {
     transform: none;
   }
 
-  :root .media-controls > :not(.media-devices, .settings-panel) {
+  :root .media-controls > :not(.media-devices, .settings-panel, .menu-sheet) {
     flex: 0 1 44px;
     min-width: 28px;
   }
@@ -2801,4 +2801,77 @@ html[data-mode='basic'] .tutorial-card__skip {
 
 .postcard-panel__actions a.haunted-button {
   text-decoration: none;
+}
+
+/*
+ * One menu on phones (Req 60.3): on touch-only devices the toolbar keeps Microphone,
+ * Camera, Reactions, and Chat, plus Menu. The other controls stay in the page, hidden, and
+ * the Menu's tiles press them; a Status menu that one opens still shows.
+ */
+html[data-touch-only='true'] .media-controls [data-menu-item] {
+  display: none;
+}
+
+html[data-touch-only='true'] .media-controls .status-selector:not(:has(.status-selector__menu)) {
+  display: none;
+}
+
+.phone-menu__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 24px;
+  line-height: 1;
+}
+
+/* The sheet sits directly above the toolbar, across its width, with large tiles. */
+.menu-sheet {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  max-height: calc(100vh - 120px);
+  max-height: calc(100dvh - 120px);
+  padding: 12px;
+  overflow-y: auto;
+  border: 3px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  box-shadow:
+    inset 1px 1px 0 var(--hm-oak-brown),
+    inset 0 0 12px rgb(var(--hm-parchment-shadow-rgb) / 70%);
+}
+
+.menu-sheet__title {
+  margin: 0 0 8px;
+  color: var(--hm-rot-wood-dark);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.menu-sheet__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-sheet__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 80px;
+  padding: 8px 4px;
+  font-size: 16px;
 }

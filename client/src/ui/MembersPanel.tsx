@@ -393,6 +393,7 @@ export function MembersButton({ open, onToggle }: { open: boolean; onToggle(): v
     <button
       type="button"
       className="haunted-button media-controls__toggle members-button"
+      data-menu-item="members"
       aria-expanded={open}
       aria-label="Members"
       title="Members"

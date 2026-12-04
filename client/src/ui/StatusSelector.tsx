@@ -143,6 +143,7 @@ export function StatusSelectorView({
         ref={button}
         type="button"
         className="haunted-button media-controls__toggle status-selector__button"
+        data-menu-item="status"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}

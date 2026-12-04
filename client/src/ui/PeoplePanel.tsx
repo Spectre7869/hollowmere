@@ -283,6 +283,7 @@ export function PeopleButton({ open, onToggle }: { open: boolean; onToggle(): vo
     <button
       type="button"
       className="haunted-button media-controls__toggle people-button"
+      data-menu-item="people"
       aria-expanded={open}
       aria-label="People"
       title="People"

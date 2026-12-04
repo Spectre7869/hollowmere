@@ -1320,7 +1320,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write stylesheet tests in `mobile-layout.test.ts`
     - _Requirements: 60.2_
 
-  - [ ] 29.3 One menu on phones
+  - [x] 29.3 One menu on phones
     - Add `ui/PhoneMenu.tsx` (the Menu button and the sheet of tiles, which press the hidden toolbar controls through `data-menu-item`) and `ui/phone-menu-state.ts` (pure: the tiles to show); mark the toolbar controls with `data-menu-item`; in `styles.css`, hide those controls on touch-only devices
     - Write tests for the tile list, the markup, and the stylesheet rules
     - _Requirements: 60.3, 52.1, 36.1_

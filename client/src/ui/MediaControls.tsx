@@ -31,6 +31,7 @@ function ShareButton({ view, onClick }: { view: ShareControlView; onClick(): voi
     <button
       type="button"
       className="haunted-button media-controls__toggle share-control"
+      data-menu-item="share"
       data-share-state={view.state}
       aria-pressed={view.pressed}
       aria-label={view.ariaLabel}
@@ -189,6 +190,7 @@ export function MediaControlsView({
       <button
         type="button"
         className="haunted-button media-controls__toggle"
+        data-menu-item="devices"
         aria-expanded={open}
         aria-controls={panelId}
         aria-label="Devices"

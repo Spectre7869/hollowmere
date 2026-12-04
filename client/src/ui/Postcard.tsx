@@ -139,6 +139,7 @@ export function PostcardButton({ bus, name }: { bus: EventBus<ClientEvents>; nam
         ref={button}
         type="button"
         className="haunted-button media-controls__toggle postcard-button"
+        data-menu-item="postcard"
         aria-haspopup="dialog"
         aria-label={POSTCARD_BUTTON_LABEL}
         title={POSTCARD_BUTTON_LABEL}

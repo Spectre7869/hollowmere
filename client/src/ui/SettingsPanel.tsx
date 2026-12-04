@@ -285,6 +285,7 @@ export function SettingsControl({
       <button
         type="button"
         className="haunted-button media-controls__toggle"
+        data-menu-item="settings"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label="Settings"
