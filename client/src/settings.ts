@@ -104,6 +104,68 @@ export class SettingsStore {
   }
 }
 
+/**
+ * How a touch-only device moves the Avatar (Req 57.5): with the on-screen Joystick, or by
+ * tapping Tiles only. Tap-to-move works in both (Req 57.6).
+ */
+export type MovementSetting = 'joystick' | 'tap';
+
+export const DEFAULT_MOVEMENT_SETTING: MovementSetting = 'joystick';
+
+/** The localStorage key for the Movement choice. */
+export const MOVEMENT_STORAGE_KEY = 'hollowmere.movement';
+
+/** The saved Movement choice; anything missing, unknown, or unreadable means the Joystick. */
+export function loadMovementSetting(storage: SettingsStorage | null): MovementSetting {
+  try {
+    const stored = storage?.getItem(MOVEMENT_STORAGE_KEY);
+    return stored === 'tap' || stored === 'joystick' ? stored : DEFAULT_MOVEMENT_SETTING;
+  } catch {
+    return DEFAULT_MOVEMENT_SETTING;
+  }
+}
+
+/** Saves the Movement choice; returns false when storage fails (the session keeps it). */
+export function persistMovementSetting(
+  storage: SettingsStorage | null,
+  value: MovementSetting,
+): boolean {
+  if (storage === null) return false;
+  try {
+    storage.setItem(MOVEMENT_STORAGE_KEY, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The Movement choice as an external store, the same shape as `SettingsStore`. */
+export class MovementSettingStore {
+  private value: MovementSetting;
+  private readonly listeners = new Set<() => void>();
+
+  constructor(private readonly storage: SettingsStorage | null = null) {
+    this.value = loadMovementSetting(storage);
+  }
+
+  getSnapshot = (): MovementSetting => this.value;
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+
+  set(value: MovementSetting): void {
+    if (value === this.value) return;
+    this.value = value;
+    persistMovementSetting(this.storage, value);
+    for (const listener of [...this.listeners]) listener();
+  }
+}
+
+/** The application-wide Movement choice. */
+export const movementSetting = new MovementSettingStore(browserStorage());
+
 /** The application-wide settings, starting from the stored choice or the OS preference. */
 export const clientSettings = (() => {
   const storage = browserStorage();

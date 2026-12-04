@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   clientSettings,
+  DEFAULT_MOVEMENT_SETTING,
   LIGHTS_ON_STORAGE_KEY,
+  loadMovementSetting,
+  MOVEMENT_STORAGE_KEY,
+  MovementSettingStore,
   persistLightsOn,
+  persistMovementSetting,
   resolveInitialLightsOn,
   SettingsStore,
 } from './settings';
@@ -76,5 +81,56 @@ describe('Lights_On_Mode persistence', () => {
     expect(() => failing.update({ lightsOnMode: true })).not.toThrow();
     expect(failing.getSnapshot().lightsOnMode).toBe(true);
     expect(persistLightsOn(throwing, true)).toBe(false);
+  });
+});
+
+describe('Movement setting (Req 57.5)', () => {
+  const mem = (initial: Record<string, string> = {}) => {
+    const data = { ...initial };
+    return {
+      data,
+      getItem: (k: string) => data[k] ?? null,
+      setItem: (k: string, v: string) => void (data[k] = v),
+    };
+  };
+  const throwing = {
+    getItem: (): string | null => {
+      throw new Error('blocked');
+    },
+    setItem: (): void => {
+      throw new Error('quota');
+    },
+  };
+
+  it('defaults to the Joystick when nothing valid is stored', () => {
+    expect(DEFAULT_MOVEMENT_SETTING).toBe('joystick');
+    expect(MOVEMENT_STORAGE_KEY).toBe('hollowmere.movement');
+    expect(loadMovementSetting(null)).toBe('joystick');
+    expect(loadMovementSetting(mem({ [MOVEMENT_STORAGE_KEY]: 'sideways' }))).toBe('joystick');
+    expect(loadMovementSetting(throwing)).toBe('joystick');
+  });
+
+  it('reads a stored choice', () => {
+    expect(loadMovementSetting(mem({ [MOVEMENT_STORAGE_KEY]: 'tap' }))).toBe('tap');
+    expect(new MovementSettingStore(mem({ [MOVEMENT_STORAGE_KEY]: 'tap' })).getSnapshot()).toBe(
+      'tap',
+    );
+  });
+
+  it('saves a change, notifies once, and keeps it in memory when storage fails', () => {
+    const storage = mem();
+    const store = new MovementSettingStore(storage);
+    let calls = 0;
+    store.subscribe(() => calls++);
+    store.set('joystick');
+    expect(calls).toBe(0);
+    store.set('tap');
+    expect(calls).toBe(1);
+    expect(storage.data[MOVEMENT_STORAGE_KEY]).toBe('tap');
+    const failing = new MovementSettingStore(throwing);
+    expect(() => failing.set('tap')).not.toThrow();
+    expect(failing.getSnapshot()).toBe('tap');
+    expect(persistMovementSetting(throwing, 'tap')).toBe(false);
+    expect(persistMovementSetting(null, 'tap')).toBe(false);
   });
 });

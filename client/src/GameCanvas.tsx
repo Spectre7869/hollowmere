@@ -22,7 +22,8 @@ import { DoorKnock } from './ui/DoorKnock';
 import { ReactionPicker } from './ui/ReactionPicker';
 import { attachReactionKeys } from './ui/reaction-keys';
 import { RoomCallError } from './ui/RoomCallError';
-import { SettingsControl } from './ui/SettingsPanel';
+import { Joystick } from './ui/Joystick';
+import { MovementSettingRow, SettingsControl } from './ui/SettingsPanel';
 import { SoundToggles } from './ui/SoundToggles';
 import { StatusSelector } from './ui/StatusSelector';
 import { WhiteboardHost } from './ui/WhiteboardHost';
@@ -209,10 +210,13 @@ function WorldScreen({
     <div className="world-screen">
       <div ref={host} className="game-canvas" data-testid="game-canvas" />
       <div ref={audioHost} className="media-audio" aria-hidden="true" />
+      {/* Touch-only devices: the on-screen Joystick, bottom-left (Req 57.1). */}
+      <Joystick bus={bus} />
       {controller !== null && (
         <MediaControls media={controller}>
           <StatusSelector bus={bus} />
           <SettingsControl>
+            <MovementSettingRow />
             <SoundToggles />
           </SettingsControl>
           {/* The reaction picker stays in basic mode (Req 33.1, 47.1). */}

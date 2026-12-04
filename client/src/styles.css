@@ -1737,6 +1737,17 @@ body,
   font-size: 14px;
 }
 
+/* The Movement choice (Req 57.5): a label, then the two options side by side. */
+.settings-choice__label {
+  font-weight: 700;
+}
+
+.settings-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 /*
  * Arrival screens: the Lights On switch sits in a strip along the bottom edge. Arrival screens
  * keep 72 px of bottom padding, so the switch never covers a panel or its scrollbar. The
@@ -2405,4 +2416,40 @@ html[data-mode='basic'] .door-knock {
 .notice-letter__actions .haunted-button {
   padding: 2px 10px;
   font-size: 14px;
+}
+
+/*
+ * On-screen Joystick (Req 57.1): touch-only devices, bottom-left, above the toolbar row.
+ * A parchment base with a dark-wood border and the iron corner ornaments of the haunted
+ * panels, and an iron knob. It takes the drag itself, so the World never scrolls under it.
+ */
+.joystick {
+  position: absolute;
+  bottom: 76px;
+  left: 16px;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 112px;
+  height: 112px;
+  border: 3px solid var(--hm-dark-wood);
+  background: rgb(var(--hm-parchment-shadow-rgb) / 85%);
+  box-shadow:
+    inset 1px 1px 0 var(--hm-oak-brown),
+    inset 0 0 12px rgb(var(--hm-void-black-rgb) / 35%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.joystick__knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--hm-iron-dark);
+  background: var(--hm-iron-grey);
+  box-shadow: inset 2px 2px 0 var(--hm-stone-grey);
+  pointer-events: none;
 }
