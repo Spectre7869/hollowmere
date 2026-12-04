@@ -1247,7 +1247,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Update the tests next to `settings.ts`, `SettingsPanel.tsx`, `Joystick.tsx`, and `mobile-layout.test.ts`
     - _Requirements: 58.1, 58.2, 58.3, 57.1_
 
-  - [ ] 27.5 Letters below the Portrait_Bar
+  - [x] 27.5 Letters below the Portrait_Bar
     - In `GameCanvas.tsx`, render `NotificationLetters` inside `.world-top`, directly after the `PortraitBar`; in `styles.css`, make `.world-top .notice-letters` static with `pointer-events: auto`
     - In `NotificationLetters.tsx`, show at most 2 letters on touch-only devices; in `main.tsx`, mark `<html data-touch-only>`, and in `styles.css` make touch-only Portrait_Bar frames 96 px wide with an 84x63 picture
     - Write tests for the letter limit, the stack order, and the frame sizes

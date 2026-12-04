@@ -1,11 +1,20 @@
 import { useEffect, useSyncExternalStore, type KeyboardEvent } from 'react';
-import type { AppNotification } from '@hollowmere/shared';
+import { NOTIFICATION_MAX_VISIBLE, type AppNotification } from '@hollowmere/shared';
+import { getTouchOnly } from '../mode';
 import { useImageUrl } from '../ui/assets-context';
 import type { ChatCenterSnapshot } from './chat-center';
 
 /** The line under the sender's name on a DM letter (Req 20.6). */
 export function dmLetterCountText(unread: number): string {
   return `${unread} unread direct ${unread === 1 ? 'message' : 'messages'}`;
+}
+
+/** Touch-only devices show at most this many letters; the rest stay queued (Req 58.5). */
+export const TOUCH_MAX_LETTERS = 2;
+
+/** How many letters to draw on this device (Req 31.8, 58.5). */
+export function maxLetters(touchOnly: boolean): number {
+  return touchOnly ? TOUCH_MAX_LETTERS : NOTIFICATION_MAX_VISIBLE;
 }
 
 /** The Ring_Letter's buttons (Req 46.2). */
@@ -145,8 +154,11 @@ export function NotificationLettersView({
   onActivate,
   onDismiss,
   onGo = () => undefined,
+  max = NOTIFICATION_MAX_VISIBLE,
 }: {
   visible: readonly AppNotification[];
+  /** Draw at most this many of `visible`, oldest first (Req 58.5). */
+  max?: number;
   onActivate(id: string): void;
   onDismiss(id: string): void;
   /** "Go" on a Ring_Letter (Req 46.6). */
@@ -154,7 +166,7 @@ export function NotificationLettersView({
 }) {
   return (
     <ul className="notice-letters" aria-label="Notifications" aria-live="polite">
-      {visible.map((n) => (
+      {visible.slice(0, max).map((n) => (
         <Letter key={n.id} n={n} onActivate={onActivate} onDismiss={onDismiss} onGo={onGo} />
       ))}
     </ul>
@@ -189,6 +201,7 @@ export function NotificationLetters({
       onActivate={(id) => center.activateNotification(id)}
       onDismiss={(id) => center.dismissNotification(id)}
       onGo={(id) => center.goNotification(id)}
+      max={maxLetters(getTouchOnly())}
     />
   );
 }

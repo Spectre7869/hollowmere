@@ -48,6 +48,11 @@ export function getTouchOnly(): boolean {
   return touchOnly;
 }
 
+/** Marks `<html data-touch-only>` so CSS can size touch chrome (Req 58.5). */
+export function applyTouchOnlyAttribute(root: HTMLElement, touchOnly: boolean): void {
+  root.dataset['touchOnly'] = String(touchOnly);
+}
+
 /** Marks `<html data-mode>` so CSS can adapt the chrome. */
 export function applyModeAttribute(root: HTMLElement, mode: ClientMode): void {
   root.dataset['mode'] = mode;

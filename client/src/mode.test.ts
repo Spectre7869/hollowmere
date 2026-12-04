@@ -71,3 +71,12 @@ describe('touch-only devices (Req 57.1, 57.2)', () => {
     expect(getTouchOnly()).toBe(false);
   });
 });
+
+describe('touch-only attribute (Req 58.5)', () => {
+  it('marks the root element', async () => {
+    const { applyTouchOnlyAttribute } = await freshMode();
+    const root = { dataset: {} as Record<string, string> } as unknown as HTMLElement;
+    applyTouchOnlyAttribute(root, true);
+    expect(root.dataset['touchOnly']).toBe('true');
+  });
+});

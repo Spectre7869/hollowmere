@@ -27,6 +27,7 @@ import { MovementSettingRow, SettingsControl, ViewSettingRow } from './ui/Settin
 import { SoundToggles } from './ui/SoundToggles';
 import { StatusSelector } from './ui/StatusSelector';
 import { WhiteboardHost } from './ui/WhiteboardHost';
+import { WorldTop } from './ui/WorldTop';
 import { canShowMembersControl } from './admin/role-menu';
 import { roleStore, useRole } from './net/role-store';
 import { MembersButton, MembersHost } from './ui/MembersPanel';
@@ -249,14 +250,17 @@ function WorldScreen({
           onClose={() => setMembersOpen(false)}
         />
       )}
-      {chat !== null && <NotificationLetters center={chat} />}
-      {/* The top edge: Portrait_Bar, then notices below it. Only the frames take clicks. */}
-      <div className="world-top">
-        {controller !== null && people !== null && (
-          <PortraitBar media={controller} people={people} avatar={avatarAssets} />
-        )}
-        {controller !== null && <RoomCallError media={controller} />}
-      </div>
+      {/* The top edge: Portrait_Bar, then the letters, then notices (Req 58.4). */}
+      <WorldTop
+        portraits={
+          controller !== null &&
+          people !== null && (
+            <PortraitBar media={controller} people={people} avatar={avatarAssets} />
+          )
+        }
+        letters={chat !== null && <NotificationLetters center={chat} />}
+        notices={controller !== null && <RoomCallError media={controller} />}
+      />
       <DoorKnock bus={bus} map={worldMap} />
       <LinkPanelHost bus={bus} />
       <WhiteboardHost bus={bus} />

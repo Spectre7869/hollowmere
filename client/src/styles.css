@@ -2576,3 +2576,30 @@ html[data-mode='basic'] .door-knock {
     left: 136px;
   }
 }
+
+/*
+ * Letters below the Portrait_Bar (Req 58.4): inside the top-edge stack the letters flow
+ * under the frames instead of floating over them, and take clicks and taps.
+ */
+.world-top .notice-letters {
+  position: static;
+  pointer-events: auto;
+}
+
+/* Touch-only devices (Req 58.5): smaller normal frames, a 96 px frame with an 84x63 picture. */
+html[data-touch-only='true'] .portrait-frame:not(.portrait-frame--enlarged) {
+  width: 96px;
+}
+
+html[data-touch-only='true']
+  .portrait-frame:not(.portrait-frame--enlarged)
+  .portrait-frame__picture {
+  width: 84px;
+  height: 63px;
+}
+
+html[data-touch-only='true']
+  .portrait-frame:not(.portrait-frame--enlarged)
+  .portrait-frame__initial {
+  font-size: 28px;
+}
