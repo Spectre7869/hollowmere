@@ -1,142 +1,118 @@
 ## Inspiration
 
-Remote work lost the small conversations. Nobody wanders over to your desk, nobody overhears a chat on the sofa and joins in, and every "got a minute?" turns into a calendar invite. Pixel-art gathering worlds bring some of that back: you get a place to walk around in, and being near someone is enough to start talking.
+Working from home, we both missed the small stuff. Turning to someone with a quick question. Overhearing a conversation and joining in. On video calls, every chat has to be scheduled, and nobody just "drops by" a meeting link.
 
-I wanted to build one for Halloween, and I wanted the costume to do a job. Candles, fog and ghostly glows are easy to sprinkle over a map, and too much of them makes it hard to find anything. So I set one rule from the start: every spooky effect has to tell you something, and it only shows while that thing is true.
+So we built an office you can walk around in. If you want to talk to someone, you walk over. When you're done, you walk away. And since it's Kiroween, we decorated the place for Halloween.
+
+![The Hollowmere Office](https://raw.githubusercontent.com/Spectre7869/hollowmere/main/devpost/gallery/01-thumbnail.png)
 
 ## What it does
 
-Hollowmere is a multiplayer, pixel-art office that runs in a browser tab. Open an invite link, dress up as a Halloween character, and walk around the Hollowmere Office with everyone else who has the link. Walk up to someone and a video call opens. Walk away and it fades out.
+Hollowmere is a pixel-art Halloween office where you can wander, meet people and let conversations happen naturally. It runs in a browser tab. There's no account and nothing to install.
 
-There is no account, email or password. You build a costume, check your camera and microphone in the Séance Mirror, and rise from a grave in the Pumpkin Patch courtyard. The target is talking to someone within 60 seconds of opening the link.
+You pick a costume (ghost, skeleton, vampire, witch and a few more), check your camera in the Séance Mirror, and rise from a grave in the Pumpkin Patch. The office is right up the path.
 
-- **Costumes:** eight bodies (bedsheet ghost, skeleton, zombie, vampire, witch, plague doctor, headless gentleman and porcelain doll), with outfits, headwear, accessories, a tint and an aura.
-- **Proximity calls:** within 3.5 tiles of someone, you hear and see them. Their face appears in the Portrait Bar at the top of the screen, and their voice gets quieter as you walk away until the call closes.
-- **Ten rooms:** a lobby, an open office, a break room with cauldron coffee pots, a lounge, a game room with ping-pong, and four private rooms (the Séance Conference Room, the Library, a Focus Room and the Crypt Server Room). Inside a private room you hear everyone in that room and nobody outside it.
-- **Chat:** Nearby, Everyone and direct messages.
-- **Things to use:** a Cursed Bookshelf that opens links, a chalkboard whiteboard that people draw on together, and a People panel with Locate and Follow.
-- **Quick hellos:** wave at someone across the office, knock on a private room's door, ring someone to come over, or float one of six pixel reactions above your head.
-- **Screen sharing:** shown only to the people who can already hear you.
-- **Roles:** the owner and admins can change roles, kick, ban, rename the Space and replace the invite link.
+**Walk up to someone and you're on a video call.** Their face shows up at the top of the screen, and a little candle appears over whoever is speaking. Walk away and their voice fades out until the call ends, the same way you'd step out of a conversation in a real office.
 
-The office is bright and colourful by default. The haunted effects appear only while they mean something:
+![Walking up to someone starts a call](https://raw.githubusercontent.com/Spectre7869/hollowmere/main/devpost/gallery/18-walk-up-call.png)
 
-- A candle flame over someone's head, and a glowing frame around their portrait, means that person is talking.
-- When the rest of the office goes dark and foggy, you're inside a private room.
-- A faint cyan glow on an object means you can press X to use it.
-- A glowing ghost path on the floor leads to the person you chose to Locate.
+**Private rooms are actually private.** Step into the Library or the Séance Conference Room and the rest of the office goes dark. Everyone inside can hear each other, and nobody outside can.
 
-**Lights-On Mode** is the calm view. It removes flicker, fog drift, blur and screen shake, but every one of those meanings still reads. It turns on by itself when your system asks for reduced motion.
+![Inside the Library, the rest of the office goes dark](https://raw.githubusercontent.com/Spectre7869/hollowmere/main/devpost/gallery/23-private-room-call.png)
 
-## Try it
+We gave ourselves one rule for the Halloween look: **every spooky effect means exactly one thing.** A candle means someone is talking. Darkness means you're in a private room. A cyan glow means you can use something. So the spooky bits aren't just decoration; they tell you what's going on.
 
-1. Open the invite link and wait for the lantern to finish loading.
-2. Build your costume in the Summoning screen.
-3. Allow your camera and microphone in the Séance Mirror (you can join with them off), and join.
-4. Walk with the arrow keys or WASD, or click a spot on the floor.
-5. Walk up to another visitor to start a call. Open a second browser window with the same link if you're on your own.
-6. Step into the Library or the Séance Conference Room to see the private-room view, and press X next to a glowing object to use it.
+Other things you can do:
 
-To run it locally (no database, LiveKit server or API key needed; audio and video are off in this mode):
+- **Use things that glow.** Press X near the chalkboard and draw with everyone in the room, live. The bookshelves hold shared links.
+- **Find people.** The People panel shows who's here, and you can Locate or Follow anyone.
+- **Chat, wave, react, and share your screen** when talking isn't enough.
+- **Lights-On Mode** turns off the flicker and fog if you'd rather work in a calm office.
 
-```bash
-git clone https://github.com/Abdulla09/Hollowmere.git
-cd Hollowmere
-npm install
-npm run dev:server    # terminal 1
-npm run dev:client    # terminal 2
-npm run create-space  # terminal 3: prints an invite link
-```
+![The shared chalkboard](https://raw.githubusercontent.com/Spectre7869/hollowmere/main/devpost/gallery/19-chalkboard.png)
 
-## How I built it
+### The Halloween games
 
-Hollowmere is a TypeScript monorepo with four packages:
+Once the main idea worked, we wanted the office to be fun to wander around in, not just useful.
 
-- `client`: React for the panels and menus, Phaser 3 for the world, Vite for the build.
-- `server`: the World Server on Colyseus, with Prisma and PostgreSQL in production or an in-memory store for local runs.
-- `shared`: the rules both sides need (movement, pathfinding, proximity, permissions, rate limits). It has no browser or Node-only code, so the client and server run the exact same functions.
-- `scripts`: the asset generator, dev tools and the deploy smoke test.
+- **Wisp**, the ghost at the front desk, greets new people, gives the tour, and tells very bad jokes ("What do you call a ghost in the server room? A cache phantom.").
+- **Candy Hunt:** there's a candy hidden in every room. The counter sits in the corner of the screen.
+- **Trick or Treat:** knock on a private room's door, and the people inside choose. A treat gives you a bonus candy. A trick gets you a puff of ghostly mist.
+- **The crystal ball** in the Séance room tells your fortune ("Your next deploy will go smoothly").
+- **Ghost Postcard** saves a framed picture of the moment.
 
-![How Hollowmere fits together](https://raw.githubusercontent.com/Abdulla09/Hollowmere/main/devpost/diagrams/architecture.png)
+![Wisp at the front desk](https://raw.githubusercontent.com/Spectre7869/hollowmere/main/devpost/gallery/17-wisp.png)
 
-### The server decides, the client predicts
+![Trick or treat at the Library door](https://raw.githubusercontent.com/Spectre7869/hollowmere/main/devpost/gallery/21-trick.png)
 
-![Moving one tile: predict, confirm, correct](https://raw.githubusercontent.com/Abdulla09/Hollowmere/main/devpost/diagrams/movement-sequence.png)
+### On a phone
 
-The World Server is authoritative. It accepts at most one step per 200 ms per person and decides where everyone is. The client doesn't wait for it: your character moves the moment you press a key, and each step is recorded as pending. When the server confirms a tile, that step and everything before it are confirmed. If the server puts you somewhere else, or a step goes unanswered for a second, the client snaps back to the server's tile. Rejected steps are batched into at most one correction per 150 ms, so a laggy connection doesn't flood you with jumps.
+On a phone, a joystick shows up right under your thumb wherever you touch, and the toolbar folds into one Menu button. You can also switch to tap-to-move in Settings, and drag people's video faces out of the way.
 
-### Who hears whom
+![Floating joystick and the phone menu](https://raw.githubusercontent.com/Spectre7869/hollowmere/main/devpost/gallery/25-phone.png)
 
-![Who hears whom](https://raw.githubusercontent.com/Abdulla09/Hollowmere/main/devpost/diagrams/proximity.png)
+## How we built it
 
-Audio and video run through LiveKit, but LiveKit doesn't decide who is connected. The server does. A pure function in `shared/` takes everyone's position and returns the pairs of people who should hear each other: two people connect within 3.5 tiles and disconnect past 4.5 tiles, so standing on the edge doesn't flicker the call on and off. People in the same private room always connect, and nobody connects through a private room's walls. The server compares that set with LiveKit's current state and only sends the changes.
+Hollowmere is a TypeScript monorepo:
 
-On the client, volume is 100% within one tile and falls in a straight line to zero at the disconnect distance. The candle flame lights when a person's microphone stays above −45 dBFS for 100 ms and goes out after 500 ms of quiet, so it doesn't flicker between words.
+- **client:** React for the panels and Phaser 3 for the world
+- **server:** Colyseus, which owns everyone's position and checks every move
+- **shared:** the rules both sides need (movement, pathfinding, who's close to whom, permissions), so the client and server run the same code
+- **LiveKit** for audio and video, **Yjs** for the shared chalkboard
 
-### Every pixel comes from a script
+![Architecture](https://raw.githubusercontent.com/Spectre7869/hollowmere/main/devpost/diagrams/architecture.png)
 
-![Every pixel comes from a script](https://raw.githubusercontent.com/Abdulla09/Hollowmere/main/devpost/diagrams/asset-pipeline.png)
+The call logic is simple on purpose. Every time someone moves, the server works out who is close to whom and tells each player who they should hear. The client turns that into a call and fades the volume with distance.
 
-There is no downloaded or hand-drawn art. Every tile, sprite, icon, UI ornament, effect and sound is made by TypeScript generators I wrote in `scripts/`. They draw onto plain pixel grids with no blending, using a seeded random number generator, so running `npm run assets` twice gives byte-identical files. The PNG writer refuses any colour outside the fixed 64-colour Hollowmere palette, and `npm run assets:check` checks the whole folder again, along with every tile and character frame being 32×32.
+![How proximity calls work](https://raw.githubusercontent.com/Spectre7869/hollowmere/main/devpost/diagrams/proximity.png)
 
-Characters are built from layers (aura, body, outfit, accessory, headwear) with a frame for every direction, idle and walk. That gives a lot of costume combinations from a small set of generators. The office map is generated too, as a Tiled-format file with floor, wall, object and above-avatar layers, so you walk behind tall plants and in front of sofas.
+![What happens when you move](https://raw.githubusercontent.com/Spectre7869/hollowmere/main/devpost/diagrams/movement-sequence.png)
 
-### The whiteboard
+**All the art is made by code.** There are no art packs. Every tile, character part, icon, effect and sound comes from generator scripts in the repo, using one 64-colour palette. A check fails the build if a single pixel uses a colour outside the palette.
 
-The chalkboard in the Séance Conference Room uses Yjs, so two people drawing at once see their strokes merge instead of overwrite each other. The server keeps one document per board in memory, relays each change to the other people looking at it, and caps update and document sizes.
+![The asset pipeline](https://raw.githubusercontent.com/Spectre7869/hollowmere/main/devpost/diagrams/asset-pipeline.png)
 
 ## How Kiro shaped the build
 
-### Specs
+We used two Kiros on the same project, and they shared one `.kiro` folder.
 
-The whole project is one spec, `.kiro/specs/hollowmere/`, written requirements-first. It has 56 requirements with numbered acceptance criteria, from arriving and building a costume to deployment and this write-up. The design lists 76 correctness properties, and the task list breaks the work into tasks with checkpoints that stop for a full test run. I worked through the tasks one at a time, and every task points back to the requirement numbers it covers.
+**Kiro IDE: building it from a spec.** Abdullah started with a requirements-first spec instead of code. `requirements.md` had 56 numbered requirements with acceptance criteria. `design.md` had the architecture and 75 correctness properties, each pointing back to a requirement. `tasks.md` had 26 tasks, with checkpoints that stop for a full test run. Kiro logged 157 task runs over four days.
 
-### Steering
+Two things helped most:
 
-Four steering files are read on every task. `product.md` has the ten rooms, the "one spooky effect, one meaning" rule and the timed demo script. `art-direction.md` has the 32×32 top-down view, the depth rules and the palette down to its hex codes. `tech.md` has the stack and the architecture rules, and `structure.md` says what each package may import. New rooms, icons and effects all came out in the same style without me restating it.
+- **Steering files.** Kiro reads four files on every task: product, art direction, tech and structure. The art direction file has our palette down to the hex codes, plus rules like "walls are two tiles tall" and "light comes from the upper left". Because Kiro reads those every time, new art kept coming out in the same style.
+- **Hooks.** One hook regenerates the sprites and checks the palette whenever a generator script is saved. Another runs the tests whenever a source file is saved. Nobody had to remember either one.
 
-### Hooks
+The spec also saved us when we changed our minds. The first version was a dark, gloomy manor, and after the first render it was clear nobody wants to work there all day. Instead of patching the art, we changed the requirements, the design and the steering, and Kiro rebuilt the look through a new task.
 
-Two agent hooks are in `.kiro/hooks/`. Saving a generator script reruns `npm run assets` and the palette check, so the art in the repo always matches its generators. Saving a source file runs the test suite.
+**Kiro Web: polishing it from a phone.** With the game working, Mujtaba opened it on a phone. It worked, but it felt cramped, and there wasn't much to do besides talk. So each round of play-testing became a short, exact prompt in Kiro Web. Kiro Web added a new requirement and task to the same spec, built it with tests, committed each sub-task on its own and opened a pull request. We ran the full test suite and a two-device live test on every pull request before merging.
 
-### Property tests from the specs
+That loop gave us six pull requests in one evening: the floating joystick and phone layout, the tutorial, Wisp, Candy Hunt, Trick or Treat, the crystal ball and the Ghost Postcard. The best prompts pointed Kiro at code that already existed. For example, "mirror the Wave handler exactly" got us a Trick or Treat message with the same permission checks and rate limits as the rest of the server.
 
-The repo has 180 test files across the client, server, shared rules and asset scripts. The newer features have fast-check property tests taken straight from the design's correctness properties: permissions only grow with rank, there is always exactly one owner, a new invite link turns the old one off, the rate limiter never lets too much through, and screen shares only reach people who can hear you.
+In the end the spec has 63 requirements and 32 tasks, and the project has 212 test files with 2,181 tests passing, including the fast-check property tests. Full timeline: [KIRO.md](https://github.com/Spectre7869/hollowmere/blob/main/KIRO.md).
 
-## Challenges I ran into
+## Challenges we ran into
 
-### The manor that became an office
+- **Making "near" feel right.** If calls start too easily, you hear the whole room. If they start too late, it feels broken. We tuned the distance and added a smooth fade so walking away feels natural.
+- **Spooky but readable.** Our first dark map looked great in a screenshot and was miserable to use. The one-meaning rule fixed that.
+- **Phones.** Small screens, rounded corners, thumbs covering the screen. The floating joystick and the single Menu came from a lot of being annoyed on a real phone.
 
-The first spec described a dark medieval manor, and I built it. After the first render it was clear that a dark map is a bad place to spend a workday. I changed the whole look to a bright modern office decorated for Halloween. That change went through the spec rather than around it: the requirements, design and steering were rewritten, and a new task replaced the manor art and map. Two more tasks then fixed what later renders showed: the floors, the walls, the furniture detail and the camera zoom.
+## Accomplishments that we're proud of
 
-### Making spooky readable
+- The main idea works with no explanation: people walk over and start talking.
+- Every sprite and sound is ours, made by code, in one consistent style.
+- One spec carried the whole project, across two people and two different Kiros.
 
-My first idea was fog and darkness everywhere. It looked moody, and you couldn't find anyone. The one-meaning rule fixed that: the office stays bright, and darkness only appears when you step into a private room, to show that the rest of the office can't hear you. Lights-On Mode was harder than switching effects off, because every meaning had to survive. The private-room view became a still 55% dim with no blur, the speaker's flame became a single steady frame, and the ghost path stopped pulsing.
+## What we learned
 
-### Calls that don't flicker
-
-If a call opens and closes at the same distance, two people standing on the line keep connecting and dropping. Opening at 3.5 tiles and closing at 4.5, with a volume fade in between, made walking away feel like leaving a conversation rather than hanging up.
-
-### Pixel art without an artist
-
-With no artist and only 64 colours, every shading ramp, outline and drop shadow had to be written in TypeScript and checked by eye after each change. Depth was the hardest part: walls two tiles tall, furniture spread over several tiles, and an above-avatar layer so you can walk behind things.
-
-## Accomplishments that I'm proud of
-
-- Open a link, pick a costume, and be talking to someone in under a minute, with no account.
-- Calls that open and fade as you walk, and private rooms that really are private.
-- A whole office, eight costumed bodies, icons, effects and sounds, all generated by my own scripts in one palette.
-- A Halloween theme that stays readable, and a calm mode that keeps every meaning.
-- Roles, moderation, quick interactions and screen sharing on top of the core, all checked on the server.
-
-## What I learned
-
-Writing a theme down as rules works better than describing a mood. "One spooky effect, one meaning" and an exact palette in the steering files kept every new piece consistent. I also learned that specs matter most when the plan changes: when the manor became an office, rewriting the spec first meant the new art replaced the old cleanly instead of piling on top of it. And in a multiplayer world, small numbers decide how it feels: a 150 ms correction window, a one-tile gap between connecting and disconnecting, a 500 ms wait before the flame goes out.
+- Write your theme as rules, not as a mood. "Every effect has one meaning" and an exact palette gave Kiro something it could follow.
+- Change the spec, not just the code. When we changed direction, going through the requirements and the design kept the project clean.
+- Small, exact prompts beat big vague ones. Each one became one tidy pull request.
 
 ## Why there's no sign-up
 
-A virtual office only works if people actually turn up, and every form between the invite link and the first conversation loses someone. So there is no account, email or password: you open a link, pick a costume and you're in. The owner can still run the Space, because roles, kicks, bans and a fresh invite link all work without anyone signing up.
+A virtual office only works if people actually show up, and every form between the invite link and the first conversation loses someone. So there's no account, email or password. You open a link, pick a costume, and you're in. The owner can still run the space: roles, kicks, bans and a fresh invite link all work without anyone signing up.
 
 ## What's next for Hollowmere
 
-Claimable desks with name plates and topic channels with threads in chat (both already specified), then a minimap, a map editor, and more maps after the office.
+Desks you can claim with your own name plate, and topic channels with threads in chat (both already in the spec). After that, a minimap, a map editor, and more maps beyond the office.

@@ -1,46 +1,83 @@
-# How Kiro was used to build Hollowmere
+# How Kiro built Hollowmere
 
-This page describes how Kiro (specs, steering files, and agent hooks) was used to build Hollowmere. The numbers come from the files in this repository.
+Hollowmere was built by a team of two with two Kiro tools: **Abdullah** built the game in **Kiro IDE** (30 Nov to 3 Dec 2026), and **Mujtaba** turned it into a phone-friendly Halloween game in **Kiro Web** (4 to 5 Dec 2026). Every number on this page comes from files in this repository, so you can check it.
 
-## Specs
+## Build timeline
 
-The whole project is one spec, `.kiro/specs/hollowmere/`, written with the requirements-first workflow:
+Kiro IDE keeps its own log of every spec task it ran, with timestamps, in [`.kiro/specs/hollowmere/tasks.meta.json`](.kiro/specs/hollowmere/tasks.meta.json) (`executionHistory`). The first four rows come from that log; the Kiro Web rows are the merge times of its pull requests.
 
-- `requirements.md` has 34 numbered requirements, from arrival and Avatars to deployment and the submission write-up. Each requirement has acceptance criteria that tasks and tests refer to by number (for example `Requirements 34.13`).
-- `design.md` describes the architecture and lists 54 correctness properties. Each property names the rule it checks, so a task can say "write the property test for Property N".
-- `tasks.md` is the implementation plan. It has 25 top-level tasks and 81 numbered sub-tasks. Tasks 1–6 build the monorepo, the asset pipeline, the map, movement and the single-player client. Tasks 7–21 add the server, multiplayer, Avatars, proximity audio and video, private areas, chat, interactive objects, the People_Panel, atmosphere and Lights_On_Mode, then performance, mobile mode and packaging.
-- Three sections were added after the first version, and are numbered out of order so the earlier numbers stay stable: task 22 (deployment), task 23 (rework of the art and map into the Hollowmere Office), and tasks 24 and 25 (visual polish and fixes to the remaining visual issues). The notes at the end of `tasks.md` explain the ordering.
+| When (IST) | Who and which Kiro | What Kiro did |
+|---|---|---|
+| Mon 30 Nov, from 01:23 | Abdullah, Kiro IDE | 53 task runs: monorepo, steering files, the asset generator, the map, movement (tasks 1 to 9) |
+| Tue 1 Dec | Abdullah, Kiro IDE | 52 task runs: World_Server, multiplayer, proximity calls, private rooms, chat, People panel, Lights-On Mode (tasks 8 to 21) |
+| Wed 2 Dec | Abdullah, Kiro IDE | 30 task runs: roles, moderation, screen sharing, property tests (task 26) |
+| Thu 3 Dec, until 17:56 | Abdullah, Kiro IDE | 22 task runs: wave, knock, ring and reactions (task 26) |
+| Fri 4 Dec | Team | Repository moved to `Spectre7869/hollowmere` for the submission, unchanged ([history](../../commits/main)) |
+| Fri 4 Dec, 22:55 | Mujtaba, Kiro Web | Task 27, Req 57: mobile joystick, mobile layout, media-off display ([PR #1](../../pull/1)) |
+| Fri 4 Dec, 23:31 | Mujtaba, Kiro Web | Task 27.4 to 27.11, Req 58: joystick position, overlaps, zoom, screen sharing for visitors, room banner, Follow fix, first-visit tutorial, grouped Settings ([PR #2](../../pull/2)) |
+| Fri 4 Dec, 23:31 | Mujtaba, Kiro Web | Task 28, Req 59: Candy Hunt, Ghost Postcard, Trick or Treat ([PR #3](../../pull/3)) |
+| Fri 4 Dec, 23:58 | Mujtaba, Kiro Web | Task 29, Req 60: phone comfort: one-menu toolbar, proper close buttons, movable video, safe areas, no text selection ([PR #4](../../pull/4)) |
+| Sat 5 Dec, 00:13 | Mujtaba, Kiro Web | Task 30, Req 61: fortune crystal ball, keyboard shortcuts, ghost buddy, live headcount ([PR #5](../../pull/5)) |
+| Sat 5 Dec | Mujtaba, Kiro Web | Tasks 31 and 32: floating joystick, onboarding, and Wisp the front-desk ghost ([PR #6](../../pull/6)) |
 
-## Steering files
+## Spec-driven development
 
-`.kiro/steering/` holds four files that Kiro reads for every task:
+The whole project is one spec, [`.kiro/specs/hollowmere/`](.kiro/specs/hollowmere/), written requirements-first:
 
-| File               | What it guides                                                                                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `product.md`       | What Hollowmere is, the 10 Areas of the office, the rule that every spooky element has one UI job, the P0 scope, the originality rule, and the timed demo script. |
-| `art-direction.md` | The 32×32 top-down view, the depth rules, the office look, the fixed 64-color Hollowmere_Palette, color meaning rules, and the haunted UI chrome.                 |
-| `tech.md`          | The stack (React, Phaser 3, Vite, Colyseus, LiveKit, Yjs, Prisma), the architecture rules, the testing rules, and the common commands.                            |
-| `structure.md`     | The package layout, what may be imported where (`shared/` has no browser or Node-only code), and the naming conventions.                                          |
+- [`requirements.md`](.kiro/specs/hollowmere/requirements.md): numbered requirements with acceptance criteria, from arrival and costumes to deployment. Requirements 1 to 56 came from Kiro IDE; Requirements 57 onward were added from Kiro Web.
+- [`design.md`](.kiro/specs/hollowmere/design.md): the architecture and 75 correctness properties. Each property names the requirement it checks.
+- [`tasks.md`](.kiro/specs/hollowmere/tasks.md): the implementation plan. Tasks 1 to 26 came from Kiro IDE; tasks 27 onward from Kiro Web. Every task points back to the requirement numbers it covers, and checkpoint tasks stop for a full test run.
 
-The palette in `art-direction.md` is the single source for asset colors. `shared/src/palette.ts` mirrors it and `npm run assets:check` rejects any pixel outside it.
+**How it compared to vibe coding.** Halfway through, the look changed from a dark medieval manor to a bright office decorated for Halloween. Because the change went through the spec (requirements, design, steering, then a new task 23), the new art replaced the old cleanly instead of piling on top of it. The same thing made the Kiro Web session easy: Kiro Web read the same spec and steering and wrote each new requirement and task in the same format, with tests next to each change.
+
+## Steering
+
+Four steering files in [`.kiro/steering/`](.kiro/steering/) are read on every task:
+
+| File | What it steers |
+|---|---|
+| `product.md` | The 10 rooms, the rule that every spooky effect has exactly one UI meaning, the scope, the demo script |
+| `art-direction.md` | The 32×32 top-down view, depth rules and the fixed 64-colour palette down to its hex codes |
+| `tech.md` | The stack and architecture rules (the server decides, the client predicts) |
+| `structure.md` | Which package may import what |
+
+The strategy that mattered most: **write the theme as rules, not as a mood.** "One spooky effect, one meaning" and an exact palette meant new rooms, icons, the joystick and the tutorial all came out in the same style without restating it.
 
 ## Agent hooks
 
-Two hook files are in `.kiro/hooks/`:
+Two hooks in [`.kiro/hooks/`](.kiro/hooks/):
 
-- `regenerate-assets.json` runs `npm run assets && npm run assets:check` when a TypeScript file under `scripts/` is saved or created, so the generated art always matches the generators and stays inside the palette.
-- `test-on-save.json` runs `npx vitest --run` when a `.ts` or `.tsx` file under `src/` in `client`, `server`, `shared` or `scripts` is saved.
+- `regenerate-assets.json`: saving a generator script reruns `npm run assets` and the palette check, so the art in the repo always matches its generators and never leaves the palette.
+- `test-on-save.json`: saving any source file runs the test suite.
 
-## Process
+## Property-based testing
 
-- **Task-by-task execution.** Tasks were run one at a time. Each run was handed to a sub-agent, which read the requirements, design and task text, implemented that task only, and ran the tests. Checkpoint tasks (6, 10, 13, 16, 19 and 21) stop for a full test run before the work continues.
-- **Deterministic Asset_Generator.** Every sprite, tile, icon, UI ornament, effect and sound is produced by scripts in `scripts/` (`npm run assets`). Running it twice gives byte-identical files. No third-party art, icon sets or web fonts are used.
-- **Property-based testing.** The design defines 54 properties to be tested with fast-check, at least 100 runs each. In the task list these tests are optional sub-tasks (marked `*`) and most of them have not been written. At the time of writing, fast-check is a dev dependency, and the only test file that uses it is `shared/src/contrast.test.ts`, which has a helper check for the contrast ratio (Property 46). The rest of the suite is example-based unit and integration tests, which pass with `npm test`.
+The design's correctness properties are tested with fast-check (13 test files, 100+ runs each). Kiro records each property test's last result in `tasks.meta.json` (`pbtResults`). Examples: permissions only grow with rank, there is always exactly one Owner, a fresh invite link turns the old one off, the rate limiter never lets too much through, and screen shares only reach people who can already hear you.
 
-## How the work was steered
+## Kiro IDE and Kiro Web: how they differed
 
-The first version of the art and map was a medieval manor, as the early spec described. After the first render, the user redirected the look to a modern, bright office decorated for Halloween. The user supplied reference screenshots of other gathering apps, and these were used for the look only: no art was copied or traced. The change went through the spec rather than around it. The requirements, design, steering files and a new task 23 were rewritten for the Hollowmere Office, and tasks 24 and 25 then fixed visual problems found in later renders (floors, walls, furniture detail, camera zoom). Completed tasks 1–6 keep their original manor wording, and task 23 replaces their output.
+| | Kiro IDE (Abdullah) | Kiro Web (Mujtaba) |
+|---|---|---|
+| Where it runs | On the laptop, with the whole toolchain | In a cloud sandbox linked to the GitHub repository |
+| Best for | Building: long spec-driven runs, hooks firing on save | Focused changes from anywhere: one spec task at a time |
+| How work arrives | Commits from the laptop | A branch and a pull request per task, with one commit per sub-task (six pull requests in one evening) |
+| Testing | Full suite on save through the hook | Logic tests in the sandbox; the full suite and typecheck run before merging |
 
-## Demo
+Both read the same `.kiro/` folder, so the steering and spec carried over from one tool to the other with no setup.
 
-The demo script, timed for a 2:30–3:30 video, is in the Demo Script section of `.kiro/steering/product.md`.
+## What one evening of Kiro Web added
+
+Each line is one requirement and one task in the spec, built by Kiro Web from a short prompt and reviewed as a pull request:
+
+- **Phones:** floating joystick or tap-to-move, a one-row toolbar with a Menu sheet, proper close buttons, movable video faces, Near / Medium / Far view, safe areas for rounded screens, no accidental text selection.
+- **First-time players:** a three-card tutorial, a room banner that explains private rooms, and Wisp, the front-desk ghost who gives the tour and tells jokes.
+- **Halloween games:** Candy Hunt (9 candies, one per room), Trick or Treat on a knock, the Ghost Postcard, a fortune crystal ball, and a ghost buddy for finding every candy.
+- **Fixes:** Follow walks to the nearest spot or the door of a private room, letters never cover video faces, visitors can share their screen.
+
+## Numbers
+
+- Kiro IDE: 56 requirements, 75 correctness properties, 26 tasks, 157 logged task runs over four days
+- Kiro Web: requirements 57 onward and tasks 27 onward, six pull requests in one evening
+- Final spec: 63 requirements and 32 tasks
+- Tests: 212 test files and 2,181 tests passing, including the fast-check property tests
+- Every sprite, tile, icon, effect and sound generated by code in one 64-colour palette

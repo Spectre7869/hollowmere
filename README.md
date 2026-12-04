@@ -1,27 +1,67 @@
 # Hollowmere
 
-Hollowmere is a browser-based, multiplayer, 2D pixel-art gathering world set in a bright office decorated for Halloween, where walking near another visitor opens an audio and video call.
+**A haunted pixel-art office in your browser. Walk up to someone and you're on a video call. Walk away and it fades out.**
 
-## Demo video
+**▶ Play now: [hollowmere.blacknova.website](https://hollowmere.blacknova.website)** (no account; open it in two tabs or with a friend) · **🎬 Demo video: [YouTube](VIDEO_LINK)** · Built with **Kiro** for **Kiroween 2026, Costume Contest**
 
-_TODO: record from the demo script; add link here_
+![Hollowmere](devpost/gallery/01-thumbnail.png)
 
-The demo script (2:30 to 3:30) is in [`.kiro/steering/product.md`](.kiro/steering/product.md). [KIRO.md](KIRO.md) describes how Kiro was used to build Hollowmere: specs, steering files, and agent hooks.
+## What it is
 
-## License
+Remote work lost the small conversations: nobody wanders over to your desk, and every "got a minute?" becomes a calendar invite. Hollowmere brings them back as a game.
 
-Hollowmere is released under the [MIT License](LICENSE).
+1. **Open the link.** No sign-up, no download.
+2. **Dress up** as a ghost, skeleton, vampire, witch, plague doctor and more.
+3. **Walk** with WASD or the arrow keys, by clicking the floor, or with the joystick on a phone.
+4. **Walk up to someone** and a video call opens. Their face appears at the top. Walk away and the call fades out.
+5. **Step into a private room** (the Library, the Séance Conference Room, the Focus Room, the Crypt Server Room): everyone inside hears each other, nobody outside does.
 
-## Haunted UI choices
+Also: chat (Nearby, Everyone, direct messages), wave, knock on a private room, ring someone over, six floating reactions, a shared chalkboard whiteboard, a bookshelf that opens links, a People panel with Locate and Follow, screen sharing, and roles with moderation.
 
-Every spooky element has exactly one UI job and is shown only while that job applies. The office stays bright and colorful otherwise. Lights_On_Mode is the calmer view: turn it on in the settings panel (it also starts on when your system asks for reduced motion and you have not chosen yet). Each meaning stays readable in it.
+## The costume does a job
 
-| Spooky element                                                  | UI meaning                                      | Lights_On_Mode form                                                                                                                                                                   |
-| --------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Candle flame over an Avatar, and the glowing Portrait_Bar frame | That User is the Active_Speaker.                | The flame is a single static frame that does not flicker. The frame glow has no animation, so it looks the same.                                                                      |
-| Darkened, fog-blurred map                                       | The local User is inside a Private_Area.        | A static dim overlay with no blur and no animation. Every tile outside the room is drawn at 55% of its normal brightness, and any fog is at 30% of its default opacity with no drift. |
-| Faint cyan glow on an object                                    | The object is interactive (press X to open it). | The same glow. It never pulses or flickers, so nothing changes.                                                                                                                       |
-| Glowing Ghost_Path on the floor                                 | It leads to the User you chose to Locate.       | The path is drawn steady, with no pulse.                                                                                                                                              |
+The office is bright by default. Every spooky effect has exactly one meaning, and shows only while that meaning is true:
+
+| You see | It means |
+|---|---|
+| 🕯️ A candle flame over someone | They are speaking |
+| 🌫️ The office goes dark and foggy | You are in a private room: nobody outside can hear you |
+| ✨ A faint cyan glow on an object | You can use it (press X, or tap it) |
+| 👻 A glowing path on the floor | It leads to the person you chose to Locate |
+
+**Lights-On Mode** (Settings) removes flicker, fog drift and blur, and every meaning above still reads. It turns on by itself when your system asks for reduced motion.
+
+## Halloween games
+
+- **🍬 Candy Hunt:** 9 candies hidden around the office, one per room. Find them all and a ghost buddy follows you around.
+- **🎃 Trick or Treat:** knock on a private room and the people inside choose: a treat (a bonus candy) or a harmless trick (you vanish in a puff of mist).
+- **👻 Wisp, the front-desk ghost:** says hello in the Lobby, gives the tour, drops candy hints and tells bad ghost jokes.
+- **🔮 Fortune crystal ball** in the Séance room, and a **Ghost Postcard** button that saves a framed picture of the moment.
+
+## Phone friendly
+
+On a phone you get a floating joystick under your thumb (or tap-to-move, your choice), a one-row toolbar with a Menu, video faces you can drag out of the way, and a short first-visit tutorial. On a laptop, press `?` for every shortcut.
+
+| | | |
+|---|---|---|
+| ![Summoning](devpost/gallery/02-summon.png) | ![A call](devpost/gallery/04-call.png) | ![Private room](devpost/gallery/05-private.png) |
+
+Halloween extras, added with Kiro Web:
+
+| | | |
+|---|---|---|
+| ![Wisp at the front desk](devpost/gallery/17-wisp.png) | ![Shared chalkboard](devpost/gallery/19-chalkboard.png) | ![Crystal ball](devpost/gallery/20-crystal-ball.png) |
+| ![Trick](devpost/gallery/21-trick.png) | ![Treat](devpost/gallery/22-treat.png) | ![Phone](devpost/gallery/25-phone.png) |
+
+## How Kiro built it
+
+Built by **Abdullah** in **Kiro IDE** (157 logged spec-task runs, 30 Nov to 3 Dec), then turned into a phone-friendly Halloween game by **Mujtaba** in **Kiro Web** (six pull requests, 4 to 5 Dec), all from one requirements-first spec with 75 correctness properties, four steering files and two agent hooks. The full story, with a day-by-day timeline you can check against Kiro's own log, is in **[KIRO.md](KIRO.md)**.
+
+## Tech
+
+TypeScript monorepo: React and Phaser 3 (client), Colyseus authoritative server (Node.js), LiveKit for audio and video, Yjs for the whiteboard, Prisma and PostgreSQL (or an in-memory store). Rules both sides need (movement, pathfinding, proximity, permissions) live in `shared/`, so client and server run the same code. 212 test files and 2,181 tests, with fast-check property tests.
+
+![Architecture](devpost/diagrams/architecture.png)
 
 ## Asset_Generator
 
@@ -90,7 +130,7 @@ The client reads `VITE_LIVEKIT_URL` and `VITE_WORLD_SERVER_URL` from `client/.en
 
 ## Deployment
 
-**Public URL:** _TODO: not deployed yet_
+**Public URL:** https://hollowmere.blacknova.website
 
 How the client, World_Server, LiveKit, and database are deployed is described in [deploy/README.md](deploy/README.md).
 
@@ -103,3 +143,12 @@ HOLLOWMERE_PUBLIC_URL=https://hollowmere.example.com npm run smoke:deploy
 ```
 
 It checks that `/` and an Invite_Link path (`/s/<id>`) serve the loader HTML, that the entry bundle under `/_app/` is served as JavaScript, and, with same-origin routing, that the World_Server answers its health check. It fetches the served files only and does not render the page in a browser. It exits non-zero if any check fails.
+
+## Team
+
+- **Abdullah** ([@Abdulla09](https://github.com/Abdulla09)): built Hollowmere in Kiro IDE
+- **Mujtaba** ([@Spectre7869](https://github.com/Spectre7869)): mobile, tutorial and polish in Kiro Web, hosting
+
+## License
+
+[MIT](LICENSE)
