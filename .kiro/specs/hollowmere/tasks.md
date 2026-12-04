@@ -1306,7 +1306,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests next to each change, including the server handler mirroring the Wave tests
     - _Requirements: 59.6, 59.7, 59.8, 59.9, 44.1, 45.3, 56.1_
 
-- [ ] 29. Phone comfort (Kiro Web)
+- [x] 29. Phone comfort (Kiro Web)
 
   - Task 29 comes after task 28 and adds no assets: it reuses the existing icons and styles, so `npm run assets` is not needed. Its sub-tasks run in order because most of them edit `styles.css`, `GameCanvas.tsx`, and the toolbar files
 
@@ -1360,7 +1360,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Update `Postcard.test.tsx`
     - _Requirements: 60.10_
 
-  - [ ] 29.11 Readable postcard text
+  - [x] 29.11 Readable postcard text
     - In `postcard-layout.ts`, size the caption and the name at least 4% of the postcard's height and grow the band to fit
     - Update `postcard-layout.test.ts` across image sizes
     - _Requirements: 60.11_
