@@ -1355,7 +1355,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the measurement and the stylesheet rules
     - _Requirements: 60.9_
 
-  - [ ] 29.10 Postcard icon
+  - [x] 29.10 Postcard icon
     - In `Postcard.tsx`, use `icons/reactions/ghost.png` for the button (and its Menu tile)
     - Update `Postcard.test.tsx`
     - _Requirements: 60.10_

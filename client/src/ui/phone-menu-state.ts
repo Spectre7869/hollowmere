@@ -22,7 +22,8 @@ export const MENU_TILES: readonly MenuTile[] = [
   { item: 'status', label: 'Status', icon: 'icons/status-available.png' },
   { item: 'devices', label: 'Devices', icon: 'icons/settings.png' },
   { item: 'settings', label: 'Settings', icon: 'icons/settings.png' },
-  { item: 'postcard', label: 'Postcard', icon: 'icons/camera-on.png' },
+  // The Ghost reaction icon, as on the postcard button (Req 60.10).
+  { item: 'postcard', label: 'Postcard', icon: 'icons/reactions/ghost.png' },
   { item: 'share', label: 'Share screen', icon: 'icons/screen-share.png' },
   { item: 'members', label: 'Members', icon: 'icons/members.png' },
 ];

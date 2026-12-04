@@ -13,6 +13,8 @@ import {
 } from './postcard-layout';
 
 export const POSTCARD_BUTTON_LABEL = 'Save a postcard';
+/** The Ghost reaction icon, so the button is never mistaken for Camera (Req 60.10). */
+export const POSTCARD_ICON = 'icons/reactions/ghost.png';
 export const POSTCARD_PANEL_TITLE = 'Ghost Postcard';
 export const POSTCARD_FAILED_MESSAGE = 'The postcard could not be made. Try again.';
 /** How long to wait for the World_Renderer's snapshot. */
@@ -94,7 +96,7 @@ async function makePostcard(image: HTMLImageElement, name: string): Promise<Made
  * with Download and, on phones that can share files, Share.
  */
 export function PostcardButton({ bus, name }: { bus: EventBus<ClientEvents>; name: string }) {
-  const icon = useImageUrl('icons/camera-on.png');
+  const icon = useImageUrl(POSTCARD_ICON);
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<Made | null>(null);
   const button = useRef<HTMLButtonElement>(null);

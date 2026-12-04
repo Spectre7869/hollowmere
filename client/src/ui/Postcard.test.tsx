@@ -1,7 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createEventBus, type ClientEvents } from '../bus';
-import { POSTCARD_BUTTON_LABEL, PostcardButton, PostcardPanelView } from './Postcard';
+import {
+  POSTCARD_BUTTON_LABEL,
+  POSTCARD_ICON,
+  PostcardButton,
+  PostcardPanelView,
+} from './Postcard';
+import { MENU_TILES } from './phone-menu-state';
 
 describe('Ghost Postcard chrome (Req 59.5)', () => {
   it('puts a named camera button in the toolbar', () => {
@@ -31,5 +37,13 @@ describe('Ghost Postcard chrome (Req 59.5)', () => {
     );
     expect(plain).not.toContain('>Share<');
     expect(view(true)).toContain('>Share</button>');
+  });
+});
+
+describe('postcard icon (Req 60.10)', () => {
+  it('uses the Ghost reaction icon, never the camera icon', () => {
+    expect(POSTCARD_ICON).toBe('icons/reactions/ghost.png');
+    expect(POSTCARD_ICON).not.toMatch(/camera/);
+    expect(MENU_TILES.find((t) => t.item === 'postcard')?.icon).toBe(POSTCARD_ICON);
   });
 });
