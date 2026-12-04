@@ -1375,7 +1375,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the deck, the placement on the office Map, and the letter
     - _Requirements: 61.1, 61.2, 23.2, 23.3_
 
-  - [ ] 30.2 Shortcuts
+  - [x] 30.2 Shortcuts
     - Add `ui/shortcuts.ts` (pure: which action a key press means) and `ui/ShortcutsCard.tsx` (the card, with the panel header and outside-press close); in `GameCanvas.tsx`, wire "?", C, P, and comma
     - Write tests for the key rules and the card
     - _Requirements: 61.3, 61.4, 47.2, 60.4_

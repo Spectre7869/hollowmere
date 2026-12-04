@@ -44,6 +44,8 @@ import { CandyHuntHost } from './ui/CandyHunt';
 import { SpaceNameLabel } from './ui/SpaceNameLabel';
 import { PostcardButton } from './ui/Postcard';
 import { PhoneMenu } from './ui/PhoneMenu';
+import { ShortcutsCard } from './ui/ShortcutsCard';
+import { shortcutFor, type ShortcutAction } from './ui/shortcuts';
 import { attachTrickOrTreat } from './trick-or-treat';
 import { attachFortunes } from './game/fortune';
 import { candyHunt } from './candy/candy-hunt';
@@ -222,6 +224,36 @@ function WorldScreen({
     setPeopleOpen(!peopleOpen);
   };
 
+  // Keyboard shortcuts (Req 61.3, 61.4): "?" for the card, C for Chat, P for People, and
+  // comma for Settings. The listener reads the latest handlers through a ref.
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const shortcutActions = useRef<Record<ShortcutAction, () => void>>({
+    help: () => undefined,
+    chat: () => undefined,
+    people: () => undefined,
+    settings: () => undefined,
+  });
+  shortcutActions.current = {
+    help: () => setShortcutsOpen((open) => !open),
+    chat: () => chat?.toggle(),
+    people: () => togglePeople(),
+    settings: () =>
+      host.current
+        ?.closest('.world-screen')
+        ?.querySelector<HTMLButtonElement>('.media-controls [data-menu-item="settings"]')
+        ?.click(),
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const action = shortcutFor(e, document.activeElement);
+      if (action === null) return;
+      e.preventDefault();
+      shortcutActions.current[action]();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
   // Both panels sit on the left edge, so opening one closes the other.
   const toggleMembers = () => {
     if (!membersOpen) setPeopleOpen(false);
@@ -306,6 +338,7 @@ function WorldScreen({
       {/* First-visit tutorial cards above the toolbar (Req 58.11). */}
       <Tutorial bus={bus} peopleOpen={peopleOpen} media={controller} />
       <LinkPanelHost bus={bus} />
+      {shortcutsOpen && <ShortcutsCard onClose={() => setShortcutsOpen(false)} />}
       <WhiteboardHost bus={bus} />
       <SpaceNameLabel />
     </div>

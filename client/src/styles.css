@@ -2982,3 +2982,36 @@ html[data-touch-only='true'] .world-space-name__text {
 html[data-touch-only='true'] .world-top {
   top: calc(44px + env(safe-area-inset-top, 0px));
 }
+
+/* Shortcuts card (Req 61.3): each key in a small bone box, then what it does. */
+.shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.shortcuts-list__row {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.shortcuts-list__row dt {
+  flex: 0 0 9em;
+}
+
+.shortcuts-list__row dd {
+  margin: 0;
+  font-size: 16px;
+}
+
+.shortcuts-list kbd {
+  padding: 1px 6px;
+  border: 2px solid var(--hm-dark-wood);
+  background: var(--hm-bone);
+  color: var(--hm-void-black);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
