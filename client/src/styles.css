@@ -2925,3 +2925,24 @@ html[data-touch-only='true'] .media-controls > :not(.media-devices, .settings-pa
   max-width: 100%;
   touch-action: none;
 }
+
+/*
+ * No gap above the toolbar on touch-only devices (Req 60.8): the toolbar sits 8 px above
+ * the safe area with 44 px buttons, so its top edge is at --toolbar-top, and every open
+ * panel reaches down to it. Panels on the Joystick's side in landscape still end above the
+ * Joystick (Req 58.3), whose rule is more specific.
+ */
+html[data-touch-only='true'] {
+  --toolbar-top: calc(52px + env(safe-area-inset-bottom, 0px));
+}
+
+html[data-touch-only='true'] .media-controls {
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+html[data-touch-only='true'] .world-screen .chat-panel,
+html[data-touch-only='true'] .world-screen .people-panel,
+html[data-touch-only='true'] .world-screen .members-panel,
+html[data-touch-only='true'] .world-screen .settings-panel {
+  bottom: var(--toolbar-top);
+}

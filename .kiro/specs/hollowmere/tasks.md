@@ -1345,7 +1345,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the drag rules, the clamping, the store, and the reset button
     - _Requirements: 60.7, 15.3_
 
-  - [ ] 29.8 No gap above the toolbar
+  - [x] 29.8 No gap above the toolbar
     - In `styles.css`, on touch-only devices, end the open panels at `--toolbar-top` (the toolbar's top edge, including the safe area)
     - Write stylesheet tests
     - _Requirements: 60.8_

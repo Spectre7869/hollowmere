@@ -139,3 +139,25 @@ describe('touch toolbar buttons (Req 60.5)', () => {
     );
   });
 });
+
+describe('no gap above the toolbar on touch-only devices (Req 60.8)', () => {
+  it('puts the toolbar top at 8 px plus 44 px buttons above the safe area', () => {
+    expect(styles).toMatch(
+      /html\[data-touch-only='true'\] \{\s*--toolbar-top: calc\(52px \+ env\(safe-area-inset-bottom, 0px\)\);/,
+    );
+    expect(styles).toMatch(
+      /html\[data-touch-only='true'\] \.media-controls \{\s*bottom: calc\(8px \+ env\(safe-area-inset-bottom, 0px\)\);/,
+    );
+  });
+
+  it('ends every open panel at the toolbar top', () => {
+    const at = styles.indexOf("html[data-touch-only='true'] .world-screen .chat-panel,");
+    const rule = styles.slice(at, styles.indexOf('}', at) + 1);
+    for (const panel of ['people-panel', 'members-panel', 'settings-panel']) {
+      expect(rule).toContain(`html[data-touch-only='true'] .world-screen .${panel}`);
+    }
+    expect(rule).toMatch(/bottom: var\(--toolbar-top\);/);
+    // The Menu sheet sits directly on the toolbar.
+    expect(/\.menu-sheet \{[^}]*\}/.exec(styles)?.[0]).toMatch(/bottom: 100%;/);
+  });
+});
