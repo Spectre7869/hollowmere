@@ -1263,8 +1263,8 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests in `config.test.ts` and `space-service.test.ts`
     - _Requirements: 58.7, 2.4, 2.6_
 
-  - [ ] 27.8 Room banner
-    - Add `ui/area-banner-state.ts` (pure: the Area at a Tile, when the banner changes, 3 s lifetime) and `ui/AreaBanner.tsx` (follows the local Tile from the bus, like `DoorKnock`); mount it in `GameCanvas.tsx`; add styles with a fade that Lights_On_Mode turns off
+  - [x] 27.8 Room banner
+    - Add `ui/area-banner-state.ts` (pure: the Area at a Tile, when the banner changes, 3 s lifetime) and `ui/AreaBanner.tsx` (follows the local Tile from the bus, like `DoorKnock`); mount it last in the `WorldTop` stack in `GameCanvas.tsx`; add styles with a fade that Lights_On_Mode turns off
     - Write tests for the state and the markup
     - _Requirements: 58.8, 27.1_
 

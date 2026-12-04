@@ -20,6 +20,18 @@ describe('WorldTop (Req 58.4, 58.5)', () => {
     expect(html.indexOf('room-call-error')).toBeGreaterThan(letters);
   });
 
+  it('puts the room banner last, so nothing above it moves (Req 58.8)', () => {
+    const html = renderToStaticMarkup(
+      <WorldTop
+        portraits={<div className="portrait-bar" />}
+        letters={<ul className="notice-letters" />}
+        notices={null}
+        banner={<div className="area-banner" />}
+      />,
+    );
+    expect(html.indexOf('area-banner')).toBeGreaterThan(html.indexOf('notice-letters'));
+  });
+
   it('lays the letters out in the stack and lets them take taps', () => {
     const rule = /\.world-top \.notice-letters \{[^}]*\}/.exec(styles)?.[0] ?? '';
     expect(rule).toMatch(/position: static/);

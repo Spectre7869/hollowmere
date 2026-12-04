@@ -2623,3 +2623,60 @@ html[data-touch-only='true']
   .portrait-frame__initial {
   font-size: 28px;
 }
+
+/*
+ * Room banner (Req 58.8): a small parchment banner at the top center, last in the top-edge
+ * stack, for 3 s. It fades in and out, with no animation in Lights_On_Mode or with the OS
+ * reduced-motion preference. It never takes clicks.
+ */
+.area-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 16px);
+  padding: 6px 16px;
+  border: 3px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  text-align: center;
+  box-shadow: inset 1px 1px 0 var(--hm-oak-brown);
+  pointer-events: none;
+  animation: area-banner-fade 3s ease both;
+}
+
+.area-banner__name {
+  color: var(--hm-rot-wood-dark);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.area-banner__private {
+  font-size: 14px;
+}
+
+@keyframes area-banner-fade {
+  0% {
+    opacity: 0;
+  }
+
+  10%,
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+html[data-lights-on='true'] .area-banner {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area-banner {
+    animation: none;
+  }
+}

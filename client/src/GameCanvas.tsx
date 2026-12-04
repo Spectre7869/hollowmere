@@ -28,6 +28,7 @@ import { SoundToggles } from './ui/SoundToggles';
 import { StatusSelector } from './ui/StatusSelector';
 import { WhiteboardHost } from './ui/WhiteboardHost';
 import { WorldTop } from './ui/WorldTop';
+import { AreaBannerHost } from './ui/AreaBanner';
 import { canShowMembersControl } from './admin/role-menu';
 import { roleStore, useRole } from './net/role-store';
 import { MembersButton, MembersHost } from './ui/MembersPanel';
@@ -260,6 +261,7 @@ function WorldScreen({
         }
         letters={chat !== null && <NotificationLetters center={chat} />}
         notices={controller !== null && <RoomCallError media={controller} />}
+        banner={<AreaBannerHost bus={bus} map={worldMap} />}
       />
       <DoorKnock bus={bus} map={worldMap} />
       <LinkPanelHost bus={bus} />
