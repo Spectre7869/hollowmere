@@ -46,6 +46,8 @@ import { LOCAL_AVATAR_HIGHLIGHT } from './meaning-colors';
 import { localHighlightPixels } from './local-highlight';
 import { CANDLE_FLAME, CANDLE_FLAME_TEXTURE_KEY, flameFrame } from './speaker-flame';
 import { clientSettings, viewSetting } from '../settings';
+import { candyHunt } from '../candy/candy-hunt';
+import { CANDY_IMAGE_PATH, CANDY_SCALE, CANDY_TEXTURE_KEY, CandyView } from './candy-view';
 import {
   interpolateRemote,
   placeRemote,
@@ -173,6 +175,8 @@ const KNOCK_DEPTH = PRIVATE_OVERLAY_DEPTH + 0.25;
 
 /** The Ghost_Path: over the objects layer, under Avatars (Req 22.4). */
 const GHOST_PATH_DEPTH = drawDepth('avatars') - 0.5;
+/** Candy Hunt candies (Req 59.2): on the floor, above the Ghost_Path, below every Avatar. */
+const CANDY_DEPTH = drawDepth('avatars') - 0.25;
 
 const color = (hex: string): number => Phaser.Display.Color.HexStringToColor(hex).color;
 
@@ -234,6 +238,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** Look sheets and strips; null without Avatar art, when Avatars use the placeholder. */
   private sheets: AvatarSheets | null = null;
+  private candies: CandyView | null = null;
   private effectViews: AvatarEffectViewFactory = createPlaceholderEffectView;
 
   constructor(
@@ -268,6 +273,7 @@ export class WorldScene extends Phaser.Scene {
       images[statusDotTextureKey(status)] = STATUS_DOT_STYLES[status].icon;
     }
     images[WAVE_TEXTURE_KEY] = WAVE_ICON_PATH;
+    images[CANDY_TEXTURE_KEY] = CANDY_IMAGE_PATH;
     for (const icon of REACTION_ICONS) images[reactionTextureKey(icon)] = reactionIconPath(icon);
     queueImages(this.load, this.assets, images);
     queueStrip(this.load, this.assets, CANDLE_FLAME_TEXTURE_KEY, CANDLE_FLAME);
@@ -311,6 +317,7 @@ export class WorldScene extends Phaser.Scene {
     this.waves = new WaveIconView(this.iconFactory(QUICK_ICON_DEPTH));
     this.reactions = new ReactionSprites(this.iconFactory(QUICK_ICON_DEPTH));
     this.knocks = new KnockIndicatorView(this.map, this.iconFactory(KNOCK_DEPTH));
+    this.bindCandies();
     this.interaction = new InteractionOverlay(
       this,
       this.map.objects,
@@ -341,6 +348,7 @@ export class WorldScene extends Phaser.Scene {
     this.updateLocalHighlight();
     this.updateFlames(now);
     this.updateQuickIcons(now);
+    this.candies?.update(now, clientSettings.getSnapshot().lightsOnMode);
     this.privateOverlay?.update(this.localAreaId, clientSettings.getSnapshot().lightsOnMode, now);
     this.updateCamera();
     this.atmosphere?.update(now, this.cameraView, clientSettings.getSnapshot().lightsOnMode);
@@ -380,6 +388,27 @@ export class WorldScene extends Phaser.Scene {
       this.textures.exists(texture)
         ? this.add.image(0, 0, texture, frame).setOrigin(0, 0).setDepth(depth)
         : null;
+  }
+
+  /** Draws the Candy Hunt candies not yet found and follows the Hunt (Req 59.2). */
+  private bindCandies(): void {
+    const view = new CandyView(() =>
+      this.textures.exists(CANDY_TEXTURE_KEY)
+        ? this.add
+            .image(0, 0, CANDY_TEXTURE_KEY)
+            .setOrigin(0, 0)
+            .setScale(CANDY_SCALE)
+            .setDepth(CANDY_DEPTH)
+        : null,
+    );
+    this.candies = view;
+    view.sync(candyHunt.getSnapshot());
+    const off = candyHunt.subscribe(() => view.sync(candyHunt.getSnapshot()));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      off();
+      view.destroy();
+      this.candies = null;
+    });
   }
 
   /** Shows the local Avatar's highlight ring except while a spawn effect plays over it. */

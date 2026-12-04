@@ -1284,6 +1284,28 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Keep every existing control and test; add tests for the group order and the Help button
     - _Requirements: 58.12, 27.1, 28.1_
 
+- [ ] 28. Kiroween mini-games (Kiro Web)
+
+  - Task 28 comes after task 27 and adds no assets: it reuses the generated jack-o'-lantern tile, the camera icon, the existing sounds, and the haunted chrome styles, so `npm run assets` is not needed. Its sub-tasks run in order because they share `GameCanvas.tsx`, `world-scene.ts`, and `styles.css`
+
+  - [x] 28.1 Candy Hunt
+    - Add `candy/candy-hunt.ts` (pure: the candy Tiles of a Map, the per-Space progress, collecting on a Tile, and the bonus) with a store that `world-scene.ts` and React share
+    - Add `game/candy-view.ts` (draws the candies not yet found, bobbing except in Lights_On_Mode) and mount it in `world-scene.ts`; add `ui/CandyHunt.tsx` (follows the local Tile from the bus, shows the letters, sends the Party reaction) and the chip in the Space name label
+    - Write tests for the Tile choice, the progress store, the collect rules, the chip, and the view
+    - _Requirements: 59.1, 59.2, 59.3, 59.4, 47.3_
+
+  - [ ] 28.2 Ghost Postcard
+    - Add `ui/postcard.ts` (pure: the layout and the drawing calls of the gilded frame, the caption, and the name) and `ui/Postcard.tsx` (the toolbar button and a small panel with the preview, Download, and Share)
+    - In `world-scene.ts`, answer `postcard:capture` with a renderer snapshot on `postcard:captured`
+    - Write tests for the layout and drawing, the share check, and the markup
+    - _Requirements: 59.5_
+
+  - [ ] 28.3 Trick or Treat
+    - In `shared/src/protocol.ts` and `rate-limit.ts`, add `trickortreat`, `trickortreat:received`, and the `trickTarget` and `trickAll` buckets; in `server/src/world-actions/quick-actions.ts`, add the handler next to Wave
+    - On the client: the `trickortreat` letter kind with Treat and Trick buttons for `knock:heard`, the wire parse and send in `space-connection.ts`, `trick-or-treat.ts` for the knocker's letter, reaction, and mist, the sounds in `audio-runtime.ts`, the bonus candy, and the local mist in `world-scene.ts`
+    - Write tests next to each change, including the server handler mirroring the Wave tests
+    - _Requirements: 59.6, 59.7, 59.8, 59.9, 44.1, 45.3, 56.1_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -1302,6 +1324,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
 - Task 26 sub-tasks that edit the same hot files run one after another, in the order of their wave in the dependency graph: `server/src/space-world.ts` and `space-room.ts` (26.15, 26.18, 26.22, 26.39, 26.40, 26.41, 26.53, 26.66, 26.67, 26.74), `shared/src/protocol.ts` (26.10 only; later tasks import from it), `client/src/bus.ts` (26.24, 26.43, 26.54, 26.69), `client/src/GameCanvas.tsx` (26.25, 26.43, 26.56), `client/src/styles.css` (26.25, 26.26, 26.43, 26.56, 26.70, 26.76, 26.77, 26.83), `scripts/src/generators/office-map.ts` (26.38 only), `scripts/src/generators/tiles.ts` (not changed by task 26), `client/src/game/world-scene.ts` (26.42, 26.43, 26.55, 26.57), `server/src/api-routes.ts` (26.21, 26.23, 26.68, 26.82), and `media-service.ts` (26.17, 26.74)
 - Property tests that check the same source module live in separate test files (for example `permissions.monotonic.test.ts` and `permissions.roles.test.ts`), so they can run in the same wave. The one-line `export * from` additions to `shared/src/index.ts` are append-only
 - Task 26.1 generates the migration with `prisma migrate diff` between two schema files, because there is no database in development, and then edits the SQL by hand for the `inviteCode` backfill and the `general` channel
+- Task 28 (Kiroween mini-games) is numbered after task 27 and adds no assets; do not run `npm run assets` for it
 - Task 27 (Kiroween polish) is numbered after task 26 and adds no assets; do not run `npm run assets` for it
 - Several decisions in task 26 are marked in the design for the user to confirm: invite-link joiners stay Guests, a replaced Invite_Code blocks existing members too, the Library reading desk is not claimable, and an Admin may rename the Space and replace the Invite_Code
 
@@ -1428,7 +1451,10 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     { "id": 115, "tasks": ["27.8"] },
     { "id": 116, "tasks": ["27.9"] },
     { "id": 117, "tasks": ["27.10"] },
-    { "id": 118, "tasks": ["27.11"] }
+    { "id": 118, "tasks": ["27.11"] },
+    { "id": 119, "tasks": ["28.1"] },
+    { "id": 120, "tasks": ["28.2"] },
+    { "id": 121, "tasks": ["28.3"] }
   ]
 }
 ```

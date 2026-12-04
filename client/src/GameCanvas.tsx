@@ -38,6 +38,7 @@ import { WhiteboardHost } from './ui/WhiteboardHost';
 import { WorldTop } from './ui/WorldTop';
 import { AreaBannerHost } from './ui/AreaBanner';
 import { Tutorial } from './ui/Tutorial';
+import { CandyChip, CandyHuntHost } from './ui/CandyHunt';
 import { canShowMembersControl } from './admin/role-menu';
 import { roleStore, useRole } from './net/role-store';
 import { MembersButton, MembersHost } from './ui/MembersPanel';
@@ -59,8 +60,12 @@ function SpaceNameLabel() {
   if (name === null || name === '') return null;
   return (
     <p className="world-space-name" title={name}>
-      <span className="visually-hidden">Space: </span>
-      {name}
+      <span className="world-space-name__text">
+        <span className="visually-hidden">Space: </span>
+        {name}
+      </span>
+      {/* Candy Hunt progress next to the Space name (Req 59.3). */}
+      <CandyChip />
     </p>
   );
 }
@@ -278,6 +283,7 @@ function WorldScreen({
         banner={<AreaBannerHost bus={bus} map={worldMap} />}
       />
       <DoorKnock bus={bus} map={worldMap} />
+      <CandyHuntHost bus={bus} map={worldMap} spaceId={spaceId} />
       {/* First-visit tutorial cards above the toolbar (Req 58.11). */}
       <Tutorial bus={bus} peopleOpen={peopleOpen} media={controller} />
       <LinkPanelHost bus={bus} />

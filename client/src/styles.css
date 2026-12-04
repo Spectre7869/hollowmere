@@ -2145,17 +2145,32 @@ html[data-mode='basic'] .members-panel {
   bottom: 16px;
   left: 16px;
   z-index: 1;
-  max-width: min(240px, 30%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(320px, 40%);
   margin: 0;
   padding: 4px 10px;
-  overflow: hidden;
   border: 2px solid var(--hm-iron-dark);
   background: var(--hm-midnight-deep);
   color: var(--hm-bone);
   font-size: 14px;
-  text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
+}
+
+.world-space-name__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Candy Hunt progress (Req 59.3): a small bone-on-dark chip beside the Space name. */
+.candy-chip {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--hm-gilt-gold);
+  font-weight: 700;
 }
 
 html[data-mode='basic'] .world-space-name {
