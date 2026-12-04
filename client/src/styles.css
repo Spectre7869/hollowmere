@@ -1809,10 +1809,10 @@ textarea,
 }
 
 /*
- * Arrival screens (Req 57.9): the Lights On switch sits in its own strip below the screen,
- * in the layout rather than over it, so it never covers the Avatar_Customizer, a panel, or
- * a scrollbar at any size. The screen above it scrolls when its content is taller. The
- * explanation stays available to screen readers through aria-describedby.
+ * Arrival screens (Req 57.9, 62.5): the screen fills the page above the headcount line, and
+ * scrolls when its content is taller. The Lights On light-bulb button sits in the page's
+ * top-right corner, inside the safe area, and the arrival screen starts below it, so it
+ * never covers a card.
  */
 .arrival-layout {
   display: flex;
@@ -1828,35 +1828,37 @@ textarea,
   min-height: 0;
 }
 
-/* The arrival headcount (Req 61.8): one line above the Lights On strip. */
+.arrival-layout .arrival-screen {
+  padding-top: calc(60px + env(safe-area-inset-top, 0px));
+}
+
+/* The arrival headcount (Req 61.8): one line under the screen. */
 .arrival-headcount {
   flex: none;
-  margin: 0 8px 6px;
+  margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px));
   color: var(--hm-bone);
   font-size: 14px;
   text-align: center;
 }
 
-.arrival-settings {
-  position: relative;
-  flex: none;
-  align-self: center;
+.lights-on-icon {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  right: calc(8px + env(safe-area-inset-right, 0px));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
-  max-width: calc(100% - 16px);
-  margin: 0 8px 8px;
-  padding: 4px 8px;
-  border: 2px solid var(--hm-dark-wood);
-  background: var(--hm-parchment);
-  color: var(--hm-void-black);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
 }
 
-.arrival-settings .settings-switch__hint {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.lights-on-icon[aria-pressed='true'] {
+  background: var(--hm-ghost-glow);
 }
 
 /*

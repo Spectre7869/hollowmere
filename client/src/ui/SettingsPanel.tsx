@@ -59,6 +59,35 @@ export function LightsOnSwitch({
   );
 }
 
+/** The light-bulb glyph of the arrival Lights On button (no image asset needed). */
+export const LIGHT_BULB_GLYPH = '💡';
+
+/** The Lights On button's name, which says the current state (Req 62.5). */
+export function lightsOnIconLabel(on: boolean): string {
+  return `${LIGHTS_ON_LABEL}: ${on ? 'On' : 'Off'}`;
+}
+
+/**
+ * The arrival screens' Lights On control (Req 62.5): a 44x44 light-bulb button in the page's
+ * top-right corner that toggles Lights_On_Mode, lit while it is on.
+ */
+export function LightsOnIconButton({ store = clientSettings }: { store?: SettingsStore }) {
+  const on = useLightsOn(store);
+  const label = lightsOnIconLabel(on);
+  return (
+    <button
+      type="button"
+      className="haunted-button lights-on-icon"
+      aria-pressed={on}
+      aria-label={label}
+      title={label}
+      onClick={() => store.update({ lightsOnMode: !on })}
+    >
+      <span aria-hidden="true">{LIGHT_BULB_GLYPH}</span>
+    </button>
+  );
+}
+
 /** One labeled row in the settings panel. Other settings (sound toggles) add rows. */
 export function SettingsRow({ children }: { children: ReactNode }) {
   return <li className="settings-panel__row">{children}</li>;

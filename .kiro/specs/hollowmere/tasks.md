@@ -1405,7 +1405,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the footer, the step labels, and the styles
     - _Requirements: 62.4, 3.1, 4.1_
 
-  - [ ] 31.3 Lights On icon button
+  - [x] 31.3 Lights On icon button
     - In `ArrivalFlow.tsx`, replace the Lights On strip with a 44x44 light-bulb button in the top-right corner, and give the arrival screen room for it
     - Update the arrival layout tests
     - _Requirements: 62.5, 27.1, 57.9_
