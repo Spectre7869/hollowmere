@@ -213,6 +213,27 @@ export class ChoiceSettingStore<T extends string> {
   }
 }
 
+/** Where the Joystick sits above the toolbar (Req 58.1, 58.2). */
+export type JoystickPosition = 'left' | 'middle' | 'right';
+export const JOYSTICK_POSITION_STORAGE_KEY = 'hollowmere.joystickPosition';
+export const JOYSTICK_POSITIONS: readonly JoystickPosition[] = ['left', 'middle', 'right'];
+export const DEFAULT_JOYSTICK_POSITION: JoystickPosition = 'right';
+
+/** The Joystick position store; Right when nothing valid is saved. */
+export function createJoystickPosition(
+  storage: SettingsStorage | null,
+): ChoiceSettingStore<JoystickPosition> {
+  return new ChoiceSettingStore(
+    JOYSTICK_POSITION_STORAGE_KEY,
+    JOYSTICK_POSITIONS,
+    DEFAULT_JOYSTICK_POSITION,
+    storage,
+  );
+}
+
+/** The application-wide Joystick position. */
+export const joystickPosition = createJoystickPosition(browserStorage());
+
 /** The localStorage key for the View choice (Req 58.6). */
 export const VIEW_STORAGE_KEY = 'hollowmere.view';
 export const VIEW_CHOICES: readonly ViewSetting[] = ['near', 'far'];

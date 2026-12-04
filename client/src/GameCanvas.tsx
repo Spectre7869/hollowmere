@@ -23,7 +23,7 @@ import { ReactionPicker } from './ui/ReactionPicker';
 import { attachReactionKeys } from './ui/reaction-keys';
 import { RoomCallError } from './ui/RoomCallError';
 import { Joystick } from './ui/Joystick';
-import { MovementSettingRow, SettingsControl, ViewSettingRow } from './ui/SettingsPanel';
+import { JoystickSettingRows, SettingsControl, ViewSettingRow } from './ui/SettingsPanel';
 import { SoundToggles } from './ui/SoundToggles';
 import { StatusSelector } from './ui/StatusSelector';
 import { WhiteboardHost } from './ui/WhiteboardHost';
@@ -211,14 +211,14 @@ function WorldScreen({
     <div className="world-screen">
       <div ref={host} className="game-canvas" data-testid="game-canvas" />
       <div ref={audioHost} className="media-audio" aria-hidden="true" />
-      {/* Touch-only devices: the on-screen Joystick, bottom-left (Req 57.1). */}
+      {/* Touch-only devices: the on-screen Joystick above the toolbar (Req 57.1, 58.2). */}
       <Joystick bus={bus} />
       {controller !== null && (
         <MediaControls media={controller}>
           <StatusSelector bus={bus} />
           <SettingsControl>
             <ViewSettingRow />
-            <MovementSettingRow />
+            <JoystickSettingRows />
             <SoundToggles />
           </SettingsControl>
           {/* The reaction picker stays in basic mode (Req 33.1, 47.1). */}

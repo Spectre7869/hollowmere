@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   ChoiceSettingStore,
   clientSettings,
+  createJoystickPosition,
+  DEFAULT_JOYSTICK_POSITION,
+  JOYSTICK_POSITION_STORAGE_KEY,
   createViewSetting,
   VIEW_STORAGE_KEY,
   DEFAULT_MOVEMENT_SETTING,
@@ -187,5 +190,27 @@ describe('choice settings and View (Req 58.6)', () => {
     expect(createViewSetting(mem({ [VIEW_STORAGE_KEY]: 'near' }), true, 390).getSnapshot()).toBe(
       'near',
     );
+  });
+});
+
+describe('Joystick position (Req 58.1)', () => {
+  it('defaults to Right and reads a saved position', () => {
+    expect(DEFAULT_JOYSTICK_POSITION).toBe('right');
+    expect(JOYSTICK_POSITION_STORAGE_KEY).toBe('hollowmere.joystickPosition');
+    expect(createJoystickPosition(null).getSnapshot()).toBe('right');
+    const saved = { getItem: () => 'middle', setItem: () => {} };
+    expect(createJoystickPosition(saved).getSnapshot()).toBe('middle');
+    const bad = { getItem: () => 'top', setItem: () => {} };
+    expect(createJoystickPosition(bad).getSnapshot()).toBe('right');
+  });
+
+  it('saves a new position', () => {
+    const data: Record<string, string> = {};
+    const store = createJoystickPosition({
+      getItem: (k) => data[k] ?? null,
+      setItem: (k, v) => void (data[k] = v),
+    });
+    store.set('left');
+    expect(data[JOYSTICK_POSITION_STORAGE_KEY]).toBe('left');
   });
 });

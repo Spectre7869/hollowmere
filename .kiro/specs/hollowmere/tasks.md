@@ -1240,7 +1240,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write unit tests for the buttons and for the snapshot
     - _Requirements: 57.11, 57.12, 57.13, 13.10, 16.1_
 
-  - [ ] 27.4 Joystick on/off, position, and look
+  - [x] 27.4 Joystick on/off, position, and look
     - In `settings.ts`, add the `JoystickPositionSetting` store (`left | middle | right`, default `right`, key `hollowmere.joystickPosition`); keep the `hollowmere.movement` store as the on/off value
     - In `SettingsPanel.tsx`, replace the Movement row with a "Joystick: On / Off" switch and a "Joystick position: Left / Middle / Right" choice (touch-only devices)
     - In `Joystick.tsx` and `styles.css`: 96 px, `data-position`, opacity 0.7 until touched, bottom `calc(64px + env(safe-area-inset-bottom))`, a round iron knob with a 1 px `iron-dark` outline and a `stone-grey` top-left highlight; landscape side panels on the Joystick's side end above it

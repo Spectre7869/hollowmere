@@ -3,10 +3,11 @@ import { getTouchOnly } from '../mode';
 import type { ViewSetting } from '../game/camera';
 import {
   clientSettings,
+  joystickPosition,
   viewSetting,
   type ChoiceSettingStore,
+  type JoystickPosition,
   movementSetting,
-  type MovementSetting,
   type MovementSettingStore,
   type SettingsStore,
 } from '../settings';
@@ -119,59 +120,53 @@ export function ViewSettingRow({
   return <SettingsChoice label={VIEW_LABEL} options={VIEW_OPTIONS} store={store} />;
 }
 
-export const MOVEMENT_LABEL = 'Movement';
-export const MOVEMENT_HINT = 'Tap to move always works.';
-const MOVEMENT_OPTIONS: readonly { value: MovementSetting; label: string }[] = [
-  { value: 'joystick', label: 'Joystick' },
-  { value: 'tap', label: 'Tap to move' },
+export const JOYSTICK_LABEL = 'Joystick';
+export const JOYSTICK_POSITION_LABEL = 'Joystick position';
+const JOYSTICK_POSITION_OPTIONS: readonly SettingsOption<JoystickPosition>[] = [
+  { value: 'left', label: 'Left' },
+  { value: 'middle', label: 'Middle' },
+  { value: 'right', label: 'Right' },
 ];
 
 /**
- * The "Movement: Joystick / Tap to move" row (Req 57.5), shown only on touch-only devices,
- * where the Joystick can appear. The choice applies at once and is saved in localStorage.
+ * "Joystick: On / Off" and "Joystick position: Left / Middle / Right" (Req 58.1), shown only
+ * on touch-only devices, where the Joystick can appear. Off means tap to move only; tapping
+ * the floor works either way. Both apply at once and are saved in localStorage.
  */
-export function MovementSettingRow({
+export function JoystickSettingRows({
   store = movementSetting,
+  position = joystickPosition,
   touchOnly = getTouchOnly(),
 }: {
   store?: MovementSettingStore;
+  position?: ChoiceSettingStore<JoystickPosition>;
   touchOnly?: boolean;
 }) {
   const value = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-  const labelId = useId();
-  const hintId = useId();
   if (!touchOnly) return null;
+  const on = value === 'joystick';
   return (
-    <SettingsRow>
-      <span className="settings-switch">
-        <span id={labelId} className="settings-choice__label">
-          {MOVEMENT_LABEL}
+    <>
+      <SettingsRow>
+        <span className="settings-switch">
+          <button
+            type="button"
+            role="switch"
+            className="haunted-button settings-switch__button"
+            data-setting="joystick"
+            aria-checked={on}
+            onClick={() => store.set(on ? 'tap' : 'joystick')}
+          >
+            {JOYSTICK_LABEL}: {on ? 'On' : 'Off'}
+          </button>
         </span>
-        <span
-          className="settings-choice"
-          role="radiogroup"
-          aria-labelledby={labelId}
-          aria-describedby={hintId}
-        >
-          {MOVEMENT_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="radio"
-              className="haunted-button settings-switch__button"
-              data-movement={option.value}
-              aria-checked={value === option.value}
-              onClick={() => store.set(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </span>
-        <span id={hintId} className="settings-switch__hint">
-          {MOVEMENT_HINT}
-        </span>
-      </span>
-    </SettingsRow>
+      </SettingsRow>
+      <SettingsChoice
+        label={JOYSTICK_POSITION_LABEL}
+        options={JOYSTICK_POSITION_OPTIONS}
+        store={position}
+      />
+    </>
   );
 }
 

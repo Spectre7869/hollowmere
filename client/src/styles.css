@@ -2436,38 +2436,58 @@ html[data-mode='basic'] .door-knock {
 }
 
 /*
- * On-screen Joystick (Req 57.1): touch-only devices, bottom-left, above the toolbar row.
- * A parchment base with a dark-wood border and the iron corner ornaments of the haunted
- * panels, and an iron knob. It takes the drag itself, so the World never scrolls under it.
+ * On-screen Joystick (Req 57.1, 58.2): touch-only devices, 96x96, above the toolbar row and
+ * the safe area, at the left edge, centered, or at the right edge (the default). A
+ * parchment base with a dark-wood border and the iron corner ornaments of the haunted
+ * panels, and a round iron knob. Faint until touched, so it hides less of the World. It
+ * takes the drag itself, so the World never scrolls under it.
  */
 .joystick {
   position: absolute;
-  bottom: 80px;
-  left: 16px;
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   z-index: 1;
   box-sizing: border-box;
-  width: 112px;
-  height: 112px;
+  width: 96px;
+  height: 96px;
   border: 3px solid var(--hm-dark-wood);
   background: rgb(var(--hm-parchment-shadow-rgb) / 85%);
   box-shadow:
     inset 1px 1px 0 var(--hm-oak-brown),
     inset 0 0 12px rgb(var(--hm-void-black-rgb) / 35%);
+  opacity: 0.7;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
+.joystick[data-active='true'] {
+  opacity: 1;
+}
+
+.joystick[data-position='left'] {
+  left: 16px;
+}
+
+.joystick[data-position='middle'] {
+  left: calc(50% - 48px);
+}
+
+.joystick[data-position='right'] {
+  right: 16px;
+}
+
+/* A round iron knob: a 1 px darker outline and a stone-grey highlight on the top-left. */
 .joystick__knob {
   position: absolute;
   top: 50%;
   left: 50%;
   box-sizing: border-box;
-  width: 48px;
-  height: 48px;
-  border: 3px solid var(--hm-iron-dark);
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hm-iron-dark);
+  border-radius: 50%;
   background: var(--hm-iron-grey);
-  box-shadow: inset 2px 2px 0 var(--hm-stone-grey);
+  box-shadow: inset 3px 3px 0 -1px var(--hm-stone-grey);
   pointer-events: none;
 }
 
@@ -2537,10 +2557,10 @@ html[data-mode='basic'] .door-knock {
 }
 
 /*
- * Phones in landscape (Req 57.10): side panels take at most half the width minus the
+ * Phones in landscape (Req 57.10, 58.3): side panels take at most half the width minus the
  * Avatar strip, so the local Avatar at the center stays visible. The Settings panel moves
- * to the right edge. The Joystick drops to the bottom-left corner beside the toolbar, and
- * the left panels end above it.
+ * to the right edge. The panels on the Joystick's side end above it; a centered Joystick
+ * sits in the Avatar strip, which no panel covers.
  */
 @media (orientation: landscape) and (max-height: 500px) {
   :root .world-screen .chat-panel,
@@ -2557,23 +2577,23 @@ html[data-mode='basic'] .door-knock {
   :root .world-screen .members-panel {
     top: 8px;
     right: auto;
-    bottom: 136px;
+    bottom: 60px;
     left: 8px;
     width: min(380px, calc(50% - 56px));
+  }
+
+  /* The side panels on the Joystick's side end above it (Req 58.3). */
+  :root:has(.joystick[data-position='left']) .world-screen .people-panel,
+  :root:has(.joystick[data-position='left']) .world-screen .members-panel,
+  :root:has(.joystick[data-position='right']) .world-screen .chat-panel,
+  :root:has(.joystick[data-position='right']) .world-screen .settings-panel {
+    bottom: calc(168px + env(safe-area-inset-bottom, 0px));
   }
 
   :root .world-screen .settings-panel .haunted-panel {
     box-sizing: border-box;
     max-height: 100%;
     overflow-y: auto;
-  }
-
-  :root .world-screen .joystick {
-    bottom: 8px;
-  }
-
-  :root:has(.joystick) .media-controls {
-    left: 136px;
   }
 }
 
