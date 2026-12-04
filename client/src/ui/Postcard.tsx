@@ -3,6 +3,7 @@ import type { ClientEvents, EventBus } from '../bus';
 import { getTouchOnly } from '../mode';
 import { useImageUrl } from './assets-context';
 import { HauntedPanel } from './HauntedPanel';
+import { useDismiss } from './use-dismiss';
 import {
   canSharePostcard,
   drawPostcard,
@@ -12,6 +13,8 @@ import {
 } from './postcard-layout';
 
 export const POSTCARD_BUTTON_LABEL = 'Save a postcard';
+/** The Ghost reaction icon, so the button is never mistaken for Camera (Req 60.10). */
+export const POSTCARD_ICON = 'icons/reactions/ghost.png';
 export const POSTCARD_PANEL_TITLE = 'Ghost Postcard';
 export const POSTCARD_FAILED_MESSAGE = 'The postcard could not be made. Try again.';
 /** How long to wait for the World_Renderer's snapshot. */
@@ -29,8 +32,11 @@ export function PostcardPanelView({
   onShare(): void;
   onClose(): void;
 }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  useDismiss(rootRef, onClose);
   return (
     <div
+      ref={rootRef}
       className="settings-panel postcard-panel"
       role="dialog"
       aria-labelledby="postcard-panel-title"
@@ -40,7 +46,7 @@ export function PostcardPanelView({
         onClose();
       }}
     >
-      <HauntedPanel title={POSTCARD_PANEL_TITLE} titleId="postcard-panel-title">
+      <HauntedPanel title={POSTCARD_PANEL_TITLE} titleId="postcard-panel-title" onClose={onClose}>
         <img className="postcard-panel__preview" src={url} alt={`Postcard: ${POSTCARD_CAPTION}`} />
         <div className="postcard-panel__actions">
           <a className="haunted-button" href={url} download={POSTCARD_FILE_NAME}>
@@ -51,9 +57,6 @@ export function PostcardPanelView({
               Share
             </button>
           )}
-          <button type="button" className="haunted-button" onClick={onClose}>
-            Close
-          </button>
         </div>
       </HauntedPanel>
     </div>
@@ -93,7 +96,7 @@ async function makePostcard(image: HTMLImageElement, name: string): Promise<Made
  * with Download and, on phones that can share files, Share.
  */
 export function PostcardButton({ bus, name }: { bus: EventBus<ClientEvents>; name: string }) {
-  const icon = useImageUrl('icons/camera-on.png');
+  const icon = useImageUrl(POSTCARD_ICON);
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<Made | null>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -139,7 +142,9 @@ export function PostcardButton({ bus, name }: { bus: EventBus<ClientEvents>; nam
         ref={button}
         type="button"
         className="haunted-button media-controls__toggle postcard-button"
+        data-menu-item="postcard"
         aria-haspopup="dialog"
+        aria-expanded={made !== null}
         aria-label={POSTCARD_BUTTON_LABEL}
         title={POSTCARD_BUTTON_LABEL}
         aria-busy={busy}

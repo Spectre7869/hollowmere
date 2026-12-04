@@ -144,3 +144,12 @@ describe('MembersPanelView banned section and confirm step (Req 37.1, 38.1, 39.8
     expect(slot).toContain('settings go here');
   });
 });
+
+describe('Members panel header (Req 60.4)', () => {
+  it('has a "✕" close button in its header instead of a Close button', () => {
+    const html = render(props('OWNER', 'owner'));
+    expect(html).toContain('class="panel-header"');
+    expect(html).toContain('aria-label="Close Members"');
+    expect(html).not.toContain('>Close</button>');
+  });
+});

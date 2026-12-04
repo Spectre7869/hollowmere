@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import {
   canSharePostcard,
   drawPostcard,
-  POSTCARD_BAND,
   POSTCARD_CAPTION,
   POSTCARD_COLORS,
   POSTCARD_FILE_NAME,
   POSTCARD_FRAME,
   POSTCARD_INNER_LINE,
+  POSTCARD_MIN_TEXT_SHARE,
   postcardLayout,
   type PostcardContext,
 } from './postcard-layout';
@@ -34,7 +34,9 @@ describe('postcard layout (Req 59.5)', () => {
     const inset = POSTCARD_FRAME + POSTCARD_INNER_LINE;
     expect(l.picture).toEqual({ x: inset, y: inset, width: 800, height: 600 });
     expect(l.width).toBe(800 + inset * 2);
-    expect(l.height).toBe(inset + 600 + POSTCARD_INNER_LINE + POSTCARD_BAND + POSTCARD_FRAME);
+    expect(l.height).toBe(
+      inset + 600 + POSTCARD_INNER_LINE + l.bandHeight + POSTCARD_INNER_LINE + POSTCARD_FRAME,
+    );
     expect(l.captionY).toBeLessThan(l.nameY);
     expect(l.nameY).toBeLessThan(l.height - POSTCARD_FRAME);
   });
@@ -97,5 +99,40 @@ describe('canSharePostcard (Req 59.5)', () => {
       },
     };
     expect(canSharePostcard(throwing, true, file)).toBe(false);
+  });
+});
+
+describe('readable postcard text (Req 60.11)', () => {
+  const sizes: [number, number][] = [
+    [100, 80],
+    [390, 844],
+    [400, 300],
+    [800, 600],
+    [1280, 720],
+    [1600, 900],
+    [3200, 1800],
+    [2400, 3000],
+  ];
+
+  it('sizes the caption and the name at least 4% of the postcard height', () => {
+    expect(POSTCARD_MIN_TEXT_SHARE).toBe(0.04);
+    for (const [w, h] of sizes) {
+      const l = postcardLayout(w, h);
+      expect(l.captionSize, `${w}x${h}`).toBeGreaterThanOrEqual(0.04 * l.height);
+      expect(l.nameSize, `${w}x${h}`).toBeGreaterThanOrEqual(0.04 * l.height);
+      // Both lines fit in the band, above the bottom frame.
+      expect(l.nameY).toBeLessThanOrEqual(l.height - POSTCARD_FRAME - POSTCARD_INNER_LINE);
+      expect(l.captionY).toBeLessThan(l.nameY);
+    }
+  });
+
+  it('draws the text at those sizes', () => {
+    const { ctx, calls } = recorder();
+    const layout = postcardLayout(1600, 900);
+    drawPostcard(ctx, {} as CanvasImageSource, layout, 'Ada');
+    const fonts = calls.filter((c) => c[0] === 'fillText').map((c) => String(c[3]));
+    expect(fonts[0]).toMatch(new RegExp(`^${layout.captionSize}px 'Pirata One'`));
+    expect(fonts[1]).toMatch(new RegExp(`^${layout.nameSize}px 'Lora'`));
+    expect(layout.captionSize).toBeGreaterThanOrEqual(0.04 * layout.height);
   });
 });

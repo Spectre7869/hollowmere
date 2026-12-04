@@ -3,6 +3,9 @@ import {
   ChoiceSettingStore,
   clientSettings,
   createJoystickPosition,
+  createJoystickSize,
+  JOYSTICK_SIZE_PX,
+  JOYSTICK_SIZE_STORAGE_KEY,
   DEFAULT_JOYSTICK_POSITION,
   JOYSTICK_POSITION_STORAGE_KEY,
   createViewSetting,
@@ -182,13 +185,13 @@ describe('choice settings and View (Req 58.6)', () => {
     expect(failing.getSnapshot()).toBe('b');
   });
 
-  it('defaults the View by device and width, and a saved View wins', () => {
+  it('defaults the View to Medium on touch-only devices, and a saved View wins (Req 60.6)', () => {
     expect(VIEW_STORAGE_KEY).toBe('hollowmere.view');
-    expect(createViewSetting(mem(), true, 390).getSnapshot()).toBe('far');
-    expect(createViewSetting(mem(), true, 800).getSnapshot()).toBe('near');
-    expect(createViewSetting(mem(), false, 390).getSnapshot()).toBe('near');
-    expect(createViewSetting(mem({ [VIEW_STORAGE_KEY]: 'near' }), true, 390).getSnapshot()).toBe(
-      'near',
+    expect(createViewSetting(mem(), true).getSnapshot()).toBe('medium');
+    expect(createViewSetting(mem(), false).getSnapshot()).toBe('near');
+    expect(createViewSetting(mem({ [VIEW_STORAGE_KEY]: 'far' }), true).getSnapshot()).toBe('far');
+    expect(createViewSetting(mem({ [VIEW_STORAGE_KEY]: 'medium' }), false).getSnapshot()).toBe(
+      'medium',
     );
   });
 });
@@ -212,5 +215,16 @@ describe('Joystick position (Req 58.1)', () => {
     });
     store.set('left');
     expect(data[JOYSTICK_POSITION_STORAGE_KEY]).toBe('left');
+  });
+});
+
+describe('Joystick size (Req 60.5)', () => {
+  it('defaults to Medium and maps the sizes to 96, 120, and 144 px', () => {
+    expect(JOYSTICK_SIZE_STORAGE_KEY).toBe('hollowmere.joystickSize');
+    expect(createJoystickSize(null).getSnapshot()).toBe('medium');
+    expect(createJoystickSize({ getItem: () => 'small', setItem: () => {} }).getSnapshot()).toBe(
+      'small',
+    );
+    expect(JOYSTICK_SIZE_PX).toEqual({ small: 96, medium: 120, large: 144 });
   });
 });

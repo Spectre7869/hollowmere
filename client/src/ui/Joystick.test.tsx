@@ -1,7 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createEventBus, type ClientEvents } from '../bus';
-import { createJoystickPosition, MovementSettingStore, MOVEMENT_STORAGE_KEY } from '../settings';
+import {
+  createJoystickPosition,
+  createJoystickSize,
+  MovementSettingStore,
+  MOVEMENT_STORAGE_KEY,
+} from '../settings';
 import styles from '../styles.css?raw';
 import { Joystick, joystickVisible } from './Joystick';
 
@@ -59,25 +64,59 @@ describe('Joystick (Req 57.1, 57.2, 57.5, 58.1, 58.2)', () => {
     expect(html).toContain('data-position="left"');
   });
 
-  it('is 96 px, above the toolbar and the safe area, at opacity 0.7 until touched (Req 58.2)', () => {
+  it('is sized by --joystick-size, above the toolbar and the safe area, at opacity 0.7 until touched (Req 58.2, 60.5)', () => {
     const rule = /\.joystick \{[^}]*\}/.exec(styles)?.[0] ?? '';
-    expect(rule).toMatch(/width: 96px/);
-    expect(rule).toMatch(/height: 96px/);
+    expect(rule).toMatch(/width: var\(--joystick-size\)/);
+    expect(rule).toMatch(/height: var\(--joystick-size\)/);
     expect(rule).toMatch(/bottom: calc\(64px \+ env\(safe-area-inset-bottom, 0px\)\)/);
     expect(rule).toMatch(/opacity: 0\.7/);
     expect(rule).toMatch(/touch-action: none/);
     expect(rule).toMatch(/border: 3px solid var\(--hm-dark-wood\)/);
     expect(styles).toMatch(/\.joystick\[data-active='true'\] \{\s*opacity: 1;/);
-    expect(styles).toMatch(/\.joystick\[data-position='left'\] \{\s*left: 16px;/);
-    expect(styles).toMatch(/\.joystick\[data-position='middle'\] \{\s*left: calc\(50% - 48px\);/);
-    expect(styles).toMatch(/\.joystick\[data-position='right'\] \{\s*right: 16px;/);
+    expect(styles).toMatch(
+      /\.joystick\[data-position='left'\] \{\s*left: calc\(16px \+ env\(safe-area-inset-left, 0px\)\);/,
+    );
+    expect(styles).toMatch(
+      /\.joystick\[data-position='middle'\] \{\s*left: calc\(50% - var\(--joystick-size\) \/ 2\);/,
+    );
+    expect(styles).toMatch(
+      /\.joystick\[data-position='right'\] \{\s*right: calc\(16px \+ env\(safe-area-inset-right, 0px\)\);/,
+    );
   });
 
   it('has a round iron knob with a 1 px darker outline and a top-left highlight', () => {
     const knob = /\.joystick__knob \{[^}]*\}/.exec(styles)?.[0] ?? '';
+    expect(knob).toMatch(/border-radius: 50%/);
     expect(knob).toMatch(/border: 1px solid var\(--hm-iron-dark\)/);
     expect(knob).toMatch(/border-radius: 50%/);
     expect(knob).toMatch(/background: var\(--hm-iron-grey\)/);
     expect(knob).toMatch(/box-shadow: inset 3px 3px 0 -1px var\(--hm-stone-grey\)/);
+  });
+});
+
+describe('Joystick size (Req 60.5)', () => {
+  const bus = createEventBus<ClientEvents>();
+  const store = new MovementSettingStore(null);
+
+  it('marks the size, Medium by default', () => {
+    expect(renderToStaticMarkup(<Joystick bus={bus} store={store} touchOnly />)).toContain(
+      'data-size="medium"',
+    );
+    const large = createJoystickSize({ getItem: () => 'large', setItem: () => {} });
+    expect(
+      renderToStaticMarkup(<Joystick bus={bus} store={store} size={large} touchOnly />),
+    ).toContain('data-size="large"');
+  });
+
+  it('sizes the Joystick 96, 120, or 144 px through --joystick-size', () => {
+    expect(styles).toMatch(/:root \{\s*--joystick-size: 120px;\s*\}/);
+    expect(styles).toMatch(
+      /:root:has\(\.joystick\[data-size='small'\]\) \{\s*--joystick-size: 96px;/,
+    );
+    expect(styles).toMatch(
+      /:root:has\(\.joystick\[data-size='large'\]\) \{\s*--joystick-size: 144px;/,
+    );
+    const knob = /\.joystick__knob \{[^}]*\}/.exec(styles)?.[0] ?? '';
+    expect(knob).toMatch(/width: calc\(var\(--joystick-size\) \* 0\.42\)/);
   });
 });

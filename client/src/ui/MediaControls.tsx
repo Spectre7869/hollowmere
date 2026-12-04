@@ -1,4 +1,6 @@
-import { useId, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { PanelHeader } from './PanelHeader';
+import { useDismiss } from './use-dismiss';
 import type { InputKind, MediaKind } from '../arrival/mirror-state';
 import type { MediaSnapshot } from '../media/media-controller';
 import { getMode } from '../mode';
@@ -31,6 +33,7 @@ function ShareButton({ view, onClick }: { view: ShareControlView; onClick(): voi
     <button
       type="button"
       className="haunted-button media-controls__toggle share-control"
+      data-menu-item="share"
       data-share-state={view.state}
       aria-pressed={view.pressed}
       aria-label={view.ariaLabel}
@@ -142,6 +145,49 @@ function DeviceSelect({
   );
 }
 
+export const DEVICES_TITLE = 'Devices';
+
+/**
+ * The Devices panel (Req 16.3, 60.4): a header row with "✕", the device lists, and Escape
+ * or a press outside closes it.
+ */
+export function DevicesPanel({
+  id,
+  onClose,
+  children,
+}: {
+  id: string;
+  onClose(): void;
+  children: ReactNode;
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const titleId = `${id}-title`;
+  useDismiss(rootRef, onClose);
+  return (
+    <div
+      ref={rootRef}
+      id={id}
+      className="media-devices"
+      role="group"
+      aria-labelledby={titleId}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return;
+        e.stopPropagation();
+        onClose();
+      }}
+    >
+      <PanelHeader
+        title={DEVICES_TITLE}
+        titleId={titleId}
+        level={2}
+        titleClassName="media-devices__title"
+        onClose={onClose}
+      />
+      {children}
+    </div>
+  );
+}
+
 /** The presentational mic, camera, and device controls for a media snapshot. */
 export function MediaControlsView({
   snapshot,
@@ -167,11 +213,11 @@ export function MediaControlsView({
   return (
     <div className="media-controls" role="toolbar" aria-label="Microphone and camera">
       {open && (
-        <div id={panelId} className="media-devices" role="group" aria-label="Devices">
+        <DevicesPanel id={panelId} onClose={() => setOpen(false)}>
           <DeviceSelect kind="microphone" snapshot={snapshot} onSelect={onSelect} />
           <DeviceSelect kind="camera" snapshot={snapshot} onSelect={onSelect} />
           <DeviceSelect kind="speaker" snapshot={snapshot} onSelect={onSelect} />
-        </div>
+        </DevicesPanel>
       )}
       <ToggleButton
         kind="microphone"
@@ -189,6 +235,7 @@ export function MediaControlsView({
       <button
         type="button"
         className="haunted-button media-controls__toggle"
+        data-menu-item="devices"
         aria-expanded={open}
         aria-controls={panelId}
         aria-label="Devices"

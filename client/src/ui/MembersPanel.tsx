@@ -26,6 +26,7 @@ import type { ClientEvents, EventBus } from '../bus';
 import { useRole } from '../net/role-store';
 import { useImageUrl } from './assets-context';
 import { HauntedPanel } from './HauntedPanel';
+import { useDismiss } from './use-dismiss';
 import { canShowSpaceSettings } from '../admin/space-settings';
 import { SpaceSettingsBlock } from './SpaceSettingsBlock';
 
@@ -191,9 +192,12 @@ export function MembersPanelView(props: MembersPanelViewProps) {
   const { snapshot, settings, actionMessage, onClose } = props;
   const titleId = `${useId()}-title`;
   const closeRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     closeRef.current?.focus();
   }, []);
+  // A finger tap outside closes it; a mouse click on the World to walk does not (Req 60.4).
+  useDismiss(rootRef, onClose, { touchOnly: true });
   const sections = useMemo(() => splitMembers(snapshot.members), [snapshot.members]);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Escape') return;
@@ -205,16 +209,8 @@ export function MembersPanelView(props: MembersPanelViewProps) {
   };
   const loading = snapshot.status === 'loading' && snapshot.members.length === 0;
   return (
-    <div className="members-panel" onKeyDown={onKeyDown}>
-      <HauntedPanel title="Members" titleId={titleId}>
-        <button
-          ref={closeRef}
-          type="button"
-          className="haunted-button members-panel__close"
-          onClick={onClose}
-        >
-          Close
-        </button>
+    <div ref={rootRef} className="members-panel" onKeyDown={onKeyDown}>
+      <HauntedPanel title="Members" titleId={titleId} onClose={onClose} closeRef={closeRef}>
         {settings !== undefined && settings !== null && (
           <div className="members-panel__settings" data-slot="settings">
             {settings}
@@ -393,6 +389,7 @@ export function MembersButton({ open, onToggle }: { open: boolean; onToggle(): v
     <button
       type="button"
       className="haunted-button media-controls__toggle members-button"
+      data-menu-item="members"
       aria-expanded={open}
       aria-label="Members"
       title="Members"

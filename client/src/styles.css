@@ -57,6 +57,30 @@ body,
 .game-canvas {
   width: 100%;
   height: 100%;
+  touch-action: none;
+}
+
+/*
+ * Game feel on touch (Req 60.2): no text selection, iOS callout, or tap flash while
+ * playing, and no double-tap zoom delay. The World canvas takes every gesture itself.
+ */
+body,
+.world-screen {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* What people type and read stays selectable (Req 60.2). */
+input,
+textarea,
+[contenteditable='true'],
+.chat-message__body {
+  -webkit-touch-callout: default;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .game-canvas canvas {
@@ -426,6 +450,7 @@ body,
   display: flex;
   gap: 24px;
   max-height: calc(100vh - 200px);
+  max-height: calc(100dvh - 200px);
   overflow-y: auto;
 }
 
@@ -552,6 +577,7 @@ body,
   display: flex;
   gap: 28px;
   max-height: calc(100vh - 128px);
+  max-height: calc(100dvh - 128px);
   overflow-y: auto;
 }
 
@@ -726,13 +752,13 @@ body,
 /* The top edge: the Portrait_Bar, then notices. The stack itself never takes clicks. */
 .world-top {
   position: absolute;
-  top: 8px;
+  top: calc(8px + env(safe-area-inset-top, 0px));
   left: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  width: calc(100% - 16px);
+  width: calc(100% - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -763,14 +789,26 @@ body,
 }
 
 /* World chrome: mic, camera, and device controls at the bottom edge. */
+/*
+ * The toolbar starts to the right of the Space name box (Req 60.9), whose right edge the
+ * box publishes as --space-box-right, and centers its buttons in the space that is left.
+ * The bar itself takes no clicks, so the World between its buttons stays walkable.
+ */
 .media-controls {
   position: absolute;
-  bottom: 16px;
-  left: 50%;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: calc(var(--space-box-right, 0px) + 8px + env(safe-area-inset-left, 0px));
   display: flex;
   align-items: flex-end;
+  justify-content: center;
+  justify-content: safe center;
   gap: 8px;
-  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.media-controls > * {
+  pointer-events: auto;
 }
 
 .media-controls__toggle {
@@ -1140,14 +1178,6 @@ body,
   width: 100%;
   min-height: 0;
   padding: 20px 18px 16px;
-}
-
-.chat-panel__close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  padding: 2px 10px;
-  font-size: 14px;
 }
 
 .chat-tabs {
@@ -1621,14 +1651,6 @@ body,
   padding: 20px 18px 16px;
 }
 
-.people-panel__close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  padding: 2px 10px;
-  font-size: 14px;
-}
-
 .people-panel__info {
   margin: 8px 0 0;
   font-size: 14px;
@@ -1714,6 +1736,7 @@ body,
   width: 100%;
   /* The grouped panel can be taller than a phone screen; it scrolls inside itself. */
   max-height: calc(100vh - 96px);
+  max-height: calc(100dvh - 96px);
   overflow-y: auto;
 }
 
@@ -1814,7 +1837,7 @@ body,
  * panel fills the screen above the toolbar instead of overlapping another panel.
  */
 html[data-mode='basic'] .media-controls {
-  bottom: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   flex-wrap: nowrap;
   gap: 4px;
   justify-content: center;
@@ -1822,8 +1845,6 @@ html[data-mode='basic'] .media-controls {
 }
 
 html[data-mode='basic'] .media-controls .haunted-button:not(.media-controls__toggle),
-html[data-mode='basic'] .chat-panel__close,
-html[data-mode='basic'] .people-panel__close,
 html[data-mode='basic'] .chat-tab,
 html[data-mode='basic'] .chat-peer {
   min-width: 44px;
@@ -1895,14 +1916,6 @@ html[data-lights-on='true'] .mic-meter__fill {
   min-height: 0;
   padding: 20px 18px 16px;
   overflow-y: auto;
-}
-
-.members-panel__close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  padding: 2px 10px;
-  font-size: 14px;
 }
 
 .members-panel__info {
@@ -2407,8 +2420,8 @@ html[data-lights-on='true'] .portrait-frame__picture {
 }
 
 /*
- * The transformed controls bar is its own stacking context below the door Knock action
- * (z-index 1); while the picker menu is open, lift the bar so the menu is not covered.
+ * The controls bar sits below the door Knock action (z-index 1); while the picker menu is
+ * open, lift the bar so the menu is not covered.
  */
 .media-controls:has(.reaction-picker__menu) {
   z-index: 2;
@@ -2467,19 +2480,33 @@ html[data-mode='basic'] .door-knock {
 }
 
 /*
- * On-screen Joystick (Req 57.1, 58.2): touch-only devices, 96x96, above the toolbar row and
+ * On-screen Joystick (Req 57.1, 58.2, 60.5): touch-only devices, 96, 120 (the default), or
+ * 144 px square by the Joystick size setting, above the toolbar row and
  * the safe area, at the left edge, centered, or at the right edge (the default). A
  * parchment base with a dark-wood border and the iron corner ornaments of the haunted
  * panels, and a round iron knob. Faint until touched, so it hides less of the World. It
  * takes the drag itself, so the World never scrolls under it.
  */
+:root {
+  --joystick-size: 120px;
+}
+
+/* Every rule that clears the Joystick uses its size (Req 60.5). */
+:root:has(.joystick[data-size='small']) {
+  --joystick-size: 96px;
+}
+
+:root:has(.joystick[data-size='large']) {
+  --joystick-size: 144px;
+}
+
 .joystick {
   position: absolute;
   bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   z-index: 1;
   box-sizing: border-box;
-  width: 96px;
-  height: 96px;
+  width: var(--joystick-size);
+  height: var(--joystick-size);
   border: 3px solid var(--hm-dark-wood);
   background: rgb(var(--hm-parchment-shadow-rgb) / 85%);
   box-shadow:
@@ -2496,15 +2523,15 @@ html[data-mode='basic'] .door-knock {
 }
 
 .joystick[data-position='left'] {
-  left: 16px;
+  left: calc(16px + env(safe-area-inset-left, 0px));
 }
 
 .joystick[data-position='middle'] {
-  left: calc(50% - 48px);
+  left: calc(50% - var(--joystick-size) / 2);
 }
 
 .joystick[data-position='right'] {
-  right: 16px;
+  right: calc(16px + env(safe-area-inset-right, 0px));
 }
 
 /* A round iron knob: a 1 px darker outline and a stone-grey highlight on the top-left. */
@@ -2513,8 +2540,8 @@ html[data-mode='basic'] .door-knock {
   top: 50%;
   left: 50%;
   box-sizing: border-box;
-  width: 40px;
-  height: 40px;
+  width: calc(var(--joystick-size) * 0.42);
+  height: calc(var(--joystick-size) * 0.42);
   border: 1px solid var(--hm-iron-dark);
   border-radius: 50%;
   background: var(--hm-iron-grey);
@@ -2532,9 +2559,9 @@ html[data-mode='basic'] .door-knock {
  */
 @media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
   :root .media-controls {
-    right: 8px;
-    bottom: 8px;
-    left: 8px;
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    left: calc(var(--space-box-right, 0px) + 8px + env(safe-area-inset-left, 0px));
     flex-wrap: nowrap;
     gap: 4px;
     justify-content: center;
@@ -2542,7 +2569,7 @@ html[data-mode='basic'] .door-knock {
     transform: none;
   }
 
-  :root .media-controls > :not(.media-devices, .settings-panel) {
+  :root .media-controls > :not(.media-devices, .settings-panel, .menu-sheet) {
     flex: 0 1 44px;
     min-width: 28px;
   }
@@ -2618,7 +2645,7 @@ html[data-mode='basic'] .door-knock {
   :root:has(.joystick[data-position='left']) .world-screen .members-panel,
   :root:has(.joystick[data-position='right']) .world-screen .chat-panel,
   :root:has(.joystick[data-position='right']) .world-screen .settings-panel {
-    bottom: calc(168px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(72px + var(--joystick-size) + env(safe-area-inset-bottom, 0px));
   }
 
   :root .world-screen .settings-panel .haunted-panel {
@@ -2736,7 +2763,7 @@ html[data-lights-on='true'] .area-banner {
 }
 
 :root:has(.joystick) .tutorial-card {
-  bottom: calc(172px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(76px + var(--joystick-size) + env(safe-area-inset-bottom, 0px));
 }
 
 .tutorial-card__text {
@@ -2774,4 +2801,184 @@ html[data-mode='basic'] .tutorial-card__skip {
 
 .postcard-panel__actions a.haunted-button {
   text-decoration: none;
+}
+
+/*
+ * One menu on phones (Req 60.3): on touch-only devices the toolbar keeps Microphone,
+ * Camera, Reactions, and Chat, plus Menu. The other controls stay in the page, hidden, and
+ * the Menu's tiles press them; a Status menu that one opens still shows.
+ */
+html[data-touch-only='true'] .media-controls [data-menu-item] {
+  display: none;
+}
+
+html[data-touch-only='true'] .media-controls .status-selector:not(:has(.status-selector__menu)) {
+  display: none;
+}
+
+.phone-menu__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 24px;
+  line-height: 1;
+}
+
+/* The sheet sits directly above the toolbar, across its width, with large tiles. */
+.menu-sheet {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  max-height: calc(100vh - 120px);
+  max-height: calc(100dvh - 120px);
+  padding: 12px;
+  overflow-y: auto;
+  border: 3px solid var(--hm-dark-wood);
+  background: var(--hm-parchment);
+  color: var(--hm-void-black);
+  box-shadow:
+    inset 1px 1px 0 var(--hm-oak-brown),
+    inset 0 0 12px rgb(var(--hm-parchment-shadow-rgb) / 70%);
+}
+
+.menu-sheet__title {
+  margin: 0 0 8px;
+  color: var(--hm-rot-wood-dark);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.menu-sheet__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-sheet__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 80px;
+  padding: 8px 4px;
+  font-size: 16px;
+}
+
+/*
+ * Panel header (Req 60.4): the title, then a 44x44 "✕" close button at the top right. The
+ * row sticks to the top of a scrolling panel, on the panel's own parchment.
+ */
+.panel-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  background: var(--hm-parchment);
+}
+
+.panel-header > h1,
+.panel-header > h2 {
+  min-width: 0;
+  margin: 0;
+}
+
+.panel-header__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.media-devices__title {
+  color: var(--hm-rot-wood-dark);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+/* Touch toolbar buttons are at least 44x44 (Req 60.5); the phone toolbar has room for them. */
+html[data-touch-only='true'] .media-controls .media-controls__toggle {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+html[data-touch-only='true'] .media-controls > :not(.media-devices, .settings-panel, .menu-sheet) {
+  min-width: 44px;
+}
+
+/*
+ * Movable Portrait_Bar (Req 60.7): the wrapper moves the bar by its saved offset. It takes
+ * the touch gesture itself so a finger drag moves the bar; empty parts never block the World.
+ */
+.portrait-mover {
+  max-width: 100%;
+  touch-action: none;
+}
+
+/*
+ * No gap above the toolbar on touch-only devices (Req 60.8): the toolbar sits 8 px above
+ * the safe area with 44 px buttons, so its top edge is at --toolbar-top, and every open
+ * panel reaches down to it. Panels on the Joystick's side in landscape still end above the
+ * Joystick (Req 58.3), whose rule is more specific.
+ */
+html[data-touch-only='true'] {
+  --toolbar-top: calc(52px + env(safe-area-inset-bottom, 0px));
+}
+
+html[data-touch-only='true'] .media-controls {
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  /* The Space name box is at the top-left on touch-only devices (Req 60.9). */
+  left: calc(8px + env(safe-area-inset-left, 0px));
+}
+
+html[data-touch-only='true'] .world-screen .chat-panel,
+html[data-touch-only='true'] .world-screen .people-panel,
+html[data-touch-only='true'] .world-screen .members-panel,
+html[data-touch-only='true'] .world-screen .settings-panel {
+  bottom: var(--toolbar-top);
+}
+
+/*
+ * Candy chip on touch-only devices (Req 60.9): only the chip, small, at the top-left
+ * inside the safe area. The top-edge stack starts below it, so it never covers the
+ * Portrait_Bar.
+ */
+html[data-touch-only='true'] .world-space-name {
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  left: calc(8px + env(safe-area-inset-left, 0px));
+  display: flex;
+  max-width: none;
+  padding: 2px 6px;
+}
+
+html[data-touch-only='true'] .world-space-name__text {
+  display: none;
+}
+
+html[data-touch-only='true'] .world-top {
+  top: calc(44px + env(safe-area-inset-top, 0px));
 }

@@ -234,30 +234,47 @@ export function createJoystickPosition(
 /** The application-wide Joystick position. */
 export const joystickPosition = createJoystickPosition(browserStorage());
 
-/** The localStorage key for the View choice (Req 58.6). */
-export const VIEW_STORAGE_KEY = 'hollowmere.view';
-export const VIEW_CHOICES: readonly ViewSetting[] = ['near', 'far'];
+/** The Joystick size (Req 60.5): Small, Medium (the default), or Large. */
+export type JoystickSize = 'small' | 'medium' | 'large';
+export const JOYSTICK_SIZE_STORAGE_KEY = 'hollowmere.joystickSize';
+export const JOYSTICK_SIZES: readonly JoystickSize[] = ['small', 'medium', 'large'];
+export const DEFAULT_JOYSTICK_SIZE: JoystickSize = 'medium';
+/** The Joystick's width and height for each size, in CSS pixels. */
+export const JOYSTICK_SIZE_PX: Readonly<Record<JoystickSize, number>> = {
+  small: 96,
+  medium: 120,
+  large: 144,
+};
 
-/** The View store; with nothing saved, the default for this device and width at load. */
-export function createViewSetting(
+/** The Joystick size store; Medium when nothing valid is saved. */
+export function createJoystickSize(
   storage: SettingsStorage | null,
-  touchOnly: boolean,
-  viewportWidth: number,
-): ChoiceSettingStore<ViewSetting> {
+): ChoiceSettingStore<JoystickSize> {
   return new ChoiceSettingStore(
-    VIEW_STORAGE_KEY,
-    VIEW_CHOICES,
-    defaultView(touchOnly, viewportWidth),
+    JOYSTICK_SIZE_STORAGE_KEY,
+    JOYSTICK_SIZES,
+    DEFAULT_JOYSTICK_SIZE,
     storage,
   );
 }
 
+/** The application-wide Joystick size. */
+export const joystickSize = createJoystickSize(browserStorage());
+
+/** The localStorage key for the View choice (Req 58.6). */
+export const VIEW_STORAGE_KEY = 'hollowmere.view';
+export const VIEW_CHOICES: readonly ViewSetting[] = ['near', 'medium', 'far'];
+
+/** The View store; with nothing saved, the default for this device (Req 60.6). */
+export function createViewSetting(
+  storage: SettingsStorage | null,
+  touchOnly: boolean,
+): ChoiceSettingStore<ViewSetting> {
+  return new ChoiceSettingStore(VIEW_STORAGE_KEY, VIEW_CHOICES, defaultView(touchOnly), storage);
+}
+
 /** The application-wide View choice, read by the World_Renderer every frame. */
-export const viewSetting = createViewSetting(
-  browserStorage(),
-  getTouchOnly(),
-  typeof window === 'undefined' ? Number.NaN : window.innerWidth,
-);
+export const viewSetting = createViewSetting(browserStorage(), getTouchOnly());
 
 /** The application-wide settings, starting from the stored choice or the OS preference. */
 export const clientSettings = (() => {

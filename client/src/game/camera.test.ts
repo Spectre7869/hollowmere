@@ -4,6 +4,7 @@ import {
   computeCamera,
   defaultView,
   FAR_ZOOM,
+  MEDIUM_ZOOM,
   toPhaserScroll,
   viewZoom,
   visibleWorldSize,
@@ -131,28 +132,52 @@ describe('computeCamera', () => {
   });
 });
 
-describe('View: Near / Far (Req 58.6)', () => {
-  it('uses the Req 6.16 zoom for Near and 1x for Far', () => {
+describe('View: Near / Medium / Far (Req 60.6)', () => {
+  it('uses the Req 6.16 zoom for Near, 1.5 for Medium, and 1 for Far', () => {
     for (const width of [375, 1280, 1921, 3840]) {
       expect(viewZoom('near', width, 32)).toBe(chooseZoom(width, 32));
+      expect(viewZoom('medium', width, 32)).toBe(1.5);
       expect(viewZoom('far', width, 32)).toBe(1);
     }
+    expect(MEDIUM_ZOOM).toBe(1.5);
     expect(FAR_ZOOM).toBe(1);
+    // Near is 2 at phone and laptop widths.
+    expect(viewZoom('near', 390, 32)).toBe(2);
+    expect(viewZoom('near', 1280, 32)).toBe(2);
   });
 
-  it('only ever gives integer zooms', () => {
-    for (const view of ['near', 'far'] as const) {
-      for (const width of [0, 333, 599, 1001, 2047, Number.NaN]) {
-        expect(Number.isInteger(viewZoom(view, width, 32))).toBe(true);
-      }
+  it('gives 1.5 only for Medium, and whole numbers otherwise', () => {
+    for (const width of [0, 333, 599, 1001, 2047, Number.NaN]) {
+      expect(Number.isInteger(viewZoom('near', width, 32))).toBe(true);
+      expect(Number.isInteger(viewZoom('far', width, 32))).toBe(true);
+      expect(viewZoom('medium', width, 32)).toBe(1.5);
     }
   });
 
-  it('defaults to Far only on touch-only devices under 600 px wide', () => {
-    expect(defaultView(true, 390)).toBe('far');
-    expect(defaultView(true, 599)).toBe('far');
-    expect(defaultView(true, 600)).toBe('near');
-    expect(defaultView(false, 390)).toBe('near');
-    expect(defaultView(true, Number.NaN)).toBe('near');
+  it('defaults to Medium on touch-only devices and Near elsewhere', () => {
+    expect(defaultView(true)).toBe('medium');
+    expect(defaultView(false)).toBe('near');
+  });
+
+  it('puts the Avatar at the screen center and keeps the Map edges at zoom 1.5', () => {
+    const map = { width: 60 * 32, height: 46 * 32 };
+    const screen = { width: 390, height: 844 };
+    const zoom = 1.5;
+    const view = visibleWorldSize(screen, zoom);
+    expect(view).toEqual({ width: 260, height: 844 / 1.5 });
+    const avatar = { x: 900, y: 700 };
+    const scroll = toPhaserScroll(computeCamera(map, view, avatar), screen, zoom);
+    // Phaser screen → world for origin 0.5 (BaseCamera.getWorldPoint).
+    const center = {
+      x: scroll.x + screen.width / 2,
+      y: scroll.y + screen.height / 2,
+    };
+    expect(center.x).toBeCloseTo(avatar.x);
+    expect(center.y).toBeCloseTo(avatar.y);
+    // Near the top-left corner the visible world starts at 0, 0.
+    const corner = computeCamera(map, view, { x: 10, y: 10 });
+    expect(corner).toEqual({ x: 0, y: 0 });
+    const s = toPhaserScroll(corner, screen, zoom);
+    expect(s.x + screen.width / 2 - screen.width / 2 / zoom).toBeCloseTo(0);
   });
 });

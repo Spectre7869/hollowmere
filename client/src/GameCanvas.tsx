@@ -30,16 +30,20 @@ import {
   SettingsGroup,
   SOUND_GROUP_TITLE,
   TutorialResetRow,
+  VideoResetRow,
   ViewSettingRow,
 } from './ui/SettingsPanel';
+import { MovablePortraitBar } from './ui/MovablePortraitBar';
 import { SoundToggles } from './ui/SoundToggles';
 import { StatusSelector } from './ui/StatusSelector';
 import { WhiteboardHost } from './ui/WhiteboardHost';
 import { WorldTop } from './ui/WorldTop';
 import { AreaBannerHost } from './ui/AreaBanner';
 import { Tutorial } from './ui/Tutorial';
-import { CandyChip, CandyHuntHost } from './ui/CandyHunt';
+import { CandyHuntHost } from './ui/CandyHunt';
+import { SpaceNameLabel } from './ui/SpaceNameLabel';
 import { PostcardButton } from './ui/Postcard';
+import { PhoneMenu } from './ui/PhoneMenu';
 import { attachTrickOrTreat } from './trick-or-treat';
 import { candyHunt } from './candy/candy-hunt';
 import { clientSettings } from './settings';
@@ -48,7 +52,7 @@ import { roleStore, useRole } from './net/role-store';
 import { MembersButton, MembersHost } from './ui/MembersPanel';
 import { rejoinFromInviteLink, SessionEndedScreen } from './ui/SessionEndedScreen';
 import type { SessionEnded } from '@hollowmere/shared';
-import { spaceNameStore, useSpaceName } from './net/space-name-store';
+import { spaceNameStore } from './net/space-name-store';
 
 /** The joined Space and User the World screen connects as. */
 export interface WorldSession {
@@ -56,22 +60,6 @@ export interface WorldSession {
   userId: string;
   /** The Space name from the join response; `space:renamed` replaces it later. */
   spaceName?: string;
-}
-
-/** The Space name in the World chrome (Req 40.1), following `space:renamed`. */
-function SpaceNameLabel() {
-  const name = useSpaceName();
-  if (name === null || name === '') return null;
-  return (
-    <p className="world-space-name" title={name}>
-      <span className="world-space-name__text">
-        <span className="visually-hidden">Space: </span>
-        {name}
-      </span>
-      {/* Candy Hunt progress next to the Space name (Req 59.3). */}
-      <CandyChip />
-    </p>
-  );
 }
 
 /**
@@ -246,7 +234,14 @@ function WorldScreen({
         <MediaControls media={controller}>
           <StatusSelector bus={bus} />
           {/* Grouped: Display, Movement (touch-only), Sound, Help (Req 58.12). */}
-          <SettingsControl display={<ViewSettingRow />}>
+          <SettingsControl
+            display={
+              <>
+                <ViewSettingRow />
+                <VideoResetRow />
+              </>
+            }
+          >
             <MovementSettingsGroup />
             <SettingsGroup title={SOUND_GROUP_TITLE}>
               <SoundToggles />
@@ -261,6 +256,8 @@ function WorldScreen({
           <PeopleButton open={peopleOpen} onToggle={togglePeople} />
           {showMembers && <MembersButton open={membersOpen} onToggle={toggleMembers} />}
           {chat !== null && <ChatButton chat={chat} />}
+          {/* Touch-only devices: everything else is in the Menu (Req 60.3). */}
+          <PhoneMenu />
         </MediaControls>
       )}
       {chat !== null && people !== null && (
@@ -290,7 +287,10 @@ function WorldScreen({
         portraits={
           controller !== null &&
           people !== null && (
-            <PortraitBar media={controller} people={people} avatar={avatarAssets} />
+            // The bar can be dragged anywhere on screen (Req 60.7).
+            <MovablePortraitBar>
+              <PortraitBar media={controller} people={people} avatar={avatarAssets} />
+            </MovablePortraitBar>
           )
         }
         letters={chat !== null && <NotificationLetters center={chat} />}

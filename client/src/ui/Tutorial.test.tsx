@@ -49,9 +49,9 @@ describe('Tutorial (Req 58.11)', () => {
     const rule = /\.tutorial-card \{[^}]*\}/.exec(styles)?.[0] ?? '';
     expect(rule).toMatch(/background: var\(--hm-parchment\)/);
     expect(rule).toMatch(/bottom: calc\(76px \+ env\(safe-area-inset-bottom, 0px\)\)/);
-    // The Joystick's top edge is at 64 + 96 = 160 px.
+    // The Joystick's top edge is 64 px plus its size above the bottom edge.
     expect(styles).toMatch(
-      /:root:has\(\.joystick\) \.tutorial-card \{\s*bottom: calc\(172px \+ env\(safe-area-inset-bottom, 0px\)\);/,
+      /:root:has\(\.joystick\) \.tutorial-card \{\s*bottom: calc\(76px \+ var\(--joystick-size\) \+ env\(safe-area-inset-bottom, 0px\)\);/,
     );
   });
 });

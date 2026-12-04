@@ -4,15 +4,19 @@ import type { ViewSetting } from '../game/camera';
 import {
   clientSettings,
   joystickPosition,
+  joystickSize,
   viewSetting,
   type ChoiceSettingStore,
   type JoystickPosition,
+  type JoystickSize,
   movementSetting,
   type MovementSettingStore,
   type SettingsStore,
 } from '../settings';
 import { HauntedPanel } from './HauntedPanel';
+import { useDismiss } from './use-dismiss';
 import { tutorial, type TutorialStore } from './tutorial-state';
+import { videoPosition, type VideoPositionStore } from './video-position';
 import { useImageUrl } from './assets-context';
 
 export const SETTINGS_PANEL_TITLE = 'Settings';
@@ -109,10 +113,11 @@ export function SettingsChoice<T extends string>({
 export const VIEW_LABEL = 'View';
 const VIEW_OPTIONS: readonly SettingsOption<ViewSetting>[] = [
   { value: 'near', label: 'Near' },
+  { value: 'medium', label: 'Medium' },
   { value: 'far', label: 'Far' },
 ];
 
-/** "View: Near / Far" (Req 58.6): Far shows more of the World at 1x. Applies at once. */
+/** "View: Near / Medium / Far" (Req 60.6): further views show more of the World. */
 export function ViewSettingRow({
   store = viewSetting,
 }: {
@@ -123,6 +128,12 @@ export function ViewSettingRow({
 
 export const JOYSTICK_LABEL = 'Joystick';
 export const JOYSTICK_POSITION_LABEL = 'Joystick position';
+export const JOYSTICK_SIZE_LABEL = 'Joystick size';
+const JOYSTICK_SIZE_OPTIONS: readonly SettingsOption<JoystickSize>[] = [
+  { value: 'small', label: 'Small' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'large', label: 'Large' },
+];
 const JOYSTICK_POSITION_OPTIONS: readonly SettingsOption<JoystickPosition>[] = [
   { value: 'left', label: 'Left' },
   { value: 'middle', label: 'Middle' },
@@ -137,10 +148,12 @@ const JOYSTICK_POSITION_OPTIONS: readonly SettingsOption<JoystickPosition>[] = [
 export function JoystickSettingRows({
   store = movementSetting,
   position = joystickPosition,
+  size = joystickSize,
   touchOnly = getTouchOnly(),
 }: {
   store?: MovementSettingStore;
   position?: ChoiceSettingStore<JoystickPosition>;
+  size?: ChoiceSettingStore<JoystickSize>;
   touchOnly?: boolean;
 }) {
   const value = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
@@ -167,6 +180,7 @@ export function JoystickSettingRows({
         options={JOYSTICK_POSITION_OPTIONS}
         store={position}
       />
+      <SettingsChoice label={JOYSTICK_SIZE_LABEL} options={JOYSTICK_SIZE_OPTIONS} store={size} />
     </>
   );
 }
@@ -202,6 +216,19 @@ export function MovementSettingsGroup({ touchOnly = getTouchOnly() }: { touchOnl
   );
 }
 
+export const RESET_VIDEO_LABEL = 'Reset video position';
+
+/** "Reset video position" (Req 60.7): the Portrait_Bar goes back to the top center. */
+export function VideoResetRow({ store = videoPosition }: { store?: VideoPositionStore }) {
+  return (
+    <SettingsRow>
+      <button type="button" className="haunted-button" onClick={() => store.reset()}>
+        {RESET_VIDEO_LABEL}
+      </button>
+    </SettingsRow>
+  );
+}
+
 /** "Show tutorial again" (Req 58.12): clears the tutorial's done state. */
 export function TutorialResetRow({ store = tutorial }: { store?: TutorialStore }) {
   return (
@@ -231,9 +258,12 @@ export function SettingsPanel({
   children?: ReactNode;
 }) {
   const firstRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => firstRef.current?.focus(), []);
+  useDismiss(rootRef, onClose);
   return (
     <div
+      ref={rootRef}
       className="settings-panel"
       role="dialog"
       aria-labelledby="settings-panel-title"
@@ -243,7 +273,7 @@ export function SettingsPanel({
         onClose();
       }}
     >
-      <HauntedPanel title={SETTINGS_PANEL_TITLE} titleId="settings-panel-title">
+      <HauntedPanel title={SETTINGS_PANEL_TITLE} titleId="settings-panel-title" onClose={onClose}>
         <ul className="settings-panel__list">
           <SettingsGroup title={DISPLAY_GROUP_TITLE}>
             <SettingsRow>
@@ -253,9 +283,6 @@ export function SettingsPanel({
           </SettingsGroup>
           {children}
         </ul>
-        <button type="button" className="haunted-button" onClick={onClose}>
-          Close
-        </button>
       </HauntedPanel>
     </div>
   );
@@ -285,6 +312,7 @@ export function SettingsControl({
       <button
         type="button"
         className="haunted-button media-controls__toggle"
+        data-menu-item="settings"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label="Settings"

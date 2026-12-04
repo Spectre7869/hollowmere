@@ -259,3 +259,12 @@ describe('NotificationLettersView', () => {
     expect(html).toContain('class="notice-letter__seal"');
   });
 });
+
+describe('Chat panel header (Req 60.4)', () => {
+  it('has a "✕" close button in its header instead of a Close button', () => {
+    const html = render(state([]));
+    expect(html).toContain('class="panel-header"');
+    expect(html).toContain('aria-label="Close Chat"');
+    expect(html).not.toContain('>Close</button>');
+  });
+});

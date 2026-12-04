@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
+import { PanelHeader } from './PanelHeader';
 import { useImageUrl } from './assets-context';
 
 const CORNERS = ['tl', 'tr', 'bl', 'br'] as const;
@@ -11,12 +12,17 @@ export function HauntedPanel({
   title,
   titleId,
   wide = false,
+  onClose,
+  closeRef,
   children,
 }: {
   title: string;
   titleId: string;
   /** Wider panel for screens with a preview beside the controls. */
   wide?: boolean;
+  /** With it, the title sits in a header row with a "✕" close button (Req 60.4). */
+  onClose?: () => void;
+  closeRef?: Ref<HTMLButtonElement>;
   children: ReactNode;
 }) {
   const tl = useImageUrl('ui/corner-iron-tl.png');
@@ -37,9 +43,13 @@ export function HauntedPanel({
           style={images[c] === undefined ? undefined : { backgroundImage: images[c] }}
         />
       ))}
-      <h1 id={titleId} className="haunted-panel__title">
-        {title}
-      </h1>
+      {onClose === undefined ? (
+        <h1 id={titleId} className="haunted-panel__title">
+          {title}
+        </h1>
+      ) : (
+        <PanelHeader title={title} titleId={titleId} onClose={onClose} closeRef={closeRef} />
+      )}
       {children}
     </section>
   );
