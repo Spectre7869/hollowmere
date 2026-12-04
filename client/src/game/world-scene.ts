@@ -467,6 +467,12 @@ export class WorldScene extends Phaser.Scene {
       }),
       // Timed from local receipt, not the server's `at`, so clock skew cannot shift them.
       bus.on('wave:shown', ({ userId }) => this.waves?.show(userId, performance.now())),
+      // Ghost Postcard (Req 59.5): the World canvas as drawn on screen, after the next frame.
+      bus.on('postcard:capture', () =>
+        this.game.renderer.snapshot((image) => {
+          if (image instanceof HTMLImageElement) bus.emit('postcard:captured', { image });
+        }),
+      ),
       bus.on('reaction:shown', ({ id, userId, icon }) =>
         this.reactions?.show(userId, id, icon, performance.now()),
       ),

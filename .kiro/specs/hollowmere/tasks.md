@@ -1294,8 +1294,8 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the Tile choice, the progress store, the collect rules, the chip, and the view
     - _Requirements: 59.1, 59.2, 59.3, 59.4, 47.3_
 
-  - [ ] 28.2 Ghost Postcard
-    - Add `ui/postcard.ts` (pure: the layout and the drawing calls of the gilded frame, the caption, and the name) and `ui/Postcard.tsx` (the toolbar button and a small panel with the preview, Download, and Share)
+  - [x] 28.2 Ghost Postcard
+    - Add `ui/postcard-layout.ts` (pure: the layout and the drawing calls of the gilded frame, the caption, and the name) and `ui/Postcard.tsx` (the toolbar button and a small panel with the preview, Download, and Share)
     - In `world-scene.ts`, answer `postcard:capture` with a renderer snapshot on `postcard:captured`
     - Write tests for the layout and drawing, the share check, and the markup
     - _Requirements: 59.5_

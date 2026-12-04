@@ -2755,3 +2755,23 @@ html[data-mode='basic'] .tutorial-card__skip {
   min-width: 44px;
   min-height: 44px;
 }
+
+/* Ghost Postcard (Req 59.5): the preview inside the settings-style panel, then its actions. */
+.postcard-panel__preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 12px;
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 0 2px var(--hm-dark-wood);
+}
+
+.postcard-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.postcard-panel__actions a.haunted-button {
+  text-decoration: none;
+}

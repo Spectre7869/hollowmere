@@ -183,6 +183,10 @@ export interface ClientEvents {
    * as for the keyboard.
    */
   'movement:key': { key: JoystickKey; pressed: boolean };
+  /** The postcard button asks the World_Renderer for a snapshot of the canvas (Req 59.5). */
+  'postcard:capture': Record<string, never>;
+  /** The World_Renderer's snapshot of the World canvas on screen (Req 59.5). */
+  'postcard:captured': { image: HTMLImageElement };
 }
 
 /** The arrow keys the on-screen Joystick holds (Req 57.3). */

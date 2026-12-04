@@ -39,6 +39,7 @@ import { WorldTop } from './ui/WorldTop';
 import { AreaBannerHost } from './ui/AreaBanner';
 import { Tutorial } from './ui/Tutorial';
 import { CandyChip, CandyHuntHost } from './ui/CandyHunt';
+import { PostcardButton } from './ui/Postcard';
 import { canShowMembersControl } from './admin/role-menu';
 import { roleStore, useRole } from './net/role-store';
 import { MembersButton, MembersHost } from './ui/MembersPanel';
@@ -97,6 +98,8 @@ function WorldScreen({
   // The parsed Map_File, for the door Knock action (Req 45.1).
   const [worldMap, setWorldMap] = useState<GameMap | null>(null);
   const [membersOpen, setMembersOpen] = useState(false);
+  // The local display name, for the Ghost Postcard (Req 59.5).
+  const [localName, setLocalName] = useState('');
   const localRole = useRole();
   // The Members control needs `members.view` and is hidden in basic mode (Req 36.1, 36.2).
   const showMembers = canShowMembersControl(localRole, getMode());
@@ -139,6 +142,7 @@ function WorldScreen({
     });
     chatCenter.start();
     setChat(chatCenter);
+    const offLocalName = bus.on('presence:local', ({ presence }) => setLocalName(presence.name));
     const offConnection = bus.on('net:connection', (e) => {
       if (e.state === 'disconnected') console.warn(`World connection closed: ${e.message ?? ''}`);
     });
@@ -179,6 +183,7 @@ function WorldScreen({
     });
     return () => {
       cancelled = true;
+      offLocalName();
       offConnection();
       offReactionKeys();
       setWorldMap(null);
@@ -243,6 +248,7 @@ function WorldScreen({
           </SettingsControl>
           {/* The reaction picker stays in basic mode (Req 33.1, 47.1). */}
           <ReactionPicker bus={bus} />
+          <PostcardButton bus={bus} name={localName} />
           <PeopleButton open={peopleOpen} onToggle={togglePeople} />
           {showMembers && <MembersButton open={membersOpen} onToggle={toggleMembers} />}
           {chat !== null && <ChatButton chat={chat} />}
