@@ -4,17 +4,15 @@ import {
   clientSettings,
   createGhostBuddy,
   GHOST_BUDDY_STORAGE_KEY,
-  createJoystickPosition,
   createJoystickSize,
   JOYSTICK_SIZE_PX,
   JOYSTICK_SIZE_STORAGE_KEY,
-  DEFAULT_JOYSTICK_POSITION,
-  JOYSTICK_POSITION_STORAGE_KEY,
   createViewSetting,
   VIEW_STORAGE_KEY,
   DEFAULT_MOVEMENT_SETTING,
   LIGHTS_ON_STORAGE_KEY,
   loadMovementSetting,
+  migrateMovementSetting,
   MOVEMENT_STORAGE_KEY,
   MovementSettingStore,
   persistLightsOn,
@@ -198,25 +196,16 @@ describe('choice settings and View (Req 58.6)', () => {
   });
 });
 
-describe('Joystick position (Req 58.1)', () => {
-  it('defaults to Right and reads a saved position', () => {
-    expect(DEFAULT_JOYSTICK_POSITION).toBe('right');
-    expect(JOYSTICK_POSITION_STORAGE_KEY).toBe('hollowmere.joystickPosition');
-    expect(createJoystickPosition(null).getSnapshot()).toBe('right');
-    const saved = { getItem: () => 'middle', setItem: () => {} };
-    expect(createJoystickPosition(saved).getSnapshot()).toBe('middle');
-    const bad = { getItem: () => 'top', setItem: () => {} };
-    expect(createJoystickPosition(bad).getSnapshot()).toBe('right');
-  });
-
-  it('saves a new position', () => {
-    const data: Record<string, string> = {};
-    const store = createJoystickPosition({
-      getItem: (k) => data[k] ?? null,
-      setItem: (k, v) => void (data[k] = v),
-    });
-    store.set('left');
-    expect(data[JOYSTICK_POSITION_STORAGE_KEY]).toBe('left');
+describe('Movement migration (Req 62.1)', () => {
+  it('turns the old Joystick On / Off values into Joystick / Tap to move', () => {
+    expect(migrateMovementSetting('joystick')).toBe('joystick');
+    expect(migrateMovementSetting('on')).toBe('joystick');
+    expect(migrateMovementSetting('tap')).toBe('tap');
+    expect(migrateMovementSetting('off')).toBe('tap');
+    expect(migrateMovementSetting(null)).toBe('joystick');
+    expect(migrateMovementSetting('left')).toBe('joystick');
+    const old = { getItem: () => 'off', setItem: () => {} };
+    expect(new MovementSettingStore(old).getSnapshot()).toBe('tap');
   });
 });
 

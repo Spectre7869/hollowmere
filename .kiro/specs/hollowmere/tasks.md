@@ -1390,6 +1390,45 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write a server route test and client tests for the fetch, the text, and the markup
     - _Requirements: 61.7, 61.8, 1.1_
 
+- [ ] 31. Onboarding and floating joystick (Kiro Web)
+
+  - Task 31 comes after task 30 and adds no assets: the light bulb is a text glyph, and the cards reuse the haunted chrome styles. Its sub-tasks run in order
+
+  - [x] 31.1 One movement mode on phones
+    - In `settings.ts`, migrate the saved Movement value and drop the Joystick position store; in `SettingsPanel.tsx`, replace the Joystick rows with "Movement: Joystick / Tap to move" and "Joystick size"
+    - Rewrite `ui/Joystick.tsx` as the floating Joystick (a touch on the World canvas shows it under the finger); add `game/tap-move.ts` (when a tap walks) and use it in `world-scene.ts`; update the tutorial text
+    - Update the Joystick, settings, Settings panel, tutorial, and layout tests, and test `tap-move.ts`
+    - _Requirements: 62.1, 62.2, 62.3, 57.3, 33.4_
+
+  - [ ] 31.2 Arrival cards with a fixed footer
+    - In `AvatarCustomizer.tsx` and `SeanceMirror.tsx`, split each card into a scrolling body and a footer with the action button; add the step label to `HauntedPanel`; add the styles
+    - Write tests for the footer, the step labels, and the styles
+    - _Requirements: 62.4, 3.1, 4.1_
+
+  - [ ] 31.3 Lights On icon button
+    - In `ArrivalFlow.tsx`, replace the Lights On strip with a 44x44 light-bulb button in the top-right corner, and give the arrival screen room for it
+    - Update the arrival layout tests
+    - _Requirements: 62.5, 27.1, 57.9_
+
+  - [ ] 31.4 In-app browser hint
+    - In `mirror-state.ts`, add the one-line hint when the camera or microphone permission is denied
+    - Update `mirror-state.test.ts`
+    - _Requirements: 62.6, 4.7_
+
+- [ ] 32. Wisp, the front-desk ghost (Kiro Web)
+
+  - Task 32 comes after task 31 and adds no assets: Wisp reuses the bedsheet body, an outfit tint, the candle flame, and the parchment and letter styles
+
+  - [ ] 32.1 Wisp in the Lobby
+    - Add `game/wisp.ts` (pure: her Tile, her look, her Interactive_Object, and the "visited" store) and draw her in `world-scene.ts` as a fixed Avatar with the gold name plate, the candle flame, and the speech bubble until the first talk
+    - Write tests for the placement on the office Map, the look, and the store
+    - _Requirements: 63.1, 63.2, 23.2_
+
+  - [ ] 32.2 Wisp's dialogue
+    - Add `ui/wisp-dialogue.ts` (pure: greetings, the tour pages, candy tips, the 12 jokes) and `ui/WispPanel.tsx` (the panel, opened by `interact:open` for Wisp); mount it in `GameCanvas.tsx` with the People_Panel and the tutorial
+    - Write tests for the dialogue rules and the panel markup
+    - _Requirements: 63.3, 63.4, 60.4, 58.11_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -1408,6 +1447,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
 - Task 26 sub-tasks that edit the same hot files run one after another, in the order of their wave in the dependency graph: `server/src/space-world.ts` and `space-room.ts` (26.15, 26.18, 26.22, 26.39, 26.40, 26.41, 26.53, 26.66, 26.67, 26.74), `shared/src/protocol.ts` (26.10 only; later tasks import from it), `client/src/bus.ts` (26.24, 26.43, 26.54, 26.69), `client/src/GameCanvas.tsx` (26.25, 26.43, 26.56), `client/src/styles.css` (26.25, 26.26, 26.43, 26.56, 26.70, 26.76, 26.77, 26.83), `scripts/src/generators/office-map.ts` (26.38 only), `scripts/src/generators/tiles.ts` (not changed by task 26), `client/src/game/world-scene.ts` (26.42, 26.43, 26.55, 26.57), `server/src/api-routes.ts` (26.21, 26.23, 26.68, 26.82), and `media-service.ts` (26.17, 26.74)
 - Property tests that check the same source module live in separate test files (for example `permissions.monotonic.test.ts` and `permissions.roles.test.ts`), so they can run in the same wave. The one-line `export * from` additions to `shared/src/index.ts` are append-only
 - Task 26.1 generates the migration with `prisma migrate diff` between two schema files, because there is no database in development, and then edits the SQL by hand for the `inviteCode` backfill and the `general` channel
+- Tasks 31 (Onboarding and floating joystick) and 32 (Wisp) come after task 30 and add no assets; do not run `npm run assets` for them
 - Task 30 (Kiroween extras) is numbered after task 29 and adds no assets; do not run `npm run assets` for it
 - Task 29 (Phone comfort) is numbered after task 28 and adds no assets; do not run `npm run assets` for it
 - Task 28 (Kiroween mini-games) is numbered after task 27 and adds no assets; do not run `npm run assets` for it
@@ -1555,7 +1595,13 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     { "id": 133, "tasks": ["30.1"] },
     { "id": 134, "tasks": ["30.2"] },
     { "id": 135, "tasks": ["30.3"] },
-    { "id": 136, "tasks": ["30.4"] }
+    { "id": 136, "tasks": ["30.4"] },
+    { "id": 137, "tasks": ["31.1"] },
+    { "id": 138, "tasks": ["31.2"] },
+    { "id": 139, "tasks": ["31.3"] },
+    { "id": 140, "tasks": ["31.4"] },
+    { "id": 141, "tasks": ["32.1"] },
+    { "id": 142, "tasks": ["32.2"] }
   ]
 }
 ```

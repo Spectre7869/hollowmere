@@ -4,14 +4,13 @@ import type { ViewSetting } from '../game/camera';
 import {
   clientSettings,
   ghostBuddy,
-  joystickPosition,
   joystickSize,
   viewSetting,
   type ChoiceSettingStore,
   type GhostBuddySetting,
-  type JoystickPosition,
   type JoystickSize,
   movementSetting,
+  type MovementSetting,
   type MovementSettingStore,
   type SettingsStore,
 } from '../settings';
@@ -71,9 +70,16 @@ export interface SettingsOption<T extends string> {
   label: string;
 }
 
+/** The store shape a settings choice reads and writes. */
+export interface ChoiceStore<T extends string> {
+  getSnapshot(): T;
+  subscribe(listener: () => void): () => void;
+  set(value: T): void;
+}
+
 /**
  * A labeled choice of options as a radio group of haunted buttons, the checked one lit
- * like an "On" switch. Used for View (Req 58.6) and the Joystick position (Req 58.1).
+ * like an "On" switch. Used for View (Req 58.6), Movement (Req 62.1), and the Joystick size.
  */
 export function SettingsChoice<T extends string>({
   label,
@@ -82,7 +88,7 @@ export function SettingsChoice<T extends string>({
 }: {
   label: string;
   options: readonly SettingsOption<T>[];
-  store: ChoiceSettingStore<T>;
+  store: ChoiceStore<T>;
 }) {
   const value = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   const labelId = useId();
@@ -128,60 +134,35 @@ export function ViewSettingRow({
   return <SettingsChoice label={VIEW_LABEL} options={VIEW_OPTIONS} store={store} />;
 }
 
-export const JOYSTICK_LABEL = 'Joystick';
-export const JOYSTICK_POSITION_LABEL = 'Joystick position';
+export const MOVEMENT_LABEL = 'Movement';
 export const JOYSTICK_SIZE_LABEL = 'Joystick size';
+const MOVEMENT_OPTIONS: readonly SettingsOption<MovementSetting>[] = [
+  { value: 'joystick', label: 'Joystick' },
+  { value: 'tap', label: 'Tap to move' },
+];
 const JOYSTICK_SIZE_OPTIONS: readonly SettingsOption<JoystickSize>[] = [
   { value: 'small', label: 'Small' },
   { value: 'medium', label: 'Medium' },
   { value: 'large', label: 'Large' },
 ];
-const JOYSTICK_POSITION_OPTIONS: readonly SettingsOption<JoystickPosition>[] = [
-  { value: 'left', label: 'Left' },
-  { value: 'middle', label: 'Middle' },
-  { value: 'right', label: 'Right' },
-];
 
 /**
- * "Joystick: On / Off" and "Joystick position: Left / Middle / Right" (Req 58.1), shown only
- * on touch-only devices, where the Joystick can appear. Off means tap to move only; tapping
- * the floor works either way. Both apply at once and are saved in localStorage.
+ * "Movement: Joystick / Tap to move" and "Joystick size" (Req 62.1, 60.5), shown only on
+ * touch-only devices. One movement mode is on at a time; both apply at once and are saved.
  */
-export function JoystickSettingRows({
+export function MovementSettingRows({
   store = movementSetting,
-  position = joystickPosition,
   size = joystickSize,
   touchOnly = getTouchOnly(),
 }: {
   store?: MovementSettingStore;
-  position?: ChoiceSettingStore<JoystickPosition>;
   size?: ChoiceSettingStore<JoystickSize>;
   touchOnly?: boolean;
 }) {
-  const value = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   if (!touchOnly) return null;
-  const on = value === 'joystick';
   return (
     <>
-      <SettingsRow>
-        <span className="settings-switch">
-          <button
-            type="button"
-            role="switch"
-            className="haunted-button settings-switch__button"
-            data-setting="joystick"
-            aria-checked={on}
-            onClick={() => store.set(on ? 'tap' : 'joystick')}
-          >
-            {JOYSTICK_LABEL}: {on ? 'On' : 'Off'}
-          </button>
-        </span>
-      </SettingsRow>
-      <SettingsChoice
-        label={JOYSTICK_POSITION_LABEL}
-        options={JOYSTICK_POSITION_OPTIONS}
-        store={position}
-      />
+      <SettingsChoice label={MOVEMENT_LABEL} options={MOVEMENT_OPTIONS} store={store} />
       <SettingsChoice label={JOYSTICK_SIZE_LABEL} options={JOYSTICK_SIZE_OPTIONS} store={size} />
     </>
   );
@@ -208,12 +189,12 @@ export function SettingsGroup({ title, children }: { title: string; children: Re
   );
 }
 
-/** The Movement group (Req 58.12): the Joystick rows, on touch-only devices only. */
+/** The Movement group (Req 58.12, 62.1): the movement rows, on touch-only devices only. */
 export function MovementSettingsGroup({ touchOnly = getTouchOnly() }: { touchOnly?: boolean }) {
   if (!touchOnly) return null;
   return (
     <SettingsGroup title={MOVEMENT_GROUP_TITLE}>
-      <JoystickSettingRows touchOnly />
+      <MovementSettingRows touchOnly />
     </SettingsGroup>
   );
 }

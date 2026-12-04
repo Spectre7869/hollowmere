@@ -40,12 +40,13 @@ import {
   type AvatarAnimation,
 } from './movement-controller';
 import { queueImages, queueStrip } from './queue-assets';
-import { getMode } from '../mode';
+import { getMode, getTouchOnly } from '../mode';
 import { AtmosphereLayer, BATS_STRIP, BATS_TEXTURE_KEY } from './atmosphere';
 import { LOCAL_AVATAR_HIGHLIGHT } from './meaning-colors';
 import { localHighlightPixels } from './local-highlight';
 import { CANDLE_FLAME, CANDLE_FLAME_TEXTURE_KEY, flameFrame } from './speaker-flame';
-import { clientSettings, ghostBuddy, viewSetting } from '../settings';
+import { clientSettings, ghostBuddy, movementSetting, viewSetting } from '../settings';
+import { tapWalks } from './tap-move';
 import { buddyPosition, buddyUnlocked, buddyVisible } from './ghost-buddy';
 import { candyHunt } from '../candy/candy-hunt';
 import { FORTUNE_IMAGE_PATH, FORTUNE_OBJECT_ID, FORTUNE_TEXTURE_KEY, withFortune } from './fortune';
@@ -864,7 +865,19 @@ export class WorldScene extends Phaser.Scene {
       if (hintZone !== undefined && over.includes(hintZone)) return;
       // Screen → world through the camera, so scroll and zoom are respected.
       const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
-      movement.click(pointerToTile(world.x, world.y), performance.now());
+      const tile = pointerToTile(world.x, world.y);
+      // In Joystick mode a finger on the World drives the floating Joystick (Req 62.1).
+      const walks = tapWalks({
+        touchOnly: getTouchOnly(),
+        mode: movementSetting.getSnapshot(),
+        wasTouch: pointer.wasTouch,
+        tile,
+        objects: this.interactives,
+        avatarTiles: [...this.avatars.values()]
+          .filter((a) => a.id !== this.localAvatarId)
+          .map((a) => pointerToTile(a.x + TILE_SIZE / 2, a.y + TILE_SIZE / 2)),
+      });
+      if (walks) movement.click(tile, performance.now());
     };
     this.input.on(Phaser.Input.Events.POINTER_DOWN, onPointerDown);
 

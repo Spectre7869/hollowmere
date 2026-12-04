@@ -12,7 +12,7 @@ export const TUTORIAL_STORAGE_KEY = 'hollowmere.tutorial';
 /** The walk card is done after this many Tiles (Req 58.11). */
 export const TUTORIAL_WALK_TILES = 3;
 
-export const WALK_JOYSTICK_TEXT = 'Drag the joystick to walk';
+export const WALK_JOYSTICK_TEXT = 'Touch and drag anywhere to walk';
 export const WALK_TAP_TEXT = 'Tap the floor to walk';
 export const WALK_KEYS_TEXT = 'Walk with WASD or arrow keys';
 export const PEOPLE_CARD_TEXT = "Tap People to see who's here";

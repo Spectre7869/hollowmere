@@ -265,8 +265,8 @@ function WorldScreen({
     <div className="world-screen">
       <div ref={host} className="game-canvas" data-testid="game-canvas" />
       <div ref={audioHost} className="media-audio" aria-hidden="true" />
-      {/* Touch-only devices: the on-screen Joystick above the toolbar (Req 57.1, 58.2). */}
-      <Joystick bus={bus} />
+      {/* Touch-only devices in Joystick mode: the floating Joystick (Req 62.1). */}
+      <Joystick bus={bus} surface={host} />
       {controller !== null && (
         <MediaControls media={controller}>
           <StatusSelector bus={bus} />

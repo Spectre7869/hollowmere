@@ -2489,29 +2489,16 @@ html[data-mode='basic'] .door-knock {
 }
 
 /*
- * On-screen Joystick (Req 57.1, 58.2, 60.5): touch-only devices, 96, 120 (the default), or
- * 144 px square by the Joystick size setting, above the toolbar row and
- * the safe area, at the left edge, centered, or at the right edge (the default). A
- * parchment base with a dark-wood border and the iron corner ornaments of the haunted
- * panels, and a round iron knob. Faint until touched, so it hides less of the World. It
- * takes the drag itself, so the World never scrolls under it.
+ * The floating Joystick (Req 62.1, 62.2, 60.5): in Joystick mode it shows only while a
+ * finger is down on the World, centered under it, at 96, 120 (the default), or 144 px by
+ * the Joystick size setting. A parchment base with a dark-wood border and the iron corner
+ * ornaments of the haunted panels, and a round iron knob. It never takes touches itself:
+ * the finger stays on the World canvas, which follows it.
  */
-:root {
-  --joystick-size: 120px;
-}
-
-/* Every rule that clears the Joystick uses its size (Req 60.5). */
-:root:has(.joystick[data-size='small']) {
-  --joystick-size: 96px;
-}
-
-:root:has(.joystick[data-size='large']) {
-  --joystick-size: 144px;
-}
-
 .joystick {
-  position: absolute;
-  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  --joystick-size: 120px;
+
+  position: fixed;
   z-index: 1;
   box-sizing: border-box;
   width: var(--joystick-size);
@@ -2521,26 +2508,19 @@ html[data-mode='basic'] .door-knock {
   box-shadow:
     inset 1px 1px 0 var(--hm-oak-brown),
     inset 0 0 12px rgb(var(--hm-void-black-rgb) / 35%);
-  opacity: 0.7;
+  opacity: 0.9;
+  pointer-events: none;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.joystick[data-active='true'] {
-  opacity: 1;
+.joystick[data-size='small'] {
+  --joystick-size: 96px;
 }
 
-.joystick[data-position='left'] {
-  left: calc(16px + env(safe-area-inset-left, 0px));
-}
-
-.joystick[data-position='middle'] {
-  left: calc(50% - var(--joystick-size) / 2);
-}
-
-.joystick[data-position='right'] {
-  right: calc(16px + env(safe-area-inset-right, 0px));
+.joystick[data-size='large'] {
+  --joystick-size: 144px;
 }
 
 /* A round iron knob: a 1 px darker outline and a stone-grey highlight on the top-left. */
@@ -2624,10 +2604,9 @@ html[data-mode='basic'] .door-knock {
 }
 
 /*
- * Phones in landscape (Req 57.10, 58.3): side panels take at most half the width minus the
+ * Phones in landscape (Req 57.10): side panels take at most half the width minus the
  * Avatar strip, so the local Avatar at the center stays visible. The Settings panel moves
- * to the right edge. The panels on the Joystick's side end above it; a centered Joystick
- * sits in the Avatar strip, which no panel covers.
+ * to the right edge.
  */
 @media (orientation: landscape) and (max-height: 500px) {
   :root .world-screen .chat-panel,
@@ -2647,14 +2626,6 @@ html[data-mode='basic'] .door-knock {
     bottom: 60px;
     left: 8px;
     width: min(380px, calc(50% - 56px));
-  }
-
-  /* The side panels on the Joystick's side end above it (Req 58.3). */
-  :root:has(.joystick[data-position='left']) .world-screen .people-panel,
-  :root:has(.joystick[data-position='left']) .world-screen .members-panel,
-  :root:has(.joystick[data-position='right']) .world-screen .chat-panel,
-  :root:has(.joystick[data-position='right']) .world-screen .settings-panel {
-    bottom: calc(72px + var(--joystick-size) + env(safe-area-inset-bottom, 0px));
   }
 
   :root .world-screen .settings-panel .haunted-panel {
@@ -2750,8 +2721,8 @@ html[data-lights-on='true'] .area-banner {
 
 /*
  * First-visit tutorial (Req 58.11): one small parchment card centered above the toolbar.
- * While the Joystick shows, the card sits above it (64 px plus the 96 px Joystick plus a
- * gap), so it never covers the Joystick at any position.
+ * The floating Joystick shows only under a finger on the World (Req 62.1), so the card no
+ * longer moves out of its way.
  */
 .tutorial-card {
   position: absolute;
@@ -2769,10 +2740,6 @@ html[data-lights-on='true'] .area-banner {
   color: var(--hm-void-black);
   box-shadow: inset 1px 1px 0 var(--hm-oak-brown);
   transform: translateX(-50%);
-}
-
-:root:has(.joystick) .tutorial-card {
-  bottom: calc(76px + var(--joystick-size) + env(safe-area-inset-bottom, 0px));
 }
 
 .tutorial-card__text {
@@ -2950,8 +2917,7 @@ html[data-touch-only='true'] .media-controls > :not(.media-devices, .settings-pa
 /*
  * No gap above the toolbar on touch-only devices (Req 60.8): the toolbar sits 8 px above
  * the safe area with 44 px buttons, so its top edge is at --toolbar-top, and every open
- * panel reaches down to it. Panels on the Joystick's side in landscape still end above the
- * Joystick (Req 58.3), whose rule is more specific.
+ * panel reaches down to it.
  */
 html[data-touch-only='true'] {
   --toolbar-top: calc(52px + env(safe-area-inset-bottom, 0px));

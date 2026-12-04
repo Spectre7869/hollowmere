@@ -33,7 +33,7 @@ describe('Tutorial (Req 58.11)', () => {
     expect(keys).toContain('Walk with WASD or arrow keys');
     expect(keys).toContain('>Skip</button>');
     expect(keys.match(/class="tutorial-card"/g)).toHaveLength(1);
-    expect(render(null, true)).toContain('Drag the joystick to walk');
+    expect(render(null, true)).toContain('Touch and drag anywhere to walk');
     expect(render(null, true, 'tap')).toContain('Tap the floor to walk');
   });
 
@@ -45,13 +45,9 @@ describe('Tutorial (Req 58.11)', () => {
     expect(render({ walk: true, people: true, talk: true }, false)).toBe('');
   });
 
-  it('sits above the toolbar, and above the Joystick while it shows', () => {
+  it('sits above the toolbar', () => {
     const rule = /\.tutorial-card \{[^}]*\}/.exec(styles)?.[0] ?? '';
     expect(rule).toMatch(/background: var\(--hm-parchment\)/);
     expect(rule).toMatch(/bottom: calc\(76px \+ env\(safe-area-inset-bottom, 0px\)\)/);
-    // The Joystick's top edge is 64 px plus its size above the bottom edge.
-    expect(styles).toMatch(
-      /:root:has\(\.joystick\) \.tutorial-card \{\s*bottom: calc\(76px \+ var\(--joystick-size\) \+ env\(safe-area-inset-bottom, 0px\)\);/,
-    );
   });
 });

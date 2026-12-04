@@ -30,6 +30,14 @@ export function knobOffset(dx: number, dy: number, radius: number): { x: number;
   return { x: dx * scale, y: dy * scale };
 }
 
+/**
+ * The floating Joystick's top-left corner for a touch at (`x`, `y`) (Req 62.1): the base is
+ * centered under the finger.
+ */
+export function floatingBase(x: number, y: number, sizePx: number): { left: number; top: number } {
+  return { left: Math.round(x - sizePx / 2), top: Math.round(y - sizePx / 2) };
+}
+
 /** Called with each key the Joystick presses (`true`) or releases (`false`). */
 export type JoystickEmit = (key: JoystickKey, pressed: boolean) => void;
 

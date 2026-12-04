@@ -49,24 +49,6 @@ describe('landscape panels (Req 57.10, 58.3)', () => {
     const widths = block.match(/width: min\(380px, calc\(50% - 56px\)\)/g) ?? [];
     expect(widths.length).toBeGreaterThanOrEqual(2);
   });
-
-  it("ends the panels on the Joystick's side above the Joystick", () => {
-    const rule =
-      /:root:has\(\.joystick\[data-position='left'\]\) \.world-screen \.people-panel,[^{]*\{[^}]*\}/.exec(
-        block,
-      )?.[0] ?? '';
-    expect(rule).toContain(
-      ":root:has(.joystick[data-position='left']) .world-screen .members-panel",
-    );
-    expect(rule).toContain(":root:has(.joystick[data-position='right']) .world-screen .chat-panel");
-    expect(rule).toContain(
-      ":root:has(.joystick[data-position='right']) .world-screen .settings-panel",
-    );
-    // 64 px above the bottom edge plus the Joystick's size, plus a gap.
-    expect(rule).toMatch(
-      /bottom: calc\(72px \+ var\(--joystick-size\) \+ env\(safe-area-inset-bottom, 0px\)\)/,
-    );
-  });
 });
 
 describe('chrome height and safe area (Req 60.1)', () => {
@@ -85,16 +67,13 @@ describe('chrome height and safe area (Req 60.1)', () => {
     expect(indexHtml).toMatch(/<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*"/);
   });
 
-  it('adds the safe-area insets to the toolbar, the top stack, and the Joystick', () => {
+  it('adds the safe-area insets to the toolbar and the top stack', () => {
     const rule = (selector: string) =>
       new RegExp(`${selector.replace(/[.[\]'=]/g, '\\$&')} \\{[^}]*\\}`).exec(styles)?.[0] ?? '';
     expect(rule('.media-controls')).toMatch(
       /bottom: calc\(16px \+ env\(safe-area-inset-bottom, 0px\)\)/,
     );
     expect(rule('.world-top')).toMatch(/top: calc\(8px \+ env\(safe-area-inset-top, 0px\)\)/);
-    expect(rule('.joystick')).toMatch(/env\(safe-area-inset-bottom, 0px\)/);
-    expect(rule(".joystick[data-position='left']")).toMatch(/env\(safe-area-inset-left, 0px\)/);
-    expect(rule(".joystick[data-position='right']")).toMatch(/env\(safe-area-inset-right, 0px\)/);
     const narrow = mediaBlock('(max-width: 767px)');
     expect(narrow).toMatch(/left: calc\([^;]*env\(safe-area-inset-left, 0px\)\)/);
     expect(narrow).toMatch(/right: calc\(8px \+ env\(safe-area-inset-right, 0px\)\)/);

@@ -1,133 +1,48 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import type { ClientEvents, EventBus } from '../bus';
 import { getTouchOnly } from '../mode';
 import {
-  joystickPosition,
   joystickSize,
+  JOYSTICK_SIZE_PX,
   movementSetting,
   type ChoiceSettingStore,
-  type JoystickPosition,
   type JoystickSize,
   type MovementSettingStore,
 } from '../settings';
 import { useImageUrl } from './assets-context';
-import { JoystickDriver, knobOffset } from './joystick-state';
+import { floatingBase, JoystickDriver, knobOffset } from './joystick-state';
 
 const CORNERS = ['tl', 'tr', 'bl', 'br'] as const;
 
-/** Whether the Joystick shows: touch-only devices with the Joystick setting (Req 57.1, 57.5). */
+/** The floating Joystick is used on touch-only devices in Joystick mode (Req 62.1). */
 export function joystickVisible(touchOnly: boolean, setting: 'joystick' | 'tap'): boolean {
   return touchOnly && setting === 'joystick';
 }
 
-/**
- * The on-screen Joystick (Req 57.1–57.6, 58.1, 58.2): a parchment base with iron corners
- * above the toolbar, at the chosen position, and a round iron knob that follows the drag. Dragging holds the nearest
- * arrow key through `movement:key`; letting go, a cancelled pointer, a lost window focus,
- * or hiding the Joystick releases it. Tapping the World still walks there (Req 57.6).
- *
- * It is hidden from assistive technology: it only repeats the arrow keys and tap-to-move,
- * which stay available.
- */
-export function Joystick({
-  bus,
-  store = movementSetting,
-  position: positionStore = joystickPosition,
-  size: sizeStore = joystickSize,
-  touchOnly = getTouchOnly(),
+/** The parchment base with iron corners and the round knob, at `left`/`top` (Req 62.2). */
+export function JoystickView({
+  left,
+  top,
+  size,
+  knob,
 }: {
-  bus: EventBus<ClientEvents>;
-  store?: MovementSettingStore;
-  /** Left, Middle, or Right above the toolbar (Req 58.2). */
-  position?: ChoiceSettingStore<JoystickPosition>;
-  /** Small, Medium, or Large (Req 60.5); the stylesheet maps it to 96, 120, or 144 px. */
-  size?: ChoiceSettingStore<JoystickSize>;
-  touchOnly?: boolean;
+  left: number;
+  top: number;
+  size: JoystickSize;
+  knob: { x: number; y: number };
 }) {
-  const setting = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-  const position = useSyncExternalStore(
-    positionStore.subscribe,
-    positionStore.getSnapshot,
-    positionStore.getSnapshot,
-  );
-  const size = useSyncExternalStore(
-    sizeStore.subscribe,
-    sizeStore.getSnapshot,
-    sizeStore.getSnapshot,
-  );
-  const visible = joystickVisible(touchOnly, setting);
-  const driver = useRef<JoystickDriver | null>(null);
-  driver.current ??= new JoystickDriver((key, pressed) =>
-    bus.emit('movement:key', { key, pressed }),
-  );
-  const pointer = useRef<number | null>(null);
-  const [knob, setKnob] = useState({ x: 0, y: 0 });
-  // Faint until touched, full opacity while dragged (Req 58.2).
-  const [active, setActive] = useState(false);
   const tl = useImageUrl('ui/corner-iron-tl.png');
   const tr = useImageUrl('ui/corner-iron-tr.png');
   const bl = useImageUrl('ui/corner-iron-bl.png');
   const br = useImageUrl('ui/corner-iron-br.png');
   const corners = { tl, tr, bl, br };
-
-  const release = () => {
-    pointer.current = null;
-    driver.current?.release();
-    setKnob({ x: 0, y: 0 });
-    setActive(false);
-  };
-
-  // Hiding the Joystick (the setting changed) or leaving the World lets go of the key.
-  useEffect(() => {
-    if (!visible) return;
-    const onBlur = () => release();
-    window.addEventListener('blur', onBlur);
-    return () => {
-      window.removeEventListener('blur', onBlur);
-      release();
-    };
-    // `release` only touches refs and state setters, so `visible` is the only dependency.
-  }, [visible]);
-
-  if (!visible) return null;
-
-  const track = (e: PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const radius = rect.width / 2;
-    const dx = e.clientX - (rect.left + radius);
-    const dy = e.clientY - (rect.top + rect.height / 2);
-    driver.current?.move(dx, dy, radius);
-    setKnob(knobOffset(dx, dy, radius));
-  };
-
   return (
     <div
       className="joystick"
       data-testid="joystick"
       aria-hidden="true"
-      data-position={position}
       data-size={size}
-      data-active={active}
-      onPointerDown={(e) => {
-        if (pointer.current !== null) return;
-        e.preventDefault();
-        pointer.current = e.pointerId;
-        setActive(true);
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-        track(e);
-      }}
-      onPointerMove={(e) => {
-        if (e.pointerId === pointer.current) track(e);
-      }}
-      onPointerUp={(e) => {
-        if (e.pointerId === pointer.current) release();
-      }}
-      onPointerCancel={(e) => {
-        if (e.pointerId === pointer.current) release();
-      }}
-      onLostPointerCapture={(e) => {
-        if (e.pointerId === pointer.current) release();
-      }}
+      style={{ left, top }}
     >
       {CORNERS.map((c) => (
         <span
@@ -142,4 +57,97 @@ export function Joystick({
       />
     </div>
   );
+}
+
+interface Touch {
+  pointerId: number;
+  centerX: number;
+  centerY: number;
+}
+
+/**
+ * The floating Joystick (Req 62.1, 62.2). In Joystick mode, a touch that starts on the
+ * World (`surface`, the game canvas host, which no UI covers) shows the Joystick centered
+ * under the finger; dragging holds the nearest arrow key through `movement:key`, as the
+ * keyboard would; lifting the finger, a cancelled touch, a lost window focus, or leaving
+ * Joystick mode hides it and lets go of the key.
+ *
+ * It is hidden from assistive technology: it only repeats the arrow keys.
+ */
+export function Joystick({
+  bus,
+  surface,
+  store = movementSetting,
+  size: sizeStore = joystickSize,
+  touchOnly = getTouchOnly(),
+}: {
+  bus: EventBus<ClientEvents>;
+  /** Where a touch starts the Joystick: the World canvas host. */
+  surface: RefObject<HTMLElement | null>;
+  store?: MovementSettingStore;
+  /** Small, Medium, or Large (Req 60.5): 96, 120, or 144 px. */
+  size?: ChoiceSettingStore<JoystickSize>;
+  touchOnly?: boolean;
+}) {
+  const setting = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const size = useSyncExternalStore(
+    sizeStore.subscribe,
+    sizeStore.getSnapshot,
+    sizeStore.getSnapshot,
+  );
+  const enabled = joystickVisible(touchOnly, setting);
+  const driver = useRef<JoystickDriver | null>(null);
+  driver.current ??= new JoystickDriver((key, pressed) =>
+    bus.emit('movement:key', { key, pressed }),
+  );
+  const [touch, setTouch] = useState<Touch | null>(null);
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
+  const sizeRef = useRef(size);
+  sizeRef.current = size;
+
+  useEffect(() => {
+    const el = surface.current;
+    if (!enabled || el === null) return;
+    let current: Touch | null = null;
+    const release = () => {
+      current = null;
+      driver.current?.release();
+      setTouch(null);
+      setKnob({ x: 0, y: 0 });
+    };
+    const onDown = (e: PointerEvent) => {
+      if (current !== null || e.pointerType === 'mouse') return;
+      current = { pointerId: e.pointerId, centerX: e.clientX, centerY: e.clientY };
+      setTouch(current);
+      setKnob({ x: 0, y: 0 });
+    };
+    const onMove = (e: PointerEvent) => {
+      if (current === null || e.pointerId !== current.pointerId) return;
+      const radius = JOYSTICK_SIZE_PX[sizeRef.current] / 2;
+      const dx = e.clientX - current.centerX;
+      const dy = e.clientY - current.centerY;
+      driver.current?.move(dx, dy, radius);
+      setKnob(knobOffset(dx, dy, radius));
+    };
+    const onUp = (e: PointerEvent) => {
+      if (current !== null && e.pointerId === current.pointerId) release();
+    };
+    el.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    window.addEventListener('blur', release);
+    return () => {
+      el.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('blur', release);
+      release();
+    };
+  }, [enabled, surface]);
+
+  if (!enabled || touch === null) return null;
+  const base = floatingBase(touch.centerX, touch.centerY, JOYSTICK_SIZE_PX[size]);
+  return <JoystickView left={base.left} top={base.top} size={size} knob={knob} />;
 }

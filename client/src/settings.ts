@@ -108,8 +108,9 @@ export class SettingsStore {
 }
 
 /**
- * How a touch-only device moves the Avatar (Req 57.5): with the on-screen Joystick, or by
- * tapping Tiles only. Tap-to-move works in both (Req 57.6).
+ * How a touch-only device moves the Avatar (Req 62.1): one mode at a time. Joystick mode
+ * uses the floating Joystick, and a tap on the World walks only onto an Interactive_Object
+ * or an Avatar; Tap to move mode walks to any tapped Tile and shows no Joystick.
  */
 export type MovementSetting = 'joystick' | 'tap';
 
@@ -118,11 +119,21 @@ export const DEFAULT_MOVEMENT_SETTING: MovementSetting = 'joystick';
 /** The localStorage key for the Movement choice. */
 export const MOVEMENT_STORAGE_KEY = 'hollowmere.movement';
 
+/**
+ * A saved Movement value in today's terms (Req 62.1): the old "Joystick: On / Off" switch
+ * saved `joystick` or `tap` (and early builds `on` or `off`), so On becomes Joystick and
+ * Off becomes Tap to move. Anything else is the Joystick.
+ */
+export function migrateMovementSetting(stored: string | null): MovementSetting {
+  if (stored === 'tap' || stored === 'off') return 'tap';
+  if (stored === 'joystick' || stored === 'on') return 'joystick';
+  return DEFAULT_MOVEMENT_SETTING;
+}
+
 /** The saved Movement choice; anything missing, unknown, or unreadable means the Joystick. */
 export function loadMovementSetting(storage: SettingsStorage | null): MovementSetting {
   try {
-    const stored = storage?.getItem(MOVEMENT_STORAGE_KEY);
-    return stored === 'tap' || stored === 'joystick' ? stored : DEFAULT_MOVEMENT_SETTING;
+    return migrateMovementSetting(storage?.getItem(MOVEMENT_STORAGE_KEY) ?? null);
   } catch {
     return DEFAULT_MOVEMENT_SETTING;
   }
@@ -212,27 +223,6 @@ export class ChoiceSettingStore<T extends string> {
     for (const listener of [...this.listeners]) listener();
   }
 }
-
-/** Where the Joystick sits above the toolbar (Req 58.1, 58.2). */
-export type JoystickPosition = 'left' | 'middle' | 'right';
-export const JOYSTICK_POSITION_STORAGE_KEY = 'hollowmere.joystickPosition';
-export const JOYSTICK_POSITIONS: readonly JoystickPosition[] = ['left', 'middle', 'right'];
-export const DEFAULT_JOYSTICK_POSITION: JoystickPosition = 'right';
-
-/** The Joystick position store; Right when nothing valid is saved. */
-export function createJoystickPosition(
-  storage: SettingsStorage | null,
-): ChoiceSettingStore<JoystickPosition> {
-  return new ChoiceSettingStore(
-    JOYSTICK_POSITION_STORAGE_KEY,
-    JOYSTICK_POSITIONS,
-    DEFAULT_JOYSTICK_POSITION,
-    storage,
-  );
-}
-
-/** The application-wide Joystick position. */
-export const joystickPosition = createJoystickPosition(browserStorage());
 
 /** The Joystick size (Req 60.5): Small, Medium (the default), or Large. */
 export type JoystickSize = 'small' | 'medium' | 'large';
