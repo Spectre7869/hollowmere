@@ -71,10 +71,12 @@ body,
   box-sizing: border-box;
   display: flex;
   align-items: center;
+  align-items: safe center;
   justify-content: center;
   width: 100%;
   height: 100%;
-  padding: 16px 16px 72px;
+  padding: 16px;
+  overflow-y: auto;
   background: var(--hm-midnight-deep);
 }
 
@@ -423,7 +425,7 @@ body,
 .customizer {
   display: flex;
   gap: 24px;
-  max-height: calc(100vh - 128px);
+  max-height: calc(100vh - 200px);
   overflow-y: auto;
 }
 
@@ -1749,21 +1751,36 @@ body,
 }
 
 /*
- * Arrival screens: the Lights On switch sits in a strip along the bottom edge. Arrival screens
- * keep 72 px of bottom padding, so the switch never covers a panel or its scrollbar. The
+ * Arrival screens (Req 57.9): the Lights On switch sits in its own strip below the screen,
+ * in the layout rather than over it, so it never covers the Avatar_Customizer, a panel, or
+ * a scrollbar at any size. The screen above it scrolls when its content is taller. The
  * explanation stays available to screen readers through aria-describedby.
  */
+.arrival-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--hm-midnight-deep);
+}
+
+.arrival-layout__screen {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 .arrival-settings {
-  position: fixed;
-  bottom: 8px;
-  left: 50%;
-  z-index: 5;
+  position: relative;
+  flex: none;
+  align-self: center;
+  box-sizing: border-box;
   max-width: calc(100% - 16px);
+  margin: 0 8px 8px;
   padding: 4px 8px;
   border: 2px solid var(--hm-dark-wood);
   background: var(--hm-parchment);
   color: var(--hm-void-black);
-  transform: translateX(-50%);
 }
 
 .arrival-settings .settings-switch__hint {
@@ -1777,18 +1794,18 @@ body,
 
 /*
  * Mobile basic mode (Req 33): the World plus single-tap Chat and People panels. Tap targets
- * are at least 44x44 px, the toolbar wraps inside the viewport, and an open panel fills the
- * screen above the toolbar instead of overlapping another panel.
+ * are at least 44x44 px, the toolbar is one row inside the viewport (Req 57.7), and an open
+ * panel fills the screen above the toolbar instead of overlapping another panel.
  */
 html[data-mode='basic'] .media-controls {
   bottom: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px;
   justify-content: center;
   width: calc(100% - 16px);
 }
 
-html[data-mode='basic'] .media-controls .haunted-button,
+html[data-mode='basic'] .media-controls .haunted-button:not(.media-controls__toggle),
 html[data-mode='basic'] .chat-panel__close,
 html[data-mode='basic'] .people-panel__close,
 html[data-mode='basic'] .chat-tab,
@@ -1815,7 +1832,7 @@ html[data-mode='basic'] .chat-panel,
 html[data-mode='basic'] .people-panel {
   top: 0;
   right: 0;
-  bottom: 112px;
+  bottom: 60px;
   left: 0;
   width: auto;
 }
@@ -2000,7 +2017,7 @@ html[data-lights-on='true'] .mic-meter__fill {
 html[data-mode='basic'] .members-panel {
   top: 0;
   right: 0;
-  bottom: 112px;
+  bottom: 60px;
   left: 0;
   width: auto;
 }
@@ -2425,7 +2442,7 @@ html[data-mode='basic'] .door-knock {
  */
 .joystick {
   position: absolute;
-  bottom: 76px;
+  bottom: 80px;
   left: 16px;
   z-index: 1;
   box-sizing: border-box;
@@ -2452,4 +2469,110 @@ html[data-mode='basic'] .door-knock {
   background: var(--hm-iron-grey);
   box-shadow: inset 2px 2px 0 var(--hm-stone-grey);
   pointer-events: none;
+}
+
+/*
+ * Narrow screens and phones in landscape (Req 57.7, 57.8): the toolbar is one row of icon
+ * buttons that never wraps. Each button is a 44x44 tap target while the row has room and
+ * shrinks evenly, to no less than 28 px, when it has not. The visible names are hidden;
+ * every button keeps its name in aria-label. The bar spans the bottom edge without a
+ * transform, so fixed panels inside it (Settings) place against the viewport, and the
+ * reaction tray opens above the bar, centered on the viewport, never over a button.
+ */
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
+  :root .media-controls {
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    flex-wrap: nowrap;
+    gap: 4px;
+    justify-content: center;
+    width: auto;
+    transform: none;
+  }
+
+  :root .media-controls > :not(.media-devices, .settings-panel) {
+    flex: 0 1 44px;
+    min-width: 28px;
+  }
+
+  :root .media-controls .media-controls__toggle {
+    box-sizing: border-box;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 2px;
+  }
+
+  :root .media-controls__toggle .device-toggle__icon,
+  :root .media-controls__toggle .status-selector__icon {
+    flex: 0 1 32px;
+    min-width: 0;
+    max-width: 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+  }
+
+  :root .media-controls .media-controls__state {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :root .media-controls .reaction-picker {
+    position: static;
+  }
+
+  :root .media-controls .reaction-picker__menu {
+    bottom: calc(100% + 8px);
+    left: 50%;
+    box-sizing: border-box;
+    max-width: calc(100vw - 16px);
+  }
+}
+
+/*
+ * Phones in landscape (Req 57.10): side panels take at most half the width minus the
+ * Avatar strip, so the local Avatar at the center stays visible. The Settings panel moves
+ * to the right edge. The Joystick drops to the bottom-left corner beside the toolbar, and
+ * the left panels end above it.
+ */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root .world-screen .chat-panel,
+  :root .world-screen .settings-panel {
+    top: 8px;
+    right: 8px;
+    bottom: 60px;
+    left: auto;
+    width: min(380px, calc(50% - 56px));
+    transform: none;
+  }
+
+  :root .world-screen .people-panel,
+  :root .world-screen .members-panel {
+    top: 8px;
+    right: auto;
+    bottom: 136px;
+    left: 8px;
+    width: min(380px, calc(50% - 56px));
+  }
+
+  :root .world-screen .settings-panel .haunted-panel {
+    box-sizing: border-box;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  :root .world-screen .joystick {
+    bottom: 8px;
+  }
+
+  :root:has(.joystick) .media-controls {
+    left: 136px;
+  }
 }

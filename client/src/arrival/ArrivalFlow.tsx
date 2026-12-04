@@ -67,6 +67,24 @@ export function ArrivalScreens({
 }
 
 /**
+ * The arrival screen above, then the Lights On strip in its own row below it (Req 27.1,
+ * 57.9). The strip is part of the layout, not laid over the screen, so it never covers the
+ * Avatar_Customizer's options. The World screen has no strip; Settings holds the switch.
+ */
+export function ArrivalLayout({ settings, children }: { settings: boolean; children: ReactNode }) {
+  return (
+    <div className="arrival-layout">
+      <div className="arrival-layout__screen">{children}</div>
+      {settings && (
+        <div className="arrival-settings">
+          <LightsOnSwitch />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * The arrival flow for the page's Invite_Link (`/s/{spaceId}`): loader → Avatar_Customizer
  * → Seance_Mirror → World, or an error screen with retry (Req 1.1, 1.3–1.6, 1.8, 1.9).
  * The loader also waits for the Avatar part catalog, so the customizer opens ready to draw.
@@ -99,7 +117,7 @@ export function ArrivalFlow({
   }, [controller]);
   const state = useSyncExternalStore(controller.subscribe, controller.getState);
   return (
-    <>
+    <ArrivalLayout settings={state.screen !== 'world'}>
       <ArrivalScreens
         state={state}
         actions={controller}
@@ -109,11 +127,6 @@ export function ArrivalFlow({
         }}
         world={world}
       />
-      {state.screen !== 'world' && (
-        <div className="arrival-settings">
-          <LightsOnSwitch />
-        </div>
-      )}
-    </>
+    </ArrivalLayout>
   );
 }

@@ -1227,7 +1227,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write unit tests next to `settings.ts`, `mode.ts`, `joystick-state.ts`, `Joystick.tsx`, and `SettingsPanel.tsx`
     - _Requirements: 57.1, 57.2, 57.3, 57.4, 57.5, 57.6, 9.1, 9.6, 33.4_
 
-  - [ ] 27.2 Mobile layout
+  - [x] 27.2 Mobile layout
     - In `styles.css`, keep the toolbar to one row with icon-only buttons below 768 px (names stay in `aria-label`), place the reaction tray above the toolbar and centered on the viewport, and keep panels clear of the avatar strip and the Joystick in landscape
     - In `ReactionPicker.tsx` and `reaction-picker-state.ts`, close the tray on a tap outside it
     - Move the arrival "Lights On Mode" strip so it never covers the Avatar_Customizer: reserve its space in the arrival screen layout and let the customizer scroll inside the space that is left
