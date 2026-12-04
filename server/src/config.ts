@@ -306,6 +306,23 @@ export function parseMediaMode(env: ServerEnv): Result<MediaMode> {
   return ok('off');
 }
 
+/** The Role given to a User who joins a Space for the first time (Req 58.7). */
+export type JoinRole = 'GUEST' | 'MEMBER';
+
+const JOIN_ROLE_RULE = 'HOLLOWMERE_JOIN_ROLE must be GUEST or MEMBER';
+
+/**
+ * Reads HOLLOWMERE_JOIN_ROLE. Unset or empty means GUEST, so invite-link joiners stay
+ * Guests (Req 2.4); MEMBER lets them claim desks and share screens too. Nothing else is
+ * accepted, so a typo cannot silently grant more than intended.
+ */
+export function parseJoinRole(env: ServerEnv): Result<JoinRole> {
+  const raw = env['HOLLOWMERE_JOIN_ROLE']?.trim() ?? '';
+  if (raw === '' || raw === 'GUEST') return ok('GUEST');
+  if (raw === 'MEMBER') return ok('MEMBER');
+  return err('HOLLOWMERE_JOIN_ROLE', JOIN_ROLE_RULE);
+}
+
 /** Where the server keeps Users, Sessions, Spaces, and saved positions. */
 export type StoreMode = 'postgres' | 'memory';
 

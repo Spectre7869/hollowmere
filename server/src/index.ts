@@ -18,6 +18,7 @@ import {
 } from './blob-store';
 import { MemoryChatStore, type ChatStore } from './chat-store';
 import {
+  parseJoinRole,
   parseMediaMode,
   parseServerConfig,
   parseStoreMode,
@@ -129,6 +130,12 @@ async function main(): Promise<void> {
     process.exitCode = 1;
     return;
   }
+  const joinRole = parseJoinRole(process.env);
+  if (!joinRole.ok) {
+    console.error(`[hollowmere] Invalid server configuration: ${joinRole.error.message}.`);
+    process.exitCode = 1;
+    return;
+  }
   const config = parseServerConfig(process.env, {
     requireDatabase: storeMode.value === 'postgres',
   });
@@ -171,7 +178,11 @@ async function main(): Promise<void> {
   });
   const stores = createStores(storeMode.value, databaseUrl, blobStore);
   const spaceStore = stores.spaces;
-  const spaces = createSpaceService({ store: spaceStore, templates: templates.value });
+  const spaces = createSpaceService({
+    store: spaceStore,
+    templates: templates.value,
+    joinRole: joinRole.value,
+  });
   const sessions = createSessionService({
     store: stores.sessions,
     spaces,

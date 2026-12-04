@@ -1215,9 +1215,9 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Add or run a server integration test that walks one Space through: a Guest joins, the Owner promotes the Guest to Member, the Member claims a desk and arrives there on the next join, shares a screen to a neighbor, waves, reacts, posts in a channel with a thread reply and a Reaction, is kicked, rejoins, is banned, and is denied at the next join; assert every step with the memory stores and fake gateway
     - Ensure all tests pass, ask the user if questions arise.
 
-- [x] 27. Kiroween polish (Kiro Web)
+- [ ] 27. Kiroween polish (Kiro Web)
 
-  - Task 27 comes after task 26 and keeps every earlier number unchanged. It adds no assets: it reuses the existing icons, the haunted chrome styles, and the Hollowmere_Palette, so `npm run assets` is not needed. Its sub-tasks run in order (27.1, 27.2, 27.3) because 27.2 and 27.3 edit `styles.css` and the toolbar files that 27.1 touches
+  - Task 27 comes after task 26 and keeps every earlier number unchanged. It adds no assets: it reuses the existing icons, the haunted chrome styles, and the Hollowmere_Palette, so `npm run assets` is not needed. Its sub-tasks run one at a time because most of them edit `styles.css`, `GameCanvas.tsx`, and `SettingsPanel.tsx`: 27.1, 27.2, 27.3, then the smallest changes first (27.7, 27.6, 27.5, 27.4, 27.8, 27.9, 27.10, 27.11)
 
   - [x] 27.1 Mobile joystick
     - In `settings.ts`, add a `MovementSettingStore` (`'joystick' | 'tap'`, default `'joystick'`), stored under `hollowmere.movement` with the same storage-failure rules as Lights_On_Mode
@@ -1239,6 +1239,50 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - In `media-controller.ts`, report no failed peers while the availability is `unavailable`, so the Portrait_Bar shows no "Connection failed" card
     - Write unit tests for the buttons and for the snapshot
     - _Requirements: 57.11, 57.12, 57.13, 13.10, 16.1_
+
+  - [ ] 27.4 Joystick on/off, position, and look
+    - In `settings.ts`, add the `JoystickPositionSetting` store (`left | middle | right`, default `right`, key `hollowmere.joystickPosition`); keep the `hollowmere.movement` store as the on/off value
+    - In `SettingsPanel.tsx`, replace the Movement row with a "Joystick: On / Off" switch and a "Joystick position: Left / Middle / Right" choice (touch-only devices)
+    - In `Joystick.tsx` and `styles.css`: 96 px, `data-position`, opacity 0.7 until touched, bottom `calc(64px + env(safe-area-inset-bottom))`, a round iron knob with a 1 px `iron-dark` outline and a `stone-grey` top-left highlight; landscape side panels on the Joystick's side end above it
+    - Update the tests next to `settings.ts`, `SettingsPanel.tsx`, `Joystick.tsx`, and `mobile-layout.test.ts`
+    - _Requirements: 58.1, 58.2, 58.3, 57.1_
+
+  - [ ] 27.5 Letters below the Portrait_Bar
+    - In `GameCanvas.tsx`, render `NotificationLetters` inside `.world-top`, directly after the `PortraitBar`; in `styles.css`, make `.world-top .notice-letters` static with `pointer-events: auto`
+    - In `NotificationLetters.tsx`, show at most 2 letters on touch-only devices; in `main.tsx`, mark `<html data-touch-only>`, and in `styles.css` make touch-only Portrait_Bar frames 96 px wide with an 84x63 picture
+    - Write tests for the letter limit, the stack order, and the frame sizes
+    - _Requirements: 58.4, 58.5, 15.1, 31.8_
+
+  - [ ] 27.6 View: Near / Far
+    - In `camera.ts`, add `viewZoom(view, viewportWidth, tileSize)` (Near is `chooseZoom`, Far is 1) and `defaultView(touchOnly, viewportWidth)`; in `settings.ts`, add the `hollowmere.view` store; in `world-scene.ts`, zoom with `viewZoom`; add the View row to Settings
+    - Update `camera.test.ts` and the settings tests
+    - _Requirements: 58.6, 6.16_
+
+  - [x] 27.7 Server: HOLLOWMERE_JOIN_ROLE
+    - In `config.ts`, add `parseJoinRole(env)` (`GUEST` or `MEMBER`, default `GUEST`); in `space-service.ts`, take `joinRole` in `SpaceServiceDeps` and pass it to `insertMemberIfAbsent`; read it in `index.ts` and document it in `server/.env.example`
+    - Write tests in `config.test.ts` and `space-service.test.ts`
+    - _Requirements: 58.7, 2.4, 2.6_
+
+  - [ ] 27.8 Room banner
+    - Add `ui/area-banner-state.ts` (pure: the Area at a Tile, when the banner changes, 3 s lifetime) and `ui/AreaBanner.tsx` (follows the local Tile from the bus, like `DoorKnock`); mount it in `GameCanvas.tsx`; add styles with a fade that Lights_On_Mode turns off
+    - Write tests for the state and the markup
+    - _Requirements: 58.8, 27.1_
+
+  - [ ] 27.9 Follow to the nearest Tile and to the door
+    - In `follow.ts`, walk to the reachable Tile nearest the target when no Tile within 2 can be reached, and for a target in a Private_Area return a `door` outcome with the nearest reachable Door_Tile
+    - In `shared/src/notifications.ts`, add the `knock` letter kind with a `knock` action; in `chat-center.ts`, push it on `follow:door` and send `knock:send` from its Knock button; in `NotificationLetters.tsx`, draw it like the Ring_Letter; in `world-scene.ts`, walk to the door and emit `follow:door`
+    - Update `follow.test.ts` and add tests for the letter
+    - _Requirements: 58.9, 58.10, 22.8, 22.11, 45.2_
+
+  - [ ] 27.10 First-visit tutorial
+    - Add `ui/tutorial-state.ts` (pure: the 3 cards, their done rules, and the `hollowmere.tutorial` store) and `ui/Tutorial.tsx` (one card above the toolbar, raised above the Joystick when it is shown, with Skip); mount it in `GameCanvas.tsx` with the People_Panel state and the media snapshot
+    - Write tests for the state and the markup
+    - _Requirements: 58.11_
+
+  - [ ] 27.11 Grouped Settings panel
+    - In `SettingsPanel.tsx`, add `SettingsGroup` (a small heading and its rows) and group the controls: Display, Movement (touch-only), Sound, Help with "Show tutorial again"
+    - Keep every existing control and test; add tests for the group order and the Help button
+    - _Requirements: 58.12, 27.1, 28.1_
 
 ## Notes
 
@@ -1376,7 +1420,15 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     { "id": 107, "tasks": ["26.85"] },
     { "id": 108, "tasks": ["27.1"] },
     { "id": 109, "tasks": ["27.2"] },
-    { "id": 110, "tasks": ["27.3"] }
+    { "id": 110, "tasks": ["27.3"] },
+    { "id": 111, "tasks": ["27.7"] },
+    { "id": 112, "tasks": ["27.6"] },
+    { "id": 113, "tasks": ["27.5"] },
+    { "id": 114, "tasks": ["27.4"] },
+    { "id": 115, "tasks": ["27.8"] },
+    { "id": 116, "tasks": ["27.9"] },
+    { "id": 117, "tasks": ["27.10"] },
+    { "id": 118, "tasks": ["27.11"] }
   ]
 }
 ```
