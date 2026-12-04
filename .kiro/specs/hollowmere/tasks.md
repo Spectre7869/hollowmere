@@ -1415,7 +1415,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Update `mirror-state.test.ts`
     - _Requirements: 62.6, 4.7_
 
-- [ ] 32. Wisp, the front-desk ghost (Kiro Web)
+- [x] 32. Wisp, the front-desk ghost (Kiro Web)
 
   - Task 32 comes after task 31 and adds no assets: Wisp reuses the bedsheet body, an outfit tint, the candle flame, and the parchment and letter styles
 
@@ -1424,7 +1424,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the placement on the office Map, the look, and the store
     - _Requirements: 63.1, 63.2, 23.2_
 
-  - [ ] 32.2 Wisp's dialogue
+  - [x] 32.2 Wisp's dialogue
     - Add `ui/wisp-dialogue.ts` (pure: greetings, the tour pages, candy tips, the 12 jokes) and `ui/WispPanel.tsx` (the panel, opened by `interact:open` for Wisp); mount it in `GameCanvas.tsx` with the People_Panel and the tutorial
     - Write tests for the dialogue rules and the panel markup
     - _Requirements: 63.3, 63.4, 60.4, 58.11_
