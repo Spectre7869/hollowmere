@@ -8,7 +8,7 @@
  * pixels under the integer, nearest-neighbor world zoom and stay crisp.
  */
 import Phaser from 'phaser';
-import type { Status } from '@hollowmere/shared';
+import { GILT_GOLD, type Status } from '@hollowmere/shared';
 import { ACTIVE_COLORS } from './meaning-colors';
 import {
   labelLayout,
@@ -47,6 +47,8 @@ export class AvatarLabelView {
   /** Drawn when the flame texture is missing. */
   private readonly fallbackFlame: Phaser.GameObjects.Graphics;
   private shownName: string | null = null;
+  /** The tag's fill: bone for Users, gilt-gold for Wisp's name plate (Req 63.1). */
+  private fill: string = NAME_TAG_STYLE.fill;
   private shownStatus: Status | null = null;
   private shownFlame: number | null = null;
 
@@ -117,6 +119,19 @@ export class AvatarLabelView {
     }
   }
 
+  /**
+   * Turns the tag into a gold name plate with no status dot, for a character who is not a
+   * User (Wisp, Req 63.1).
+   */
+  setPlate(text: string): void {
+    this.fill = GILT_GOLD;
+    this.shownName = text;
+    this.text.setText(text);
+    this.dot.setVisible(false);
+    this.fallbackDot.setVisible(false);
+    this.layout();
+  }
+
   /** Re-renders the text for a new camera zoom. */
   setResolution(resolution: number): void {
     this.text.setResolution(resolution);
@@ -139,7 +154,7 @@ export class AvatarLabelView {
     this.tag.clear();
     this.tag.fillStyle(color(NAME_TAG_STYLE.outline), 1);
     this.tag.fillRect(tag.x - 1, tag.y - 1, tag.width + 2, tag.height + 2);
-    this.tag.fillStyle(color(NAME_TAG_STYLE.fill), 1);
+    this.tag.fillStyle(color(this.fill), 1);
     this.tag.fillRect(tag.x, tag.y, tag.width, tag.height);
     this.text.setPosition(tag.x + paddingX, tag.y + paddingY);
     this.dot.setPosition(dot.x, dot.y);

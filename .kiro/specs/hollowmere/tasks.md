@@ -1419,7 +1419,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
 
   - Task 32 comes after task 31 and adds no assets: Wisp reuses the bedsheet body, an outfit tint, the candle flame, and the parchment and letter styles
 
-  - [ ] 32.1 Wisp in the Lobby
+  - [x] 32.1 Wisp in the Lobby
     - Add `game/wisp.ts` (pure: her Tile, her look, her Interactive_Object, and the "visited" store) and draw her in `world-scene.ts` as a fixed Avatar with the gold name plate, the candle flame, and the speech bubble until the first talk
     - Write tests for the placement on the office Map, the look, and the store
     - _Requirements: 63.1, 63.2, 23.2_
