@@ -47,7 +47,7 @@ describe('WispPanelView (Req 63.3, 63.4)', () => {
       />,
     );
     expect(last).toContain('Page 4 of 4');
-    expect(last).toContain(TOUR_END);
+    expect(last).toContain(TOUR_END.replace("'", '&#x27;'));
     expect(last).toContain('>Done</button>');
   });
 

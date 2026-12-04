@@ -398,9 +398,7 @@ export class WorldScene extends Phaser.Scene {
   private updateFlames(now: number): void {
     const frame = flameFrame(now, clientSettings.getSnapshot().lightsOnMode);
     for (const avatar of this.avatars.values()) {
-      // Wisp always carries the candle flame (Req 63.1).
-      const lit = this.speaking.has(avatar.id) || avatar.id === WISP_ID;
-      avatar.label.setFlame(lit ? frame : null);
+      avatar.label.setFlame(this.speaking.has(avatar.id) ? frame : null);
     }
     for (const avatar of this.dissolving) avatar.label.setFlame(null);
   }
