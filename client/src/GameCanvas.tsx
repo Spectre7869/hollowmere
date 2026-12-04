@@ -23,7 +23,7 @@ import { ReactionPicker } from './ui/ReactionPicker';
 import { attachReactionKeys } from './ui/reaction-keys';
 import { RoomCallError } from './ui/RoomCallError';
 import { Joystick } from './ui/Joystick';
-import { MovementSettingRow, SettingsControl } from './ui/SettingsPanel';
+import { MovementSettingRow, SettingsControl, ViewSettingRow } from './ui/SettingsPanel';
 import { SoundToggles } from './ui/SoundToggles';
 import { StatusSelector } from './ui/StatusSelector';
 import { WhiteboardHost } from './ui/WhiteboardHost';
@@ -216,6 +216,7 @@ function WorldScreen({
         <MediaControls media={controller}>
           <StatusSelector bus={bus} />
           <SettingsControl>
+            <ViewSettingRow />
             <MovementSettingRow />
             <SoundToggles />
           </SettingsControl>

@@ -1253,7 +1253,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Write tests for the letter limit, the stack order, and the frame sizes
     - _Requirements: 58.4, 58.5, 15.1, 31.8_
 
-  - [ ] 27.6 View: Near / Far
+  - [x] 27.6 View: Near / Far
     - In `camera.ts`, add `viewZoom(view, viewportWidth, tileSize)` (Near is `chooseZoom`, Far is 1) and `defaultView(touchOnly, viewportWidth)`; in `settings.ts`, add the `hollowmere.view` store; in `world-scene.ts`, zoom with `viewZoom`; add the View row to Settings
     - Update `camera.test.ts` and the settings tests
     - _Requirements: 58.6, 6.16_

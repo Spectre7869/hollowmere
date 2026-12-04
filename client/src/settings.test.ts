@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ChoiceSettingStore,
   clientSettings,
+  createViewSetting,
+  VIEW_STORAGE_KEY,
   DEFAULT_MOVEMENT_SETTING,
   LIGHTS_ON_STORAGE_KEY,
   loadMovementSetting,
@@ -132,5 +135,57 @@ describe('Movement setting (Req 57.5)', () => {
     expect(failing.getSnapshot()).toBe('tap');
     expect(persistMovementSetting(throwing, 'tap')).toBe(false);
     expect(persistMovementSetting(null, 'tap')).toBe(false);
+  });
+});
+
+describe('choice settings and View (Req 58.6)', () => {
+  const mem = (initial: Record<string, string> = {}) => {
+    const data = { ...initial };
+    return {
+      data,
+      getItem: (k: string) => data[k] ?? null,
+      setItem: (k: string, v: string) => void (data[k] = v),
+    };
+  };
+  const throwing = {
+    getItem: (): string | null => {
+      throw new Error('blocked');
+    },
+    setItem: (): void => {
+      throw new Error('quota');
+    },
+  };
+
+  it('reads a saved choice and ignores unknown or unreadable values', () => {
+    const choices = ['a', 'b'] as const;
+    expect(new ChoiceSettingStore('k', choices, 'a', mem({ k: 'b' })).getSnapshot()).toBe('b');
+    expect(new ChoiceSettingStore('k', choices, 'a', mem({ k: 'z' })).getSnapshot()).toBe('a');
+    expect(new ChoiceSettingStore('k', choices, 'a', throwing).getSnapshot()).toBe('a');
+  });
+
+  it('saves a change, notifies once, refuses unknown values, and survives a failed save', () => {
+    const storage = mem();
+    const store = new ChoiceSettingStore<'a' | 'b'>('k', ['a', 'b'], 'a', storage);
+    let calls = 0;
+    store.subscribe(() => calls++);
+    store.set('a');
+    store.set('c' as 'a');
+    expect(calls).toBe(0);
+    store.set('b');
+    expect(calls).toBe(1);
+    expect(storage.data['k']).toBe('b');
+    const failing = new ChoiceSettingStore<'a' | 'b'>('k', ['a', 'b'], 'a', throwing);
+    failing.set('b');
+    expect(failing.getSnapshot()).toBe('b');
+  });
+
+  it('defaults the View by device and width, and a saved View wins', () => {
+    expect(VIEW_STORAGE_KEY).toBe('hollowmere.view');
+    expect(createViewSetting(mem(), true, 390).getSnapshot()).toBe('far');
+    expect(createViewSetting(mem(), true, 800).getSnapshot()).toBe('near');
+    expect(createViewSetting(mem(), false, 390).getSnapshot()).toBe('near');
+    expect(createViewSetting(mem({ [VIEW_STORAGE_KEY]: 'near' }), true, 390).getSnapshot()).toBe(
+      'near',
+    );
   });
 });

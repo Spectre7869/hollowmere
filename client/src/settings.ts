@@ -1,3 +1,6 @@
+import { defaultView, type ViewSetting } from './game/camera';
+import { getTouchOnly } from './mode';
+
 /**
  * Client display settings, as a tiny external store that React (`useSyncExternalStore`)
  * and the World_Renderer (which reads it every frame) both use. It holds the
@@ -165,6 +168,75 @@ export class MovementSettingStore {
 
 /** The application-wide Movement choice. */
 export const movementSetting = new MovementSettingStore(browserStorage());
+
+/**
+ * One saved choice out of a fixed list, as an external store (the View and the Joystick
+ * position). Anything missing, unknown, or unreadable in storage means `fallback`; a
+ * failed save keeps the choice in memory for the session (Req 27.7).
+ */
+export class ChoiceSettingStore<T extends string> {
+  private value: T;
+  private readonly listeners = new Set<() => void>();
+
+  constructor(
+    private readonly key: string,
+    private readonly choices: readonly T[],
+    fallback: T,
+    private readonly storage: SettingsStorage | null = null,
+  ) {
+    this.value = fallback;
+    try {
+      const stored = storage?.getItem(key);
+      const match = choices.find((c) => c === stored);
+      if (match !== undefined) this.value = match;
+    } catch {
+      // Unreadable storage counts as nothing stored.
+    }
+  }
+
+  getSnapshot = (): T => this.value;
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+
+  set(value: T): void {
+    if (value === this.value || !this.choices.includes(value)) return;
+    this.value = value;
+    try {
+      this.storage?.setItem(this.key, value);
+    } catch {
+      // The session keeps the choice.
+    }
+    for (const listener of [...this.listeners]) listener();
+  }
+}
+
+/** The localStorage key for the View choice (Req 58.6). */
+export const VIEW_STORAGE_KEY = 'hollowmere.view';
+export const VIEW_CHOICES: readonly ViewSetting[] = ['near', 'far'];
+
+/** The View store; with nothing saved, the default for this device and width at load. */
+export function createViewSetting(
+  storage: SettingsStorage | null,
+  touchOnly: boolean,
+  viewportWidth: number,
+): ChoiceSettingStore<ViewSetting> {
+  return new ChoiceSettingStore(
+    VIEW_STORAGE_KEY,
+    VIEW_CHOICES,
+    defaultView(touchOnly, viewportWidth),
+    storage,
+  );
+}
+
+/** The application-wide View choice, read by the World_Renderer every frame. */
+export const viewSetting = createViewSetting(
+  browserStorage(),
+  getTouchOnly(),
+  typeof window === 'undefined' ? Number.NaN : window.innerWidth,
+);
 
 /** The application-wide settings, starting from the stored choice or the OS preference. */
 export const clientSettings = (() => {

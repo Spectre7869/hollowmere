@@ -1,7 +1,10 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { getTouchOnly } from '../mode';
+import type { ViewSetting } from '../game/camera';
 import {
   clientSettings,
+  viewSetting,
+  type ChoiceSettingStore,
   movementSetting,
   type MovementSetting,
   type MovementSettingStore,
@@ -52,6 +55,68 @@ export function LightsOnSwitch({
 /** One labeled row in the settings panel. Other settings (sound toggles) add rows. */
 export function SettingsRow({ children }: { children: ReactNode }) {
   return <li className="settings-panel__row">{children}</li>;
+}
+
+/** One option of a settings choice. */
+export interface SettingsOption<T extends string> {
+  value: T;
+  label: string;
+}
+
+/**
+ * A labeled choice of options as a radio group of haunted buttons, the checked one lit
+ * like an "On" switch. Used for View (Req 58.6) and the Joystick position (Req 58.1).
+ */
+export function SettingsChoice<T extends string>({
+  label,
+  options,
+  store,
+}: {
+  label: string;
+  options: readonly SettingsOption<T>[];
+  store: ChoiceSettingStore<T>;
+}) {
+  const value = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const labelId = useId();
+  return (
+    <SettingsRow>
+      <span className="settings-switch">
+        <span id={labelId} className="settings-choice__label">
+          {label}
+        </span>
+        <span className="settings-choice" role="radiogroup" aria-labelledby={labelId}>
+          {options.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              className="haunted-button settings-switch__button"
+              data-value={option.value}
+              aria-checked={value === option.value}
+              onClick={() => store.set(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </span>
+      </span>
+    </SettingsRow>
+  );
+}
+
+export const VIEW_LABEL = 'View';
+const VIEW_OPTIONS: readonly SettingsOption<ViewSetting>[] = [
+  { value: 'near', label: 'Near' },
+  { value: 'far', label: 'Far' },
+];
+
+/** "View: Near / Far" (Req 58.6): Far shows more of the World at 1x. Applies at once. */
+export function ViewSettingRow({
+  store = viewSetting,
+}: {
+  store?: ChoiceSettingStore<ViewSetting>;
+}) {
+  return <SettingsChoice label={VIEW_LABEL} options={VIEW_OPTIONS} store={store} />;
 }
 
 export const MOVEMENT_LABEL = 'Movement';

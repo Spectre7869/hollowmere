@@ -1,7 +1,14 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { MovementSettingStore, SettingsStore } from '../settings';
-import { LightsOnSwitch, MOVEMENT_LABEL, MovementSettingRow, SettingsPanel } from './SettingsPanel';
+import { createViewSetting, MovementSettingStore, SettingsStore } from '../settings';
+import {
+  LightsOnSwitch,
+  MOVEMENT_LABEL,
+  MovementSettingRow,
+  SettingsPanel,
+  VIEW_LABEL,
+  ViewSettingRow,
+} from './SettingsPanel';
 
 describe('SettingsPanel (Req 27.1)', () => {
   it('shows a Lights On Mode switch with its state and an explanation', () => {
@@ -48,5 +55,17 @@ describe('Movement setting row (Req 57.5)', () => {
     expect(renderToStaticMarkup(<MovementSettingRow store={store(null)} touchOnly={false} />)).toBe(
       '',
     );
+  });
+});
+
+describe('View setting row (Req 58.6)', () => {
+  it('offers Near and Far with the current View checked', () => {
+    const html = renderToStaticMarkup(
+      <ViewSettingRow store={createViewSetting(null, true, 390)} />,
+    );
+    expect(html).toContain(VIEW_LABEL);
+    expect(html).toContain('role="radiogroup"');
+    expect(html).toMatch(/data-value="near" aria-checked="false">Near</);
+    expect(html).toMatch(/data-value="far" aria-checked="true">Far</);
   });
 });

@@ -32,7 +32,7 @@ import {
   sheetFrameName,
   spriteDirection,
 } from './avatar-sprites';
-import { chooseZoom, computeCamera, toPhaserScroll, visibleWorldSize, type Size } from './camera';
+import { computeCamera, toPhaserScroll, viewZoom, visibleWorldSize, type Size } from './camera';
 import {
   MovementController,
   pointerToTile,
@@ -45,7 +45,7 @@ import { AtmosphereLayer, BATS_STRIP, BATS_TEXTURE_KEY } from './atmosphere';
 import { LOCAL_AVATAR_HIGHLIGHT } from './meaning-colors';
 import { localHighlightPixels } from './local-highlight';
 import { CANDLE_FLAME, CANDLE_FLAME_TEXTURE_KEY, flameFrame } from './speaker-flame';
-import { clientSettings } from '../settings';
+import { clientSettings, viewSetting } from '../settings';
 import {
   interpolateRemote,
   placeRemote,
@@ -1083,13 +1083,13 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Zooms to the integer scale for the current width (Req 6.16; re-checked every frame, so
-   * a resize picks a new zoom), then centers the local Avatar, clamped to Map edges, or
+   * Zooms to the integer scale for the View setting and the current width (Req 6.16, 58.6;
+   * re-checked every frame, so a resize or a new View picks a new zoom), then centers the local Avatar, clamped to Map edges, or
    * centers a small Map (Req 6.10, 6.11), all in the zoomed visible world extent.
    */
   private updateCamera(): void {
     const cam = this.cameras.main;
-    const zoom = chooseZoom(cam.width, TILE_SIZE);
+    const zoom = viewZoom(viewSetting.getSnapshot(), cam.width, TILE_SIZE);
     if (cam.zoom !== zoom) {
       cam.setZoom(zoom);
       for (const avatar of [...this.avatars.values(), ...this.dissolving]) {

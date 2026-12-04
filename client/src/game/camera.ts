@@ -35,6 +35,24 @@ export function chooseZoom(viewportWidth: number, tileSize: number): number {
   return Math.max(MIN_ZOOM, Math.ceil(viewportWidth / (MAX_VISIBLE_TILES * tileSize)));
 }
 
+/** The View setting (Req 58.6): Near is the zoom above, Far shows the World at 1x. */
+export type ViewSetting = 'near' | 'far';
+
+/** The zoom of the Far view (Req 58.6). */
+export const FAR_ZOOM = 1;
+/** Touch-only viewports narrower than this at load start in the Far view (Req 58.6). */
+export const FAR_DEFAULT_MAX_WIDTH = 600;
+
+/** The integer zoom for `view`: Far is 1x, Near is `chooseZoom` (Req 58.6, 6.16). */
+export function viewZoom(view: ViewSetting, viewportWidth: number, tileSize: number): number {
+  return view === 'far' ? FAR_ZOOM : chooseZoom(viewportWidth, tileSize);
+}
+
+/** The View with nothing saved: Far on touch-only devices under 600 px wide, else Near. */
+export function defaultView(touchOnly: boolean, viewportWidth: number): ViewSetting {
+  return touchOnly && viewportWidth < FAR_DEFAULT_MAX_WIDTH ? 'far' : 'near';
+}
+
 /** World-space size visible through a `screen`-sized camera at `zoom`. */
 export function visibleWorldSize(screen: Size, zoom: number): Size {
   return { width: screen.width / zoom, height: screen.height / zoom };
