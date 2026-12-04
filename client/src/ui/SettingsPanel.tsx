@@ -3,10 +3,12 @@ import { getTouchOnly } from '../mode';
 import type { ViewSetting } from '../game/camera';
 import {
   clientSettings,
+  ghostBuddy,
   joystickPosition,
   joystickSize,
   viewSetting,
   type ChoiceSettingStore,
+  type GhostBuddySetting,
   type JoystickPosition,
   type JoystickSize,
   movementSetting,
@@ -213,6 +215,40 @@ export function MovementSettingsGroup({ touchOnly = getTouchOnly() }: { touchOnl
     <SettingsGroup title={MOVEMENT_GROUP_TITLE}>
       <JoystickSettingRows touchOnly />
     </SettingsGroup>
+  );
+}
+
+export const GHOST_BUDDY_LABEL = 'Ghost buddy';
+export const GHOST_BUDDY_HINT = 'Find every candy and a little ghost follows you.';
+
+/** "Ghost buddy: On / Off" (Req 61.6), in the Display group. */
+export function GhostBuddyRow({
+  store = ghostBuddy,
+}: {
+  store?: ChoiceSettingStore<GhostBuddySetting>;
+}) {
+  const value = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const hintId = useId();
+  const on = value === 'on';
+  return (
+    <SettingsRow>
+      <span className="settings-switch">
+        <button
+          type="button"
+          role="switch"
+          className="haunted-button settings-switch__button"
+          data-setting="ghost-buddy"
+          aria-checked={on}
+          aria-describedby={hintId}
+          onClick={() => store.set(on ? 'off' : 'on')}
+        >
+          {GHOST_BUDDY_LABEL}: {on ? 'On' : 'Off'}
+        </button>
+        <span id={hintId} className="settings-switch__hint">
+          {GHOST_BUDDY_HINT}
+        </span>
+      </span>
+    </SettingsRow>
   );
 }
 

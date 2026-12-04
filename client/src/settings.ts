@@ -261,6 +261,24 @@ export function createJoystickSize(
 /** The application-wide Joystick size. */
 export const joystickSize = createJoystickSize(browserStorage());
 
+/** The ghost buddy switch (Req 61.6): On by default. */
+export type GhostBuddySetting = 'on' | 'off';
+export const GHOST_BUDDY_STORAGE_KEY = 'hollowmere.ghostBuddy';
+
+export function createGhostBuddy(
+  storage: SettingsStorage | null,
+): ChoiceSettingStore<GhostBuddySetting> {
+  return new ChoiceSettingStore<GhostBuddySetting>(
+    GHOST_BUDDY_STORAGE_KEY,
+    ['on', 'off'],
+    'on',
+    storage,
+  );
+}
+
+/** The application-wide ghost buddy switch, read by the World_Renderer every frame. */
+export const ghostBuddy = createGhostBuddy(browserStorage());
+
 /** The localStorage key for the View choice (Req 58.6). */
 export const VIEW_STORAGE_KEY = 'hollowmere.view';
 export const VIEW_CHOICES: readonly ViewSetting[] = ['near', 'medium', 'far'];

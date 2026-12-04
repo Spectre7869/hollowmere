@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { fetchHeadcount, headcountText } from './headcount-api';
 import type { AvatarConfig } from '@hollowmere/shared';
 import type { AssetLoader } from '../assets/asset-loader';
 import { AvatarAssetsLoader, type AvatarAssets } from '../avatar/avatar-assets';
@@ -71,10 +72,24 @@ export function ArrivalScreens({
  * 57.9). The strip is part of the layout, not laid over the screen, so it never covers the
  * Avatar_Customizer's options. The World screen has no strip; Settings holds the switch.
  */
-export function ArrivalLayout({ settings, children }: { settings: boolean; children: ReactNode }) {
+export function ArrivalLayout({
+  settings,
+  headcount = null,
+  children,
+}: {
+  settings: boolean;
+  /** "{n} spirits are haunting the office right now", or null to show nothing (Req 61.8). */
+  headcount?: string | null;
+  children: ReactNode;
+}) {
   return (
     <div className="arrival-layout">
       <div className="arrival-layout__screen">{children}</div>
+      {settings && headcount !== null && (
+        <p className="arrival-headcount" role="status">
+          {headcount}
+        </p>
+      )}
       {settings && (
         <div className="arrival-settings">
           <LightsOnSwitch />
@@ -116,8 +131,21 @@ export function ArrivalFlow({
     return () => controller.stop();
   }, [controller]);
   const state = useSyncExternalStore(controller.subscribe, controller.getState);
+  // The headcount is read once, when the arrival flow starts (Req 61.8).
+  const [online, setOnline] = useState<number | null>(null);
+  useEffect(() => {
+    const code = spaceIdFromPath(pathname);
+    if (code === null) return;
+    let cancelled = false;
+    void fetchHeadcount(code).then((n) => {
+      if (!cancelled) setOnline(n);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
   return (
-    <ArrivalLayout settings={state.screen !== 'world'}>
+    <ArrivalLayout settings={state.screen !== 'world'} headcount={headcountText(online)}>
       <ArrivalScreens
         state={state}
         actions={controller}

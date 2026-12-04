@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   ChoiceSettingStore,
   clientSettings,
+  createGhostBuddy,
+  GHOST_BUDDY_STORAGE_KEY,
   createJoystickPosition,
   createJoystickSize,
   JOYSTICK_SIZE_PX,
@@ -226,5 +228,20 @@ describe('Joystick size (Req 60.5)', () => {
       'small',
     );
     expect(JOYSTICK_SIZE_PX).toEqual({ small: 96, medium: 120, large: 144 });
+  });
+});
+
+describe('Ghost buddy switch (Req 61.6)', () => {
+  it('is On by default and saves Off', () => {
+    expect(GHOST_BUDDY_STORAGE_KEY).toBe('hollowmere.ghostBuddy');
+    const data: Record<string, string> = {};
+    const store = createGhostBuddy({
+      getItem: (k) => data[k] ?? null,
+      setItem: (k, v) => void (data[k] = v),
+    });
+    expect(store.getSnapshot()).toBe('on');
+    store.set('off');
+    expect(data[GHOST_BUDDY_STORAGE_KEY]).toBe('off');
+    expect(createGhostBuddy({ getItem: () => 'off', setItem: () => {} }).getSnapshot()).toBe('off');
   });
 });

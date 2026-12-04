@@ -45,8 +45,10 @@ import { AtmosphereLayer, BATS_STRIP, BATS_TEXTURE_KEY } from './atmosphere';
 import { LOCAL_AVATAR_HIGHLIGHT } from './meaning-colors';
 import { localHighlightPixels } from './local-highlight';
 import { CANDLE_FLAME, CANDLE_FLAME_TEXTURE_KEY, flameFrame } from './speaker-flame';
-import { clientSettings, viewSetting } from '../settings';
+import { clientSettings, ghostBuddy, viewSetting } from '../settings';
+import { buddyPosition, buddyUnlocked, buddyVisible } from './ghost-buddy';
 import { candyHunt } from '../candy/candy-hunt';
+import { FORTUNE_IMAGE_PATH, FORTUNE_OBJECT_ID, FORTUNE_TEXTURE_KEY, withFortune } from './fortune';
 import { CANDY_IMAGE_PATH, CANDY_SCALE, CANDY_TEXTURE_KEY, CandyView } from './candy-view';
 import {
   interpolateRemote,
@@ -215,6 +217,8 @@ export class WorldScene extends Phaser.Scene {
   private interaction: InteractionOverlay | null = null;
   /** The object `interactionView` chose on the last update; what X opens. */
   private chosenObject: MapObject | null = null;
+  /** The Map's Interactive_Objects plus the client-side crystal ball (Req 61.1). */
+  private interactives: MapObject[] = [];
   /** Tile and facing the choice was computed for, so it is recomputed only on change. */
   private interactionKey = '';
   /** The object whose panel is open, or null (Req 23.7: at most one). */
@@ -241,6 +245,8 @@ export class WorldScene extends Phaser.Scene {
   /** Look sheets and strips; null without Avatar art, when Avatars use the placeholder. */
   private sheets: AvatarSheets | null = null;
   private candies: CandyView | null = null;
+  /** The ghost buddy behind the local Avatar (Req 61.5). */
+  private buddy: Phaser.GameObjects.Image | null = null;
   private effectViews: AvatarEffectViewFactory = createPlaceholderEffectView;
 
   constructor(
@@ -257,6 +263,7 @@ export class WorldScene extends Phaser.Scene {
     this.world = data.world;
     this.map = data.world.map;
     this.mapSize = mapPixelSize(this.map);
+    this.interactives = withFortune(this.map);
   }
 
   preload(): void {
@@ -276,6 +283,7 @@ export class WorldScene extends Phaser.Scene {
     }
     images[WAVE_TEXTURE_KEY] = WAVE_ICON_PATH;
     images[CANDY_TEXTURE_KEY] = CANDY_IMAGE_PATH;
+    images[FORTUNE_TEXTURE_KEY] = FORTUNE_IMAGE_PATH;
     for (const icon of REACTION_ICONS) images[reactionTextureKey(icon)] = reactionIconPath(icon);
     queueImages(this.load, this.assets, images);
     queueStrip(this.load, this.assets, CANDLE_FLAME_TEXTURE_KEY, CANDLE_FLAME);
@@ -320,9 +328,10 @@ export class WorldScene extends Phaser.Scene {
     this.reactions = new ReactionSprites(this.iconFactory(QUICK_ICON_DEPTH));
     this.knocks = new KnockIndicatorView(this.map, this.iconFactory(KNOCK_DEPTH));
     this.bindCandies();
+    this.drawFortuneBall();
     this.interaction = new InteractionOverlay(
       this,
-      this.map.objects,
+      this.interactives,
       this.mapSize.width,
       { glow: INTERACT_GLOW_DEPTH, hint: INTERACT_HINT_DEPTH },
       this.cameras.main.zoom,
@@ -351,6 +360,7 @@ export class WorldScene extends Phaser.Scene {
     this.updateFlames(now);
     this.updateQuickIcons(now);
     this.candies?.update(now, clientSettings.getSnapshot().lightsOnMode);
+    this.updateBuddy(now);
     this.privateOverlay?.update(this.localAreaId, clientSettings.getSnapshot().lightsOnMode, now);
     this.updateCamera();
     this.atmosphere?.update(now, this.cameraView, clientSettings.getSnapshot().lightsOnMode);
@@ -390,6 +400,44 @@ export class WorldScene extends Phaser.Scene {
       this.textures.exists(texture)
         ? this.add.image(0, 0, texture, frame).setOrigin(0, 0).setDepth(depth)
         : null;
+  }
+
+  /**
+   * Floats the ghost buddy one Tile behind the local Avatar once every candy is found and
+   * the setting is On (Req 61.5, 61.6). Local only: nothing is sent to the server.
+   */
+  private updateBuddy(now: number): void {
+    const local = this.localAvatarId === null ? undefined : this.avatars.get(this.localAvatarId);
+    const movement = this.movement;
+    if (
+      local === undefined ||
+      movement === null ||
+      !buddyVisible(buddyUnlocked(candyHunt.getSnapshot()), ghostBuddy.getSnapshot())
+    ) {
+      this.buddy?.setVisible(false);
+      return;
+    }
+    const texture = reactionTextureKey('ghost');
+    if (this.buddy === null) {
+      if (!this.textures.exists(texture)) return;
+      this.buddy = this.add
+        .image(0, 0, texture)
+        .setOrigin(0, 0)
+        .setDepth(drawDepth('avatars') + 0.5);
+    }
+    const lightsOn = clientSettings.getSnapshot().lightsOnMode;
+    const p = buddyPosition(local.x, local.y, movement.facingDirection, now, lightsOn);
+    this.buddy.setPosition(p.x, p.y).setVisible(true);
+  }
+
+  /** Draws the client-side crystal ball on its table Tile (Req 61.1). */
+  private drawFortuneBall(): void {
+    const ball = this.interactives.find((o) => o.id === FORTUNE_OBJECT_ID);
+    if (ball === undefined || !this.textures.exists(FORTUNE_TEXTURE_KEY)) return;
+    this.add
+      .image(ball.col * TILE_SIZE, ball.row * TILE_SIZE, FORTUNE_TEXTURE_KEY)
+      .setOrigin(0, 0)
+      .setDepth(drawDepth('objects') + 0.5);
   }
 
   /** Draws the Candy Hunt candies not yet found and follows the Hunt (Req 59.2). */
@@ -864,8 +912,8 @@ export class WorldScene extends Phaser.Scene {
     const key = `${tile.col},${tile.row},${facing}`;
     if (key === this.interactionKey) return;
     this.interactionKey = key;
-    const view = interactionView(tile, facing, this.map.objects);
-    this.chosenObject = this.map.objects.find((o) => o.id === view.hintObjectId) ?? null;
+    const view = interactionView(tile, facing, this.interactives);
+    this.chosenObject = this.interactives.find((o) => o.id === view.hintObjectId) ?? null;
     this.interaction.show(view);
   }
 

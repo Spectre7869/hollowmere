@@ -25,6 +25,7 @@ import { createRateLimits, type RateLimits } from './rate-limits';
 import { HOLLOWMERE_OFFICE_TEMPLATE } from './space-templates';
 import {
   absoluteInviteLink,
+  inviteLinkFor,
   isSpaceId,
   SPACE_NOT_FOUND_MESSAGE,
   type SpaceService,
@@ -52,6 +53,7 @@ export const CHAT_HISTORY_FAILED_MESSAGE = 'Chat history could not be loaded';
 
 export const MEMBERS_FAILED_MESSAGE = 'Members could not be loaded';
 export const SETTINGS_FAILED_MESSAGE = 'Settings could not be loaded';
+export const COUNT_FAILED_MESSAGE = 'The headcount could not be loaded';
 
 export const ATTACHMENT_NOT_FOUND_MESSAGE = 'Attachment not found';
 export const UPLOAD_FAILED_MESSAGE = 'The file could not be uploaded';
@@ -72,8 +74,8 @@ export interface ApiDeps {
   members: Pick<SpaceStore, 'findMember' | 'findSpace' | 'listMembers' | 'listDeskClaims'>;
   /** Everyone and Direct_Message history (Req 19.8). */
   chats: ChatStore;
-  /** Who is in the World now, shared with the SpaceRooms (Req 36.3). Absent means nobody. */
-  online?: Pick<OnlineRegistry, 'isOnline'>;
+  /** Who is in the World now, shared with the SpaceRooms (Req 36.3, 61.7). Absent means nobody. */
+  online?: Pick<OnlineRegistry, 'isOnline' | 'online'>;
   /** File Attachments (Req 54); absent turns the attachment routes off (404). */
   attachments?: AttachmentService;
   /** Per-User rate buckets for uploads (Req 54.8); defaults to fresh in-process ones. */
@@ -95,6 +97,8 @@ export interface ApiDeps {
  * - `POST /api/join/:spaceId` issues or reuses a Temporary_Session (Req 1.2, 1.3, 1.4, 1.7, 2.4).
  * - `POST /api/spaces` creates a Space owned by the caller (Req 2.1, 2.5, 2.7, 2.8).
  * - `PUT /api/me` saves the caller's name and Avatar_Config (Req 3.4, 3.6).
+ * - `GET /api/spaces/:code/count` returns `{ online }`, the number of connected Avatars in
+ *   the Space with that Invite_Code, with no names or ids and no session needed (Req 61.7).
  * - `GET /api/spaces/:spaceId/chat?channel=everyone` or `?dm=<userId>` returns the
  *   latest 50 stored messages of that Channel or Direct_Message pair, oldest first
  *   (Req 19.8). It needs the session cookie and a non-banned Space_Member record.
@@ -340,6 +344,24 @@ export function registerApiRoutes(app: Application, deps: ApiDeps): void {
     } catch (error) {
       log(`[hollowmere] profile save failed: ${describeError(error)}`);
       sendError(res, 500, { field: 'profile', message: SAVE_FAILED_MESSAGE });
+    }
+  });
+
+  // The arrival headcount (Req 61.7): how many Avatars are in the Space now, by Invite_Code.
+  // A number only, no names or ids, so it needs no session; unknown codes get the join's 404.
+  router.get('/spaces/:code/count', async (req, res) => {
+    const code = req.params['code'] ?? '';
+    try {
+      const space = isSpaceId(code) ? await spaces.resolveInvite(inviteLinkFor(code)) : null;
+      if (space === null || !space.ok) {
+        sendError(res, 404, { field: 'spaceId', message: SPACE_NOT_FOUND_MESSAGE });
+        return;
+      }
+      res.set('Cache-Control', 'no-store');
+      res.json({ online: deps.online?.online(space.value.id).size ?? 0 });
+    } catch (error) {
+      log(`[hollowmere] headcount failed: ${describeError(error)}`);
+      sendError(res, 500, { field: 'count', message: COUNT_FAILED_MESSAGE });
     }
   });
 

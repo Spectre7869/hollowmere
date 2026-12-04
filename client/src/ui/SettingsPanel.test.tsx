@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
+  createGhostBuddy,
   createJoystickPosition,
   createViewSetting,
   MovementSettingStore,
@@ -11,6 +12,8 @@ import { SoundToggles } from './SoundToggles';
 import { TutorialStore } from './tutorial-state';
 import {
   DISPLAY_GROUP_TITLE,
+  GHOST_BUDDY_LABEL,
+  GhostBuddyRow,
   HELP_GROUP_TITLE,
   JOYSTICK_POSITION_LABEL,
   JOYSTICK_SIZE_LABEL,
@@ -187,5 +190,17 @@ describe('Joystick size row (Req 60.5)', () => {
     expect(html).toMatch(/data-value="small" aria-checked="false">Small</);
     expect(html).toMatch(/data-value="medium" aria-checked="true">Medium</);
     expect(html).toMatch(/data-value="large" aria-checked="false">Large</);
+  });
+});
+
+describe('Ghost buddy row (Req 61.6)', () => {
+  it('is a switch showing On or Off', () => {
+    const on = renderToStaticMarkup(<GhostBuddyRow store={createGhostBuddy(null)} />);
+    expect(on).toMatch(/role="switch"[^>]*aria-checked="true"/);
+    expect(on).toContain(`${GHOST_BUDDY_LABEL}: On`);
+    const off = renderToStaticMarkup(
+      <GhostBuddyRow store={createGhostBuddy({ getItem: () => 'off', setItem: () => {} })} />,
+    );
+    expect(off).toContain(`${GHOST_BUDDY_LABEL}: Off`);
   });
 });

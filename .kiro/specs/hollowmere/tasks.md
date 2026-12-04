@@ -1365,6 +1365,31 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     - Update `postcard-layout.test.ts` across image sizes
     - _Requirements: 60.11_
 
+- [x] 30. Kiroween extras (Kiro Web)
+
+  - Task 30 comes after task 29 and adds no assets: it reuses the generated cauldron object tile, the Ghost reaction icon, and the haunted chrome styles, so `npm run assets` is not needed
+
+  - [x] 30.1 Fortune crystal ball
+    - Add `fortune` to `MAP_OBJECT_TYPES`; add `game/fortune.ts` (pure: the 20 fortunes, the no-repeat deck, and the object's Tile in the Séance Conference Room) and `attachFortunes` (answers `interact:open` for it with a letter and closes it at once), started in `GameCanvas.tsx`
+    - In `world-scene.ts`, add the object to the Interactive_Objects the Interaction_System uses and draw its image
+    - Write tests for the deck, the placement on the office Map, and the letter
+    - _Requirements: 61.1, 61.2, 23.2, 23.3_
+
+  - [x] 30.2 Shortcuts
+    - Add `ui/shortcuts.ts` (pure: which action a key press means) and `ui/ShortcutsCard.tsx` (the card, with the panel header and outside-press close); in `GameCanvas.tsx`, wire "?", C, P, and comma
+    - Write tests for the key rules and the card
+    - _Requirements: 61.3, 61.4, 47.2, 60.4_
+
+  - [x] 30.3 Ghost buddy
+    - In `settings.ts`, add the `hollowmere.ghostBuddy` store and a "Ghost buddy: On / Off" switch in the Display group; add `game/ghost-buddy.ts` (pure: when it shows and where) and draw it in `world-scene.ts`
+    - Write tests for the rules, the store, and the switch
+    - _Requirements: 61.5, 61.6, 59.3_
+
+  - [x] 30.4 Arrival headcount
+    - In `server/src/api-routes.ts`, add `GET /api/spaces/:code/count` with the online registry; on the client, add `arrival/headcount-api.ts` and the headcount line in `ArrivalLayout`
+    - Write a server route test and client tests for the fetch, the text, and the markup
+    - _Requirements: 61.7, 61.8, 1.1_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -1383,6 +1408,7 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
 - Task 26 sub-tasks that edit the same hot files run one after another, in the order of their wave in the dependency graph: `server/src/space-world.ts` and `space-room.ts` (26.15, 26.18, 26.22, 26.39, 26.40, 26.41, 26.53, 26.66, 26.67, 26.74), `shared/src/protocol.ts` (26.10 only; later tasks import from it), `client/src/bus.ts` (26.24, 26.43, 26.54, 26.69), `client/src/GameCanvas.tsx` (26.25, 26.43, 26.56), `client/src/styles.css` (26.25, 26.26, 26.43, 26.56, 26.70, 26.76, 26.77, 26.83), `scripts/src/generators/office-map.ts` (26.38 only), `scripts/src/generators/tiles.ts` (not changed by task 26), `client/src/game/world-scene.ts` (26.42, 26.43, 26.55, 26.57), `server/src/api-routes.ts` (26.21, 26.23, 26.68, 26.82), and `media-service.ts` (26.17, 26.74)
 - Property tests that check the same source module live in separate test files (for example `permissions.monotonic.test.ts` and `permissions.roles.test.ts`), so they can run in the same wave. The one-line `export * from` additions to `shared/src/index.ts` are append-only
 - Task 26.1 generates the migration with `prisma migrate diff` between two schema files, because there is no database in development, and then edits the SQL by hand for the `inviteCode` backfill and the `general` channel
+- Task 30 (Kiroween extras) is numbered after task 29 and adds no assets; do not run `npm run assets` for it
 - Task 29 (Phone comfort) is numbered after task 28 and adds no assets; do not run `npm run assets` for it
 - Task 28 (Kiroween mini-games) is numbered after task 27 and adds no assets; do not run `npm run assets` for it
 - Task 27 (Kiroween polish) is numbered after task 26 and adds no assets; do not run `npm run assets` for it
@@ -1525,7 +1551,11 @@ Pure logic lives in `shared/` and is property-tested with fast-check (at least 1
     { "id": 129, "tasks": ["29.8"] },
     { "id": 130, "tasks": ["29.9"] },
     { "id": 131, "tasks": ["29.10"] },
-    { "id": 132, "tasks": ["29.11"] }
+    { "id": 132, "tasks": ["29.11"] },
+    { "id": 133, "tasks": ["30.1"] },
+    { "id": 134, "tasks": ["30.2"] },
+    { "id": 135, "tasks": ["30.3"] },
+    { "id": 136, "tasks": ["30.4"] }
   ]
 }
 ```
